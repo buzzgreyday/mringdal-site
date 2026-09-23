@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# mringdal.com
 
-## Getting Started
+The site. The chat is not part of it.
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+app/                  homepage, and /chat
+components/ChatMount  loads <workchat-chat> from the chat's deployment
+types/workchat.d.ts   this site's copy of that element's contract
+lib/chatOrigin.ts     the one thing this project knows about the chat: a URL
+lib/projects.ts       project content, shared with the chat's backend
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## How the chat gets here
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+It doesn't. `chat.mringdal.com` is workchat's own deployment, and it serves
+`<workchat-chat>` as `/embed.js`. This site loads that script at runtime and
+renders the element. There is no package, no version, no registry token and no
+build step in common.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Change the chat → deploy workchat. This site shows it on the next refresh.
+  Nothing here is rebuilt, and nothing here is committed.
+- Change the site → deploy it. workchat is untouched and cannot break the
+  build, because it is not a dependency.
 
-## Learn More
+The price is a contract this site cannot pin a version of: the element's
+attributes, its one event, and the `--chat-*` variables, documented in
+workchat's `EMBED.md`. Break it there and this breaks, with no `^0.2.0` to
+hide behind — `types/workchat.d.ts` is this site's hand-written copy of that
+contract, and it is the file that is wrong when the two disagree. The bundle
+is around 435kb minified and 132kb over the wire, React and the chat's whole
+stylesheet included, and only loads for visitors who open the chat.
 
-To learn more about Next.js, take a look at the following resources:
+It also runs in this page rather than a frame, so a crash in the chat is a
+crash here. The element carries an error boundary for that, and this site
+falls back to a link if the script never loads.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Same site, on purpose
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Everything stays under `mringdal.com`. The chat's session cookie is
+`SameSite=Lax`, which travels between subdomains but not between sites, so
+moving the backend or the chat to another domain would mean `SameSite=None`
+and third-party cookie blocking. Because the element runs in this origin, the
+backend also needs CORS with credentials for `https://mringdal.com`.
 
-## Deploy on Vercel
+## Theming
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Set the chat's `--chat-*` variables **on the element** in `globals.css`, which
+is what the `workchat-chat { ... }` block there does. Nothing is passed and
+there is no code on either side.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+On the element, not on `:root`: custom properties inherit through the shadow
+boundary, but the element declares its own defaults on `:host`, and an
+inherited value loses to a declaration. A rule this page writes for the host
+element outranks `:host`, so that is the one selector the palette can be
+handed over from.
+
+## The keyboard
+
+The chat does not size this document. Standalone it measures the visual
+viewport and publishes `--app-height` on its own `<html>`, which is how its
+composer stays above an iOS keyboard; embedded it passes `ownsViewport={false}`
+and leaves this page alone. So `.chat-drawer`'s `100dvh` is this site's
+problem to get right on iOS, not something the element will fix from inside.
+
+## Tests
+
+```bash
+npm run test:e2e
+```
+
+Playwright, against a production build on a port of its own. Nine tests, and
+between them they cover everything this repo actually owns: loading the script
+from the chat's origin, waiting for the element to define itself before
+rendering it, forwarding `?about=`, subscribing to `workchat-usage`, handing
+the palette over, the drawer's open and Escape behaviour, and the fallback
+link when the script never lands.
+
+The element under test is a stand-in — `e2e/fixtures/workchat-chat.js`, which
+implements the contract in workchat's `EMBED.md` and nothing else, so anything
+the site leans on that is not in the contract fails here. To run the same
+tests against the genuine bundle:
+
+```bash
+CHAT_EMBED_JS=../workchat/frontend/public/embed.js npm run test:e2e
+```
+
+Both have to pass. Only the real one passing means the stand-in is out of
+date; only the stand-in passing means the contract has drifted, which is the
+failure this arrangement exists to catch early.
+
+The mock backend does CORS the way the real one has to: the origin echoed
+rather than `*`, because the chat sends `credentials: "include"` and a browser
+rejects a wildcard on a credentialed request, and an `OPTIONS` answer because
+`Authorization` preflights.
+
+## Configuration
+
+```
+NEXT_PUBLIC_CHAT_ORIGIN=https://chat.mringdal.com
+```
+
+Point it at `http://localhost:3000` to develop against a local workchat.
+
+## Content
+
+`lib/projects.ts` feeds the homepage, the "Ask about this" questions, and —
+through `npm run export:knowledge` — the chat's backend, so the site and the
+bot cannot drift apart.

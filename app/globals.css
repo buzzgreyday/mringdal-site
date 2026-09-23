@@ -1,26 +1,88 @@
 @import "tailwindcss";
 
+/* Placeholder tokens: the visual design is a pass of its own. What is not a
+   placeholder is where they are applied — on html and body, so no gap,
+   overscroll or keyboard transition can ever show a different colour behind
+   the page. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #0b0d12;
+  --surface: #14171e;
+  --line: #262a33;
+  --text: #e8e6e1;
+  --muted: #9a978f;
+  --accent: #6ea8fe;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--accent);
+}
+
+/* The chat's own variables, set on the element rather than on :root.
+   Custom properties do inherit through the shadow boundary, but the element
+   declares its own defaults on :host, and an inherited value loses to a
+   declaration. A rule the host page writes for the element outranks :host,
+   so this is the one place the palette can be handed over from. */
+workchat-chat {
+  --chat-bg: var(--surface);
+  --chat-panel: var(--bg);
+  --chat-panel-alt: var(--surface);
+  --chat-border: var(--line);
+  --chat-text: var(--text);
+  --chat-text-muted: var(--muted);
+  --chat-accent: var(--accent);
+  --chat-on-accent: #06101f;
+}
+
+/* The drawer is a native <dialog>, opened with showModal(): the browser
+   supplies the backdrop, Escape to close, focus containment, and an inert page
+   behind it — none of which has to be written or tested here. */
+.chat-drawer {
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--line);
+  width: min(440px, 100vw);
+  height: 100dvh;
+  max-height: none;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.chat-drawer::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+/* On a phone the drawer is the whole screen. A floating box over a page is
+   the layout the keyboard breaks, and full screen is the one workchat has
+   already been made to survive. */
+@media (max-width: 640px) {
+  .chat-drawer {
+    width: 100vw;
+    border-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-drawer[open] {
+    animation: drawer-in 180ms ease-out;
+  }
+
+  @keyframes drawer-in {
+    from {
+      transform: translateX(24px);
+      opacity: 0;
+    }
+  }
 }
