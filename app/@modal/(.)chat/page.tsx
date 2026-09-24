@@ -1,4 +1,4 @@
-import { ChatDrawer } from "@/components/ChatDrawer";
+import { ChatDialog } from "@/components/ChatDialog";
 
 /**
  * /chat, intercepted.
@@ -19,7 +19,7 @@ export default async function InterceptedChat({
   const { about, claim } = await searchParams;
 
   return (
-    <ChatDrawer
+    <ChatDialog
       about={typeof about === "string" ? about : undefined}
       claim={typeof claim === "string" ? claim : undefined}
     />

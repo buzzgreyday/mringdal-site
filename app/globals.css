@@ -45,43 +45,99 @@ workchat-chat {
   --chat-on-accent: #06101f;
 }
 
-/* The drawer is a native <dialog>, opened with showModal(): the browser
+/* The chat is a native <dialog>, opened with showModal(): the browser
    supplies the backdrop, Escape to close, focus containment, and an inert page
-   behind it — none of which has to be written or tested here. */
-.chat-drawer {
-  margin: 0 0 0 auto;
+   behind it — none of which has to be written or tested here.
+
+   The dialog itself is transparent and the size of the chat's card, which
+   brings its own border, corners and shadow — the card is the window. Its
+   height matches the card's own cap on wider screens (workchat's
+   --card-max-height), so there is no band of empty dialog under it. */
+.chat-dialog {
+  position: fixed;
+  margin: auto;
   padding: 0;
   border: 0;
-  border-left: 1px solid var(--line);
-  width: min(440px, 100vw);
-  height: 100dvh;
+  background: transparent;
+  overflow: visible;
+  width: min(44rem, 100vw - 2rem);
+  height: min(43.75rem, 100dvh - 4rem);
+  max-width: none;
   max-height: none;
-  background: var(--surface);
   color: var(--text);
 }
 
-.chat-drawer::backdrop {
-  background: rgb(0 0 0 / 0.5);
+/* Until the element is there — loading, or the script never landed — there
+   is no card, so the dialog stands in for one. */
+.chat-dialog:not(:has(workchat-chat)) {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
 }
 
-/* On a phone the drawer is the whole screen. A floating box over a page is
-   the layout the keyboard breaks, and full screen is the one workchat has
-   already been made to survive. */
+/* The element paints its own box behind the card, which would show as square
+   corners around the card's rounded ones. A rule written here outranks its
+   :host default. */
+.chat-dialog workchat-chat {
+  background: transparent;
+}
+
+.chat-dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(6px);
+}
+
+/* Over the empty right-hand side of the chat's own header. */
+.chat-dialog-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.chat-dialog-close:hover,
+.chat-dialog-close:focus-visible {
+  color: var(--text);
+  background: rgb(255 255 255 / 0.06);
+}
+
+/* On a phone the chat is the whole screen. A floating box over a page is the
+   layout the keyboard breaks, and full screen is the one workchat has already
+   been made to survive. */
 @media (max-width: 640px) {
-  .chat-drawer {
+  .chat-dialog {
     width: 100vw;
-    border-left: 0;
+    height: 100dvh;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .chat-drawer[open] {
-    animation: drawer-in 180ms ease-out;
+  .chat-dialog[open] {
+    animation: chat-in 180ms ease-out;
   }
 
-  @keyframes drawer-in {
+  .chat-dialog[open]::backdrop {
+    animation: backdrop-in 180ms ease-out;
+  }
+
+  @keyframes chat-in {
     from {
-      transform: translateX(24px);
+      transform: translateY(8px) scale(0.97);
+      opacity: 0;
+    }
+  }
+
+  @keyframes backdrop-in {
+    from {
       opacity: 0;
     }
   }

@@ -17,7 +17,7 @@ const composer = 'workchat-chat textarea[aria-label="Your question"]';
  * The site's half of a contract it cannot pin a version of.
  *
  * Everything asserted here is something this repo does — loading the script,
- * gating on `whenDefined`, forwarding attributes, subscribing to the event,
+ * gating on `whenDefined`, forwarding attributes, the event reaching the page,
  * handing over the palette, falling back when the script never lands. The
  * element itself is a stand-in unless `CHAT_EMBED_JS` names a real bundle.
  */
@@ -108,9 +108,9 @@ test.describe("the chat, as a visitor gets it", () => {
 
 /**
  * /chat reached from inside the site, which is a different route: the `@modal`
- * slot intercepts it and renders the drawer over whatever was underneath.
+ * slot intercepts it and renders the chat window over whatever was underneath.
  */
-test.describe("the drawer", () => {
+test.describe("the chat window", () => {
   test("opens over the page it was opened from", async ({
     page,
   }) => {
@@ -119,7 +119,7 @@ test.describe("the drawer", () => {
     await page.getByRole("link", { name: "Ask about my work" }).click();
 
     await expect(page).toHaveURL(/\/chat$/);
-    await expect(page.locator("dialog.chat-drawer")).toBeVisible();
+    await expect(page.locator("dialog.chat-dialog")).toBeVisible();
 
     // The homepage is still there behind it — that is the whole point of
     // intercepting rather than navigating.
@@ -128,31 +128,74 @@ test.describe("the drawer", () => {
     ).toBeAttached();
   });
 
-  test("shows what the element reports about the allowance", async ({
+  test("hears what the element reports about the allowance", async ({
     page,
   }) => {
+    // Listening from before the page loads: the element reports the
+    // allowance as soon as its session opens, which can be before a listener
+    // added after the click would exist.
+    await page.addInitScript(() => {
+      document.addEventListener("workchat-usage", (event) => {
+        (window as unknown as { usage: unknown }).usage = (
+          event as CustomEvent
+        ).detail;
+      });
+    });
     await serveChat(page);
     await page.goto("/");
     await page.getByRole("link", { name: "Ask about my work" }).click();
 
-    // The one event, crossing the shadow boundary and reaching site code.
-    await expect(
-      page.getByText(`${USAGE.remaining} questions left`),
-    ).toBeVisible();
+    // The one event, crossing the shadow boundary and reaching the page.
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => (window as unknown as { usage: unknown }).usage,
+        ),
+      )
+      .toEqual(USAGE);
   });
 
   test("closes on Escape and goes back", async ({ page }) => {
     await serveChat(page);
     await page.goto("/");
     await page.getByRole("link", { name: "Ask about my work" }).click();
-    await expect(page.locator("dialog.chat-drawer")).toBeVisible();
+    await expect(page.locator("dialog.chat-dialog")).toBeVisible();
 
     // Escape reaches the host's <dialog> because the chat runs in this
     // document rather than a frame. Nothing forwards it.
     await page.keyboard.press("Escape");
 
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator("dialog.chat-drawer")).toBeHidden();
+    await expect(page.locator("dialog.chat-dialog")).toBeHidden();
+  });
+
+  test("closes from its button and goes back", async ({ page }) => {
+    await serveChat(page);
+    await page.goto("/");
+    await page.getByRole("link", { name: "Ask about my work" }).click();
+    await expect(page.locator("dialog.chat-dialog")).toBeVisible();
+
+    await page.getByRole("button", { name: "Close chat" }).click();
+
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator("dialog.chat-dialog")).toBeHidden();
+  });
+
+  test("closes on a click outside it", async ({ page }) => {
+    await serveChat(page);
+    await page.goto("/");
+    await page.getByRole("link", { name: "Ask about my work" }).click();
+    await expect(page.locator(composer)).toBeVisible();
+
+    // A click inside must not count: it reaches the dialog retargeted to the
+    // element, and only the backdrop has the dialog itself as its target.
+    await page.locator(composer).click();
+    await expect(page.locator("dialog.chat-dialog")).toBeVisible();
+
+    await page.mouse.click(5, 5);
+
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator("dialog.chat-dialog")).toBeHidden();
   });
 });
 

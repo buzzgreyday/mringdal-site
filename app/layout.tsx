@@ -18,10 +18,10 @@ export const viewport: Viewport = {
 };
 
 /**
- * `modal` is the `@modal` slot: the chat drawer when /chat was reached from
+ * `modal` is the `@modal` slot: the chat window when /chat was reached from
  * inside the site, and nothing (`@modal/default.tsx`) the rest of the time.
  * It renders alongside the page rather than instead of it, which is what
- * leaves the homepage standing behind the drawer.
+ * leaves the homepage standing behind the chat.
  */
 export default function RootLayout({
   children,

@@ -16,7 +16,7 @@ export function ProjectCard({ project }: { project: Project }) {
       </h3>
       <p className="mt-1 text-[var(--muted)]">{project.summary}</p>
       {/* A plain link, and that is the whole integration: clicked here it is a
-          soft navigation, which @modal/(.)chat turns into the drawer. */}
+          soft navigation, which @modal/(.)chat turns into the chat window. */}
       <Link
         href={`/chat?about=${project.slug}`}
         className="mt-3 inline-block"

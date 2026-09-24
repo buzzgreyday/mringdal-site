@@ -5,7 +5,7 @@ import { ChatMount } from "@/components/ChatMount";
 /**
  * /chat as a page of its own: reloads, shared URLs, claim links.
  *
- * The same element as the drawer, because it is the same document either way
+ * The same element as the chat window, because it is the same document either way
  * now — one code path, and the viewport and keyboard behave here exactly as
  * they do on the chat's own site.
  */

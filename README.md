@@ -59,7 +59,7 @@ handed over from.
 The chat does not size this document. Standalone it measures the visual
 viewport and publishes `--app-height` on its own `<html>`, which is how its
 composer stays above an iOS keyboard; embedded it passes `ownsViewport={false}`
-and leaves this page alone. So `.chat-drawer`'s `100dvh` is this site's
+and leaves this page alone. So `.chat-dialog`'s `100dvh` on phones is this site's
 problem to get right on iOS, not something the element will fix from inside.
 
 ## Running it against a real chat
@@ -86,11 +86,11 @@ chat's repo.
 npm run test:e2e
 ```
 
-Playwright, against a production build on a port of its own. Nine tests, and
+Playwright, against a production build on a port of its own. Eleven tests, and
 between them they cover everything this repo actually owns: loading the script
 from the chat's origin, waiting for the element to define itself before
-rendering it, forwarding `?about=`, subscribing to `workchat-usage`, handing
-the palette over, the drawer's open and Escape behaviour, and the fallback
+rendering it, forwarding `?about=`, `workchat-usage` reaching the page, handing
+the palette over, the chat window's open and close behaviour, and the fallback
 link when the script never lands.
 
 The element under test is a stand-in — `e2e/fixtures/workchat-chat.js`, which

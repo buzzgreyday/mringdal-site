@@ -5,7 +5,7 @@ import type { Page, Route } from "@playwright/test";
 
 import { API_ORIGIN, CHAT_ORIGIN } from "./origins";
 
-/** Two unsent questions of five, which the drawer shows as a count. */
+/** Two unsent questions of five, which the element reports to the page. */
 export const USAGE = { used: 3, remaining: 2, max: 5 };
 
 export const REPLY =
