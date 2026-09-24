@@ -62,6 +62,24 @@ composer stays above an iOS keyboard; embedded it passes `ownsViewport={false}`
 and leaves this page alone. So `.chat-drawer`'s `100dvh` is this site's
 problem to get right on iOS, not something the element will fix from inside.
 
+## Running it against a real chat
+
+```bash
+npm run dev:stack
+```
+
+Starts the chat's stack, builds the element into the directory its server
+serves, mints a claim link and starts this site against all three — then
+prints a URL to open. `--help` for the flags; `WORKCHAT_DIR` if the chat is
+not checked out beside this repo.
+
+Nothing is mocked, the model included, so a question costs an API call and one
+of the link's allowance. `--no-link` skips the link, which is how a visitor
+without one sees the chat.
+
+Ctrl-C stops this site. The stack keeps running — `docker compose down` in the
+chat's repo.
+
 ## Tests
 
 ```bash
