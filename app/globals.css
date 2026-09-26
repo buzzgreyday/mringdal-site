@@ -95,7 +95,8 @@ workchat-chat {
   font-weight: 500;
 }
 
-.chat-dialog-usage {
+/* The allowance, in the dialog's bar and /chat's header alike. */
+.chat-usage {
   color: var(--muted);
   font-size: 0.875rem;
 }

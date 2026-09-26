@@ -88,6 +88,28 @@ test.describe("the chat, as a visitor gets it", () => {
     expect(chat).toBe(site);
   });
 
+  test("/chat has one header, the page's, with the allowance in it", async ({
+    page,
+  }) => {
+    await serveChat(page);
+    await page.goto("/chat");
+    await page.locator(composer).waitFor();
+
+    const header = page.locator("main > header");
+
+    await expect(
+      header.getByRole("heading", { name: "Ask about my work" }),
+    ).toBeVisible();
+    await expect(
+      header.getByText(
+        `${USAGE.remaining} / ${USAGE.max} questions left`,
+      ),
+    ).toBeVisible();
+    await expect(
+      page.locator("workchat-chat").getByRole("heading"),
+    ).toHaveCount(0);
+  });
+
   test("leaves this document's height alone", async ({
     page,
   }) => {

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { ChatMount } from "./ChatMount";
+import { ChatUsage } from "./ChatUsage";
 import type { WorkchatUsage } from "@/types/workchat";
 
 /**
@@ -60,11 +61,7 @@ export function ChatDialog({
           allowance it would have shown arrives as `workchat-usage`. */}
       <div className="chat-dialog-bar">
         <h2 className="chat-dialog-title">Ask about my work</h2>
-        {usage && (
-          <span className="chat-dialog-usage">
-            {usage.remaining} / {usage.max} questions left
-          </span>
-        )}
+        <ChatUsage usage={usage} />
         <button
           type="button"
           aria-label="Close chat"
