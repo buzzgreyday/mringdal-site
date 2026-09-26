@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ChatMount } from "./ChatMount";
+import type { WorkchatUsage } from "@/types/workchat";
 
 /**
  * /chat as a window over whatever page it was opened from.
@@ -25,6 +26,7 @@ export function ChatDialog({
 }) {
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [usage, setUsage] = useState<WorkchatUsage | null>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -54,15 +56,30 @@ export function ChatDialog({
         }
       }}
     >
-      <ChatMount about={about} claim={claim} />
-      <button
-        type="button"
-        aria-label="Close chat"
-        className="chat-dialog-close"
-        onClick={() => dialogRef.current?.close()}
-      >
-        ×
-      </button>
+      {/* The dialog's own header, so the chat is told to leave its out. The
+          allowance it would have shown arrives as `workchat-usage`. */}
+      <div className="chat-dialog-bar">
+        <h2 className="chat-dialog-title">Ask about my work</h2>
+        {usage && (
+          <span className="chat-dialog-usage">
+            {usage.remaining} / {usage.max} questions left
+          </span>
+        )}
+        <button
+          type="button"
+          aria-label="Close chat"
+          className="chat-dialog-close"
+          onClick={() => dialogRef.current?.close()}
+        >
+          ×
+        </button>
+      </div>
+      <ChatMount
+        about={about}
+        claim={claim}
+        header="none"
+        onUsage={setUsage}
+      />
     </dialog>
   );
 }

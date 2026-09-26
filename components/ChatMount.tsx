@@ -43,10 +43,13 @@ function loadElement(): Promise<void> {
 export function ChatMount({
   about,
   claim,
+  header,
   onUsage,
 }: {
   about?: string;
   claim?: string;
+  // "none" when whatever frames the chat has a header of its own.
+  header?: "none";
   onUsage?: (usage: WorkchatUsage) => void;
 }) {
   const elementRef = useRef<HTMLElement>(null);
@@ -113,6 +116,7 @@ export function ChatMount({
           api-url={process.env.NEXT_PUBLIC_API_URL}
           about={about}
           claim={claim}
+          header={header}
           style={{ display: "block", height: "100%" }}
         />
       )}

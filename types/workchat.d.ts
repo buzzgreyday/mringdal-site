@@ -23,6 +23,8 @@ declare module "react" {
         // The GitHub and LinkedIn links are not part of the element (0.8.0):
         // this page has its own.
         "owner-name"?: string;
+        // "none" hides the chat's header, for a frame with one of its own.
+        header?: "none";
       };
     }
   }

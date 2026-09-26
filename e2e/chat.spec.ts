@@ -64,6 +64,30 @@ test.describe("the chat, as a visitor gets it", () => {
     expect(palette.panel).toBe(palette.siteBg);
   });
 
+  test("is in the site's font, which it was never told", async ({
+    page,
+  }) => {
+    await serveChat(page);
+    await page.goto("/chat");
+    await page.locator(composer).waitFor();
+
+    const [chat, site] = await page.evaluate((selector) => {
+      const element = document.querySelector("workchat-chat")!;
+      const field = element.shadowRoot!.querySelector(
+        selector.replace("workchat-chat ", ""),
+      )!;
+
+      return [
+        getComputedStyle(field).fontFamily,
+        getComputedStyle(document.body).fontFamily,
+      ];
+    }, composer);
+
+    // Inherited, not configured: the site sets no --chat-font, and the
+    // element's default is the page it sits in rather than a face of its own.
+    expect(chat).toBe(site);
+  });
+
   test("leaves this document's height alone", async ({
     page,
   }) => {
@@ -158,6 +182,31 @@ test.describe("the chat window", () => {
         ),
       )
       .toEqual(USAGE);
+
+    // And the dialog shows it, since the chat's own badge is left out.
+    await expect(
+      page.locator("dialog.chat-dialog").getByText(
+        `${USAGE.remaining} / ${USAGE.max} questions left`,
+      ),
+    ).toBeVisible();
+  });
+
+  test("has one header, the dialog's", async ({ page }) => {
+    await serveChat(page);
+    await page.goto("/");
+    await page.locator(chatLink).click();
+    await expect(page.locator(composer)).toBeVisible();
+
+    await expect(
+      page
+        .locator("dialog.chat-dialog")
+        .getByRole("heading", { name: "Ask about my work" }),
+    ).toBeVisible();
+
+    // `header="none"`: the element renders no title of its own under it.
+    await expect(
+      page.locator("workchat-chat").getByRole("heading"),
+    ).toHaveCount(0);
   });
 
   test("closes on Escape and goes back", async ({ page }) => {

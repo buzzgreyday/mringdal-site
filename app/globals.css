@@ -67,6 +67,39 @@ workchat-chat {
   color: var(--text);
 }
 
+/* A column: the dialog's own header, then the chat filling the rest. On
+   `[open]` only — a bare `display` here would beat the browser's
+   `display: none` for a closed dialog and leave it on the page. */
+.chat-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.chat-dialog-bar + * {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+.chat-dialog-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-inline-start: 0.25rem;
+}
+
+.chat-dialog-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.chat-dialog-usage {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
 /* Until the element is there — loading, or the script never landed — there
    is no card, so the dialog stands in for one. */
 .chat-dialog:not(:has(workchat-chat)) {
@@ -87,12 +120,9 @@ workchat-chat {
   backdrop-filter: blur(6px);
 }
 
-/* Over the empty right-hand side of the chat's own header. */
+/* In the dialog's header, at its far end. */
 .chat-dialog-close {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  z-index: 1;
+  margin-inline-start: auto;
   display: grid;
   place-items: center;
   width: 2.75rem;
@@ -117,6 +147,11 @@ workchat-chat {
   .chat-dialog {
     width: 100vw;
     height: 100dvh;
+  }
+
+  /* Off the screen's edge, and under the notch rather than behind it. */
+  .chat-dialog-bar {
+    padding: max(0.25rem, env(safe-area-inset-top)) 0.25rem 0 1rem;
   }
 }
 

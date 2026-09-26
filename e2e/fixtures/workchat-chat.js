@@ -55,6 +55,12 @@ const STYLE = `
   }
 
   textarea { flex: 1; resize: none; }
+
+  /* No font-family anywhere: like the real element, this inherits the host
+     page's font unless --chat-font names one. Form controls do not inherit by
+     default, so they are told to, as the real element's reset does. */
+  :host { font-family: var(--chat-font); }
+  textarea, button { font: inherit; }
 `;
 
 class WorkchatChatFixture extends HTMLElement {
@@ -63,6 +69,7 @@ class WorkchatChatFixture extends HTMLElement {
     "about",
     "claim",
     "owner-name",
+    "header",
   ];
 
   #shadow = null;
@@ -76,7 +83,7 @@ class WorkchatChatFixture extends HTMLElement {
     this.#shadow.innerHTML = `
       <style>${STYLE}</style>
       <div class="card">
-        <header></header>
+        <header><h1></h1></header>
         <div class="log"></div>
         <form>
           <textarea aria-label="Your question"></textarea>
@@ -85,8 +92,13 @@ class WorkchatChatFixture extends HTMLElement {
       </div>
     `;
 
-    this.#shadow.querySelector("header").textContent =
-      this.getAttribute("owner-name") ?? OWNER.name;
+    // `header="none"` leaves it out, for a host with a header of its own.
+    if (this.getAttribute("header") === "none") {
+      this.#shadow.querySelector("header").remove();
+    } else {
+      this.#shadow.querySelector("h1").textContent =
+        this.getAttribute("owner-name") ?? OWNER.name;
+    }
 
     // Seeded, not sent — and on the first render only, so nothing re-seeds
     // over what somebody is typing.
