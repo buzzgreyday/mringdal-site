@@ -13,6 +13,11 @@ const SEED = "What did he do at the ingest layer?";
 
 const composer = 'workchat-chat textarea[aria-label="Your question"]';
 
+// The homepage's way into the chat, found by where it goes rather than what it
+// says: the wording is copy, and changing it should not take five tests down.
+// Exact, so the project cards' `/chat?about=` links do not match.
+const chatLink = 'main a[href="/chat"]';
+
 /**
  * The site's half of a contract it cannot pin a version of.
  *
@@ -116,7 +121,7 @@ test.describe("the chat window", () => {
   }) => {
     await serveChat(page);
     await page.goto("/");
-    await page.getByRole("link", { name: "Ask about my work" }).click();
+    await page.locator(chatLink).click();
 
     await expect(page).toHaveURL(/\/chat$/);
     await expect(page.locator("dialog.chat-dialog")).toBeVisible();
@@ -143,7 +148,7 @@ test.describe("the chat window", () => {
     });
     await serveChat(page);
     await page.goto("/");
-    await page.getByRole("link", { name: "Ask about my work" }).click();
+    await page.locator(chatLink).click();
 
     // The one event, crossing the shadow boundary and reaching the page.
     await expect
@@ -158,7 +163,7 @@ test.describe("the chat window", () => {
   test("closes on Escape and goes back", async ({ page }) => {
     await serveChat(page);
     await page.goto("/");
-    await page.getByRole("link", { name: "Ask about my work" }).click();
+    await page.locator(chatLink).click();
     await expect(page.locator("dialog.chat-dialog")).toBeVisible();
 
     // Escape reaches the host's <dialog> because the chat runs in this
@@ -172,7 +177,7 @@ test.describe("the chat window", () => {
   test("closes from its button and goes back", async ({ page }) => {
     await serveChat(page);
     await page.goto("/");
-    await page.getByRole("link", { name: "Ask about my work" }).click();
+    await page.locator(chatLink).click();
     await expect(page.locator("dialog.chat-dialog")).toBeVisible();
 
     await page.getByRole("button", { name: "Close chat" }).click();
@@ -184,7 +189,7 @@ test.describe("the chat window", () => {
   test("closes on a click outside it", async ({ page }) => {
     await serveChat(page);
     await page.goto("/");
-    await page.getByRole("link", { name: "Ask about my work" }).click();
+    await page.locator(chatLink).click();
     await expect(page.locator(composer)).toBeVisible();
 
     // A click inside must not count: it reaches the dialog retargeted to the

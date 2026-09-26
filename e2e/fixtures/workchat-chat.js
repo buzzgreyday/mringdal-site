@@ -13,8 +13,6 @@
  */
 const OWNER = {
   name: "Michael",
-  githubUrl: "https://github.com/buzzgreyday",
-  linkedinUrl: "https://linkedin.com/in/michael-ringdal",
 };
 
 /**
@@ -65,8 +63,6 @@ class WorkchatChatFixture extends HTMLElement {
     "about",
     "claim",
     "owner-name",
-    "owner-github",
-    "owner-linkedin",
   ];
 
   #shadow = null;
