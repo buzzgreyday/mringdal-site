@@ -9,12 +9,9 @@ export default function Home() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-16">
       <h1 className="text-4xl font-medium">Michael Ringdal</h1>
-      <p className="mt-2 max-w-prose text-[var(--muted)]">
-        Backend engineer. Short on time? Ask the chat instead of reading the
-        page.
-      </p>
+
       <Link href="/chat" className="mt-4 inline-block">
-        Ask about my work
+        I want to talk to support!
       </Link>
 
       <h2 className="mt-14 text-2xl font-medium">Projects</h2>
