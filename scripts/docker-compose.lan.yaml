@@ -1,0 +1,17 @@
+# The chat's stack, opened to this site on a phone. Applied by
+# `npm run dev:stack -- --lan`, last, after workchat's own overlays.
+#
+# workchat's docker-compose.lan.yaml opens the chat to the LAN on its own port,
+# and its docker-compose.embed.yaml opens the backend to this site on
+# localhost. Each sets the backend's ALLOWED_HOSTS, and a later file replaces
+# an earlier one's value rather than adding to it — so this repeats both and
+# adds the one neither knows: this site, by its LAN address. A credentialed
+# request from an origin not on the list is refused by the browser, and the
+# session never opens.
+#
+# Here rather than in workchat because the site's port is this repo's
+# business. Compose takes a file from any directory; nothing in it is a path.
+services:
+  backend:
+    environment:
+      ALLOWED_HOSTS: "http://localhost:3000,http://127.0.0.1:3000,http://localhost:${SITE_PORT:-3001},http://127.0.0.1:${SITE_PORT:-3001},http://${LAN_IP:?LAN_IP must be set}:3000,http://${LAN_IP}:${SITE_PORT:-3001}"

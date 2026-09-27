@@ -84,6 +84,20 @@ Nothing is mocked, the model included, so a question costs an API call and one
 of the link's allowance. `--no-link` skips the link, which is how a visitor
 without one sees the chat.
 
+### On a phone
+
+```bash
+npm run dev:stack -- --lan
+```
+
+The same, opened to the network: the browser is pointed at this machine's LAN
+address instead of `localhost` (which, on a phone, is the phone), the backend
+allows both, and `next dev` is told to serve that address — without
+`allowedDevOrigins` it refuses its dev assets to any other host, the page
+never hydrates, and the chat sits on "Opening the chat…" forever. Prints the
+link as a QR code when `qrencode` is installed. `LAN_IP` overrides the guess.
+The phone needs the same Wi-Fi, and the firewall open on 3001, 3000 and 8000.
+
 Ctrl-C stops this site. The stack keeps running — `docker compose down` in the
 chat's repo.
 

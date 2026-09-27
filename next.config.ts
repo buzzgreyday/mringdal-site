@@ -16,6 +16,13 @@ const e2e = process.env.E2E === "1";
 const nextConfig: NextConfig = {
   output: e2e ? undefined : "standalone",
   distDir: e2e ? ".next-e2e" : ".next",
+
+  // `next dev` refuses its dev-only assets and hot-reload socket to any host
+  // but the one it started on, so a phone opening this machine by its LAN
+  // address gets a page that never hydrates — every link a hard navigation,
+  // and the chat stuck on "Opening the chat…". Set by `dev:stack --lan`;
+  // unset, this is empty and changes nothing. A production build ignores it.
+  allowedDevOrigins: process.env.LAN_IP ? [process.env.LAN_IP] : [],
 };
 
 export default nextConfig;
