@@ -1,0 +1,41 @@
+# mringdal.com, served through workchat's Caddy, which holds ports 80 and 443
+# on the host. The deploy copies this into that Caddy's sites directory and
+# reloads it — see "Other sites on this host" in workchat's docs/deployment.md.
+#
+# Every block here names its host. A bare block would be a catch-all in front
+# of chat.mringdal.com.
+
+mringdal.com {
+	encode zstd gzip
+
+	header {
+		# No includeSubDomains: this is the apex, and that would decide for
+		# every subdomain at once. chat.mringdal.com sets its own.
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+	}
+
+	reverse_proxy mringdal-site:3000
+
+	log {
+		output stdout
+		# /chat?claim= carries a claim token, a credential until it is spent.
+		# Stripped before it reaches the logs, as chat.mringdal.com does.
+		format filter {
+			wrap json
+			fields {
+				request>uri query {
+					delete claim
+				}
+			}
+		}
+	}
+}
+
+# One address for the site. The query string travels with the redirect, so a
+# claim link sent as www.mringdal.com still arrives.
+www.mringdal.com {
+	redir https://mringdal.com{uri} permanent
+}

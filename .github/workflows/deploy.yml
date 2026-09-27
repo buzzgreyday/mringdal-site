@@ -1,0 +1,184 @@
+name: Deploy
+
+# Fires only when CI has finished on main, so a red build cannot reach the
+# server. `workflow_run` is what enforces that ordering across workflows —
+# `on: push` here would race CI rather than follow it.
+on:
+  workflow_run:
+    workflows: ["CI"]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+# One deploy at a time, and never cancel one midway: a half-applied
+# `docker compose up` is worse than a queued one.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Production
+    runs-on: ubuntu-latest
+    # `workflow_run` is a privileged trigger: it runs with this repo's secrets
+    # whatever caused the run behind it. The branch filter above is not enough
+    # on its own — a pull request from a branch called `main` has a CI run with
+    # head_branch `main` — so where the run came from is checked here too:
+    # this repository, and not a pull request.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event != 'pull_request' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    # As in workchat: the `production` environment carries a required
+    # reviewer, so a green run on main queues a deploy and waits for a click.
+    # The gate lives in repo settings, not here.
+    environment: production
+    env:
+      # The commit this deploy is *for*: the one CI passed, not whatever main
+      # points at by the time this runs.
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      # Every secret below travels through `env:` and is read as a shell
+      # variable. Interpolating `${{ secrets.X }}` into a `run:` block would
+      # paste the value into the generated script itself.
+      - name: Check the deploy configuration is present
+        id: preflight
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          missing=""
+          [ -n "${DEPLOY_HOST:-}" ]        || missing="$missing DEPLOY_HOST"
+          [ -n "${DEPLOY_USER:-}" ]        || missing="$missing DEPLOY_USER"
+          [ -n "${DEPLOY_SSH_KEY:-}" ]     || missing="$missing DEPLOY_SSH_KEY"
+          # Required: the alternative is trusting whatever answers at that
+          # address on the day.
+          [ -n "${DEPLOY_KNOWN_HOSTS:-}" ] || missing="$missing DEPLOY_KNOWN_HOSTS"
+          if [ -n "$missing" ]; then
+            # Names only, never values. Skip rather than fail, so merges are
+            # not red for a deploy nobody has configured yet.
+            echo "::warning::Deploy skipped — missing:$missing"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The repository is private, so the server cannot fetch it the way it
+      # fetches workchat. The runner can: it checks out the exact commit and
+      # ships it over the same SSH connection the deploy uses anyway — no
+      # second credential on the server, and no copy of the history there.
+      - uses: actions/checkout@v4
+        if: steps.preflight.outputs.ready == 'true'
+        with:
+          ref: ${{ env.SHA }}
+
+      - name: Install the deploy key
+        if: steps.preflight.outputs.ready == 'true'
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Ship the release
+        if: steps.preflight.outputs.ready == 'true'
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          SITE_DIR: ${{ vars.DEPLOY_SITE_DIR || '/opt/mringdal-site' }}
+        run: |
+          # Tracked files only, at this commit: nothing the runner made.
+          git archive --format=tar "$SHA" |
+            ssh -i ~/.ssh/id_deploy -o BatchMode=yes "$DEPLOY_USER@$DEPLOY_HOST" \
+              "mkdir -p '$SITE_DIR' && cat > '$SITE_DIR/release.tar'"
+
+      - name: Build and restart on the host
+        if: steps.preflight.outputs.ready == 'true'
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          SITE_DIR: ${{ vars.DEPLOY_SITE_DIR || '/opt/mringdal-site' }}
+          # workchat's Caddy: where its sites directory is on the host, and
+          # which container to reload. Both follow from workchat's own
+          # defaults (/opt/ai-cv, project "ai-cv").
+          CADDY_SITES_DIR: ${{ vars.DEPLOY_CADDY_SITES_DIR || '/opt/ai-cv/caddy/sites' }}
+          CADDY_CONTAINER: ${{ vars.DEPLOY_CADDY_CONTAINER || 'ai-cv-caddy-1' }}
+        run: |
+          # A quoted heredoc, so nothing in it is expanded here; the values it
+          # needs are handed over on the command line.
+          ssh -i ~/.ssh/id_deploy -o BatchMode=yes "$DEPLOY_USER@$DEPLOY_HOST" \
+            "SITE_DIR='$SITE_DIR' SHA='$SHA' CADDY_SITES_DIR='$CADDY_SITES_DIR' CADDY_CONTAINER='$CADDY_CONTAINER' bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd "$SITE_DIR"
+
+          # Unpacked beside the running release, then swapped in. The
+          # container keeps serving from its image throughout; the directory
+          # is only what the next build reads.
+          rm -rf src.new
+          mkdir src.new
+          tar -xf release.tar -C src.new
+          rm release.tar
+          echo "$SHA" > src.new/REVISION
+          rm -rf src.old
+          if [ -d src ]; then mv src src.old; fi
+          mv src.new src
+          cd src
+          echo "deploying $(cut -c1-7 REVISION)"
+
+          # --wait blocks until the new container passes its healthcheck, so
+          # Caddy is only pointed at a site that is answering. A build that
+          # fails leaves the running container where it is.
+          docker compose -f docker-compose.prod.yaml up -d --build --wait --wait-timeout 180
+
+          # The route in. Rewritten only when it changed, and reloaded
+          # gracefully. Caddy refuses a config it cannot load and keeps the
+          # running one, and then the previous file goes back: a broken file
+          # left in place would stop Caddy — and chat.mringdal.com with it —
+          # on its next restart.
+          site_file="$CADDY_SITES_DIR/mringdal.com.caddy"
+          if ! cmp -s deploy/mringdal.com.caddy "$site_file"; then
+            if [ -f "$site_file" ]; then cp "$site_file" "$site_file.previous"; fi
+            cp deploy/mringdal.com.caddy "$site_file"
+            if ! docker exec "$CADDY_CONTAINER" \
+                caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile; then
+              if [ -f "$site_file.previous" ]; then
+                mv "$site_file.previous" "$site_file"
+              else
+                rm -f "$site_file"
+              fi
+              echo "Caddy refused deploy/mringdal.com.caddy; the previous route is back" >&2
+              exit 1
+            fi
+            rm -f "$site_file.previous"
+            echo "Caddy reloaded with the new route"
+          fi
+
+          docker image prune -f
+          REMOTE
+
+      # Over the public URL: compose already confirmed the container is
+      # healthy, so what is left is what only an outside request exercises —
+      # DNS, the certificate, and Caddy routing mringdal.com here. The first
+      # deploy also waits out the certificate being issued.
+      - name: Check the site answers from outside
+        if: steps.preflight.outputs.ready == 'true'
+        env:
+          SITE: ${{ vars.DEPLOY_HEALTH_URL || 'https://mringdal.com/' }}
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS --max-time 5 "$SITE" >/dev/null; then
+              echo "site answered after ${i}s"; exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::$SITE did not answer within 60s, though the container reported healthy"
+          exit 1
