@@ -19,11 +19,10 @@ import { BEBAS_CAP_HEIGHT, SiteTitle } from "./SiteTitle";
  */
 
 // The logo's height, and the title's capitals: one number, so the two stay
-// exactly as tall as each other whatever it is changed to. 1.5rem, easing down
-// on the narrowest phones (under about 370px) so the bar still fits the logo,
-// the title and the two icons in one line; never below 1.125rem, where gold on
-// steel blue stops counting as large text.
-const MARK = "clamp(1.125rem, 6.5vw, 1.5rem)";
+// exactly as tall as each other whatever it is changed to. Defined once, as
+// `--mark` in globals.css, because the page needs it too: `--bar-height` is
+// built from it, and the first screen subtracts that to fit the viewport.
+const MARK = "var(--mark)";
 
 /**
  * The bar is sized in its own text, not in fixed lengths.

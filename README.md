@@ -44,6 +44,21 @@ moving the backend or the chat to another domain would mean `SameSite=None`
 and third-party cookie blocking. Because the element runs in this origin, the
 backend also needs CORS with credentials for `https://mringdal.com`.
 
+## The story
+
+Below the first screen, `content/story/*.mdx` is shown one part at a time,
+streamed in word by word; Continue fades the part out and streams the next
+in its place. One file per part, ordered by its number (`01.mdx`, `02.mdx`,
+…) — add a part by adding a file. Bold, italics, links, headings, lists and
+inline code all work.
+
+- `mdx-components.tsx` splits the text into words as the site is built.
+- `components/home/StoryReader.tsx` reveals them from one animation-frame
+  loop; each fades in with a CSS transition (`.story-part` in
+  `app/globals.css`). The pace is `--stream-step` and `--stream-fade` there.
+- The box is pale gold, 60% of the screen's height; a part longer than that
+  scrolls inside it, following the stream.
+
 ## Claim links
 
 A claim link works on either address:

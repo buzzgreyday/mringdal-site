@@ -28,6 +28,17 @@
   --identity: #e0cea1;
   --action: #e0876a;
   --on-action: #1b2e42;
+
+  /* The logo's height, and the bar title's capitals (components/SiteFrame):
+     1.5rem, easing down on the narrowest phones so the bar still fits one
+     line, never below 1.125rem, where gold on steel blue stops counting as
+     large text. */
+  --mark: clamp(1.125rem, 6.5vw, 1.5rem);
+  /* The bar's height at the default text size: its padding, the mark, its
+     border. What the first screen subtracts to be exactly one screen tall. */
+  --bar-height: calc(
+    max(0.75rem, env(safe-area-inset-top)) + var(--mark) + 0.75rem + 1px
+  );
 }
 
 /* Utilities: bg-frame, bg-surface, text-identity, bg-action, font-display…
@@ -137,6 +148,126 @@
   @supports not (text-box: trim-both cap alphabetic) {
     .caps-box {
       margin-block: -0.08em -0.2em;
+    }
+  }
+}
+
+/* The story, below the first screen (components/home/Story). Set in the
+   body face on the raised surface, at a reading size. */
+@layer components {
+  .story {
+    font-size: 1.125rem;
+    line-height: 1.6;
+    /* The pace, read by StoryReader and the fade below: a word starts one
+       step after the one before it, and takes the fade to arrive. Raise the
+       step to stream more slowly. */
+    --stream-step: 30ms;
+    --stream-fade: 150ms;
+  }
+
+  /* A reading measure inside the full-width box: 70 characters of running
+     text to a line on average, left-aligned under the box's own padding.
+     55ch, not 70ch: `ch` is the width of a "0", wider than Nunito's average
+     letter, so 70ch set 91 to a line. Measured on ordinary English at this
+     size: 55ch gives 70 on average, 63 to 74 as the words fall. Narrower
+     screens are below it anyway. */
+  .story-part {
+    max-width: var(--story-measure, 55ch);
+  }
+
+  .story-part > * + * {
+    margin-top: 1em;
+  }
+
+  /* Black on the story's pale gold, like the text: gold headings and
+     blue-grey links, made for the navy, would all but vanish on it. */
+  .story-part h2,
+  .story-part h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .story-part h2 {
+    font-size: 2rem;
+  }
+
+  .story-part h3 {
+    font-size: 1.5rem;
+  }
+
+  /* The bullet is a word of its own (mdx-components.tsx), so it arrives
+     with its line instead of standing there first; hung in the margin. */
+  .story-part ul {
+    list-style: none;
+    padding-inline-start: 1.25em;
+  }
+
+  .story-part ul > li > .bullet {
+    display: inline-block;
+    width: 1.25em;
+    margin-inline-start: -1.25em;
+  }
+
+  .story-part ol {
+    list-style: decimal;
+    padding-inline-start: 1.25em;
+  }
+
+  /* The body is 600, so bold needs the face's 800 to read as bold at all. */
+  .story-part strong {
+    font-weight: 800;
+  }
+
+  .story-part a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* A word of its own (mdx-components.tsx), so it streams in whole,
+     background and all. */
+  .story-part code {
+    font-size: 0.9em;
+    padding: 0.05em 0.2em;
+    border-radius: 0.3em;
+    background: color-mix(in oklab, var(--identity) 88%, black);
+  }
+
+  /* One part at a time, streamed (StoryReader). The stream is a frame loop
+     there, not an animation per word: it marks each word `data-on` as it is
+     due. Here is only what that means.
+
+     waiting     the first part, before the story is in view: not yet shown
+     streaming   words are hidden until marked, then fade in — a transition,
+                 so only the few words just marked are moving at any moment
+     leaving     the part fades out; its animationend brings the next in */
+  .story-part[data-phase="waiting"] .w {
+    opacity: 0;
+  }
+
+  .story-part[data-phase="streaming"] .w {
+    opacity: 0;
+    transition: opacity var(--stream-fade) ease-out;
+  }
+
+  .story-part[data-phase="streaming"] .w[data-on] {
+    opacity: 1;
+  }
+
+  .story-part[data-phase="leaving"] {
+    animation: part-out 200ms ease-in forwards;
+  }
+
+  @keyframes part-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .story-part[data-phase="leaving"] {
+      animation: none;
     }
   }
 }
