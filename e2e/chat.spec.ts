@@ -314,6 +314,42 @@ test.describe("the chat window", () => {
     ).toBeVisible();
   });
 
+  test("takes a claim link that lands on the homepage, and hands it over once", async ({
+    page,
+  }) => {
+    await serveChat(page);
+    await page.goto("/?claim=CLAIM-1");
+
+    // The homepage, as any visit shows it, with the credential out of the
+    // address bar straight away.
+    await expect(
+      page.getByRole("heading", { name: /nothing here/i }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+
+    const button = page.locator('main a[href^="/chat"]');
+
+    await expect(button).toHaveAttribute("href", "/chat?claim=CLAIM-1");
+    await button.click();
+
+    // The chat is where it is exchanged.
+    await expect(
+      page.locator("dialog.chat-dialog workchat-chat"),
+    ).toHaveAttribute("claim", "CLAIM-1");
+
+    await page.getByRole("button", { name: "Close chat" }).click();
+    await expect(page.locator("dialog.chat-dialog")).toBeHidden();
+
+    // Once. Spent by now, handing it over again would make the chat report
+    // the link as used rather than resume the session it left behind.
+    await expect(button).toHaveAttribute("href", "/chat");
+    await button.click();
+    await expect(page.locator(composer)).toBeVisible();
+    await expect(
+      page.locator("dialog.chat-dialog workchat-chat"),
+    ).not.toHaveAttribute("claim", /.*/);
+  });
+
   test("closes on Escape and goes back", async ({ page }) => {
     await serveChat(page);
     await page.goto("/");
