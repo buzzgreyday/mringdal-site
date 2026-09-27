@@ -1,19 +1,19 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
 import { ChatMount } from "./ChatMount";
-import { ChatUsage } from "./ChatUsage";
-import { OwnerLinks } from "./OwnerLinks";
+import { ChatBar } from "./ChatBar";
 import type { WorkchatUsage } from "@/types/workchat";
 
 /**
- * /chat, laid out as chat.mringdal.com is: the title and the allowance on the
- * steel-blue bar, the chat on navy edge to edge with no card around it
- * (`frame="page"`), and a slim footer with the way home and the profiles.
+ * /chat on its own — a reload, a shared link, a claim link — looking exactly
+ * as the chat window does: the chat's bar, with the coral way out going home
+ * rather than closing anything, and the chat on navy edge to edge under it
+ * with no card (`frame="page"`). The bottom inset keeps the composer off the
+ * home indicator.
  *
- * A client component because the header shows the allowance, which only the
+ * A client component because the bar shows the allowance, which only the
  * element knows and only reports in the browser. The page around it stays a
  * server component, reading the search params.
  */
@@ -28,15 +28,8 @@ export function ChatPageBody({
 
   return (
     <>
-      <header className="shell-top shell-sides flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-line bg-frame pb-3">
-        <h1 className="font-display text-[clamp(1.5rem,6vw,2.5rem)] leading-tight text-identity">
-          Ask about my work
-        </h1>
-        <span className="ms-auto shrink-0">
-          <ChatUsage usage={usage} />
-        </span>
-      </header>
-      <div className="flex min-h-0 flex-1 justify-center bg-canvas">
+      <ChatBar usage={usage} heading="h1" closeHref="/" />
+      <div className="flex min-h-0 flex-1 justify-center bg-canvas pb-[env(safe-area-inset-bottom)]">
         <ChatMount
           about={about}
           claim={claim}
@@ -45,14 +38,6 @@ export function ChatPageBody({
           onUsage={setUsage}
         />
       </div>
-      {/* `chat-page-footer` steps aside while someone types on a phone —
-          see globals.css. */}
-      <footer className="chat-page-footer shell-bottom shell-sides flex shrink-0 flex-wrap items-center justify-center gap-x-5 gap-y-1 border-t border-line bg-frame pt-2">
-        <Link href="/" className="text-sm text-ink no-underline hover:underline">
-          Michael Ringdal
-        </Link>
-        <OwnerLinks />
-      </footer>
     </>
   );
 }

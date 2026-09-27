@@ -18,7 +18,10 @@ export function ChatUsage({
 
   return (
     <span className="chat-usage">
-      {usage.remaining} / {usage.max} questions left
+      {usage.remaining} / {usage.max}{" "}
+      {/* Said in full everywhere; shown in full where there is room. On a
+          phone the bar also holds the logo, the title and the close button. */}
+      <span className="max-sm:sr-only">questions </span>left
     </span>
   );
 }

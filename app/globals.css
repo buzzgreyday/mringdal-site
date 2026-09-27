@@ -137,17 +137,6 @@
   padding-inline-end: max(1rem, env(safe-area-inset-right));
 }
 
-/* /chat's footer, out of the way while someone types on a phone, so the
-   composer sits right on the keyboard — as on chat.mringdal.com. The host
-   matches :focus-within when focus is inside its shadow root, which is the
-   only way to see the composer from out here. `pointer: coarse` leaves a
-   desktop, where focus brings no keyboard, alone. */
-@media (pointer: coarse) {
-  main:has(workchat-chat:focus-within) .chat-page-footer {
-    display: none;
-  }
-}
-
 /* The chat's own variables, set on the element rather than on :root.
    Custom properties do inherit through the shadow boundary, but the element
    declares its own defaults on :host, and an inherited value loses to a
@@ -196,145 +185,42 @@ workchat-chat {
 }
 
 /* The chat is a native <dialog>, opened with showModal(): the browser
-   supplies the backdrop, Escape to close, focus containment, and an inert page
-   behind it — none of which has to be written or tested here.
+   supplies Escape to close, focus containment, and an inert page behind it —
+   none of which has to be written or tested here.
 
-   The dialog itself is transparent and the size of the chat's card, which
-   brings its own border, corners and shadow — the card is the window. Its
-   height matches the card's own cap on wider screens (workchat's
-   --card-max-height), so there is no band of empty dialog under it. */
+   The whole screen at every size: the site's bar across the top, the chat on
+   navy under it. `dvh`, so a phone's toolbars are not counted in. */
 .chat-dialog {
   position: fixed;
-  margin: auto;
+  inset: 0;
+  margin: 0;
   padding: 0;
   border: 0;
-  background: transparent;
-  overflow: visible;
-  width: min(44rem, 100vw - 2rem);
-  height: min(43.75rem, 100dvh - 4rem);
+  width: 100%;
+  height: 100dvh;
   max-width: none;
   max-height: none;
+  background: var(--bg);
   color: var(--text);
 }
 
-/* A column: the dialog's own header, then the chat filling the rest. On
-   `[open]` only — a bare `display` here would beat the browser's
-   `display: none` for a closed dialog and leave it on the page. */
+/* A column: the bar, then the chat filling the rest. On `[open]` only — a
+   bare `display` here would beat the browser's `display: none` for a closed
+   dialog and leave it on the page. */
 .chat-dialog[open] {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-}
-
-.chat-dialog-bar + * {
-  flex: 1;
-  min-height: 0;
-  height: auto;
-}
-
-.chat-dialog-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding-inline-start: 0.5rem;
-}
-
-/* Bebas, in the identity gold: the same title the chat's own site has. */
-.chat-dialog-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 2rem;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  color: var(--identity);
-}
-
-/* Until the element is there — loading, or the script never landed — there
-   is no card, so the dialog stands in for one. */
-.chat-dialog:not(:has(workchat-chat)) > :last-child {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 22px;
-}
-
-/* The element paints its own box behind the card, which would show as square
-   corners around the card's rounded ones. A rule written here outranks its
-   :host default. */
-.chat-dialog workchat-chat {
-  background: transparent;
-}
-
-.chat-dialog::backdrop {
-  background: rgb(10 18 28 / 0.6);
-  backdrop-filter: blur(8px);
-}
-
-/* In the dialog's header, at its far end. */
-.chat-dialog-close {
-  margin-inline-start: auto;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 999px;
-  font-size: 1.5rem;
-  line-height: 1;
-  color: var(--text);
-  background: rgb(255 255 255 / 0.06);
-  cursor: pointer;
-}
-
-.chat-dialog-close:hover,
-.chat-dialog-close:focus-visible {
-  background: rgb(255 255 255 / 0.12);
-}
-
-/* On a phone the chat is the whole screen, laid out like chat.mringdal.com:
-   the bar in the frame colour, the chat on navy under it. A floating box over
-   a page is the layout the keyboard breaks, and full screen is the one
-   workchat has already been made to survive. */
-@media (max-width: 640px) {
-  .chat-dialog {
-    width: 100vw;
-    height: 100dvh;
-    background: var(--bg);
-  }
-
-  .chat-dialog[open] {
-    gap: 0;
-  }
-
-  /* Off the screen's edge, and under the notch rather than behind it. */
-  .chat-dialog-bar {
-    padding: max(0.5rem, env(safe-area-inset-top)) 0.5rem 0.5rem 1rem;
-    background: var(--frame);
-    border-bottom: 1px solid var(--line);
-  }
-
-  .chat-dialog-title {
-    font-size: 1.5rem;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .chat-dialog[open] {
+  /* The bar stays where it was, so only what is under it needs to arrive. */
+  .chat-dialog[open] > :last-child {
     animation: chat-in 180ms ease-out;
-  }
-
-  .chat-dialog[open]::backdrop {
-    animation: backdrop-in 180ms ease-out;
   }
 
   @keyframes chat-in {
     from {
-      transform: translateY(8px) scale(0.97);
-      opacity: 0;
-    }
-  }
-
-  @keyframes backdrop-in {
-    from {
+      transform: translateY(8px);
       opacity: 0;
     }
   }

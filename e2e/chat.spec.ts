@@ -87,7 +87,7 @@ test.describe("the chat, as a visitor gets it", () => {
     expect(chat).toBe(site);
   });
 
-  test("/chat has one header, the page's, with the allowance in it", async ({
+  test("/chat has one header, the chat's bar, with the allowance in it", async ({
     page,
   }) => {
     await serveChat(page);
@@ -97,7 +97,7 @@ test.describe("the chat, as a visitor gets it", () => {
     const header = page.locator("main > header");
 
     await expect(
-      header.getByRole("heading", { name: "Ask about my work" }),
+      header.getByRole("heading", { name: "Support" }),
     ).toBeVisible();
     await expect(
       header.getByText(
@@ -109,7 +109,7 @@ test.describe("the chat, as a visitor gets it", () => {
     ).toHaveCount(0);
   });
 
-  test("/chat asks for the page frame, the window for the card", async ({
+  test("asks for the page frame, on /chat and in the window alike", async ({
     page,
   }) => {
     await serveChat(page);
@@ -126,10 +126,38 @@ test.describe("the chat, as a visitor gets it", () => {
     await page.locator(chatLink).click();
     await expect(page.locator(composer)).toBeVisible();
 
-    // In the window, the card is the window, so the default stays.
+    // The window is the whole screen under the site's bar, so no card there
+    // either.
     await expect(
       page.locator("dialog.chat-dialog workchat-chat"),
-    ).not.toHaveAttribute("frame", /.*/);
+    ).toHaveAttribute("frame", "page");
+  });
+
+  test("/chat has the homepage's bar, and its way out goes home", async ({
+    page,
+  }) => {
+    await serveChat(page);
+    await page.goto("/");
+    const home = await page.locator("header").first().boundingBox();
+    const homeLogo = await page.locator("header .logo").first().boundingBox();
+
+    await page.goto("/chat");
+    await page.locator(composer).waitFor();
+
+    // Arrived at directly, the chat looks as it does opened from the page:
+    // the same bar, the same height, the logo in the same place.
+    expect((await page.locator("main > header").boundingBox())?.height).toBe(
+      home?.height,
+    );
+    expect(await page.locator("main > header .logo").boundingBox()).toEqual(
+      homeLogo,
+    );
+
+    await page.getByRole("link", { name: "Close chat" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(
+      page.getByRole("heading", { name: /nothing here/i }),
+    ).toBeVisible();
   });
 
   test("leaves this document's height alone", async ({
@@ -244,13 +272,46 @@ test.describe("the chat window", () => {
     await expect(
       page
         .locator("dialog.chat-dialog")
-        .getByRole("heading", { name: "Ask about my work" }),
+        .getByRole("heading", { name: "Support" }),
     ).toBeVisible();
 
     // `header="none"`: the element renders no title of its own under it.
     await expect(
       page.locator("workchat-chat").getByRole("heading"),
     ).toHaveCount(0);
+  });
+
+  test("keeps the site's bar where it was, and says Support", async ({
+    page,
+  }) => {
+    await serveChat(page);
+    await page.goto("/");
+
+    const bar = async (scope: string) => {
+      const header = page.locator(`${scope} header`).first();
+      await header.waitFor();
+      const logo = header.locator(".logo");
+
+      return {
+        header: await header.boundingBox(),
+        logo: await logo.boundingBox(),
+      };
+    };
+
+    const before = await bar("body");
+
+    await page.locator(chatLink).click();
+    await expect(page.locator(composer)).toBeVisible();
+
+    // The same height with the logo in the same place: opening the chat
+    // changes what the bar says, not where anything is.
+    const after = await bar("dialog.chat-dialog");
+
+    expect(after.header?.height).toBe(before.header?.height);
+    expect(after.logo).toEqual(before.logo);
+    await expect(
+      page.locator("dialog.chat-dialog header").getByText("Support"),
+    ).toBeVisible();
   });
 
   test("closes on Escape and goes back", async ({ page }) => {
@@ -274,23 +335,6 @@ test.describe("the chat window", () => {
     await expect(page.locator("dialog.chat-dialog")).toBeVisible();
 
     await page.getByRole("button", { name: "Close chat" }).click();
-
-    await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator("dialog.chat-dialog")).toBeHidden();
-  });
-
-  test("closes on a click outside it", async ({ page }) => {
-    await serveChat(page);
-    await page.goto("/");
-    await page.locator(chatLink).click();
-    await expect(page.locator(composer)).toBeVisible();
-
-    // A click inside must not count: it reaches the dialog retargeted to the
-    // element, and only the backdrop has the dialog itself as its target.
-    await page.locator(composer).click();
-    await expect(page.locator("dialog.chat-dialog")).toBeVisible();
-
-    await page.mouse.click(5, 5);
 
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator("dialog.chat-dialog")).toBeHidden();

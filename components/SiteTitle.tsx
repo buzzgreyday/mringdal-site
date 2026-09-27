@@ -27,9 +27,12 @@ const BEBAS_CAP_HEIGHT = 0.72;
  * capitals at least 1rem tall.
  */
 export function SiteTitle({
+  text = "Michael Ringdal",
   capHeight = "1.5rem",
   className = "",
 }: {
+  /** What it says: the site's name, or the view's — "Support" in the chat. */
+  text?: string;
   capHeight?: string;
   className?: string;
 }) {
@@ -38,7 +41,7 @@ export function SiteTitle({
       className={`font-display leading-none font-extrabold tracking-wide whitespace-nowrap text-identity [text-box:trim-both_cap_alphabetic] ${className}`}
       style={{ fontSize: `calc(${capHeight} / ${BEBAS_CAP_HEIGHT})` }}
     >
-      Michael Ringdal
+      {text}
     </span>
   );
 }
