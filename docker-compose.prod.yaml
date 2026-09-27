@@ -1,0 +1,53 @@
+# The site on the server. Deployed by .github/workflows/deploy.yml; see
+# "Deploying" in README.md.
+#
+# Pinned, so the project — and with it the container's name — never depends on
+# which directory the release was unpacked into.
+name: mringdal-site
+
+services:
+  site:
+    build:
+      context: .
+      args:
+        # Unset on the server, these take the Dockerfile's defaults: the chat
+        # and its API at chat.mringdal.com.
+        NEXT_PUBLIC_CHAT_ORIGIN: ${CHAT_ORIGIN:-https://chat.mringdal.com}
+        NEXT_PUBLIC_API_URL: ${CHAT_API_URL:-https://chat.mringdal.com/api}
+    restart: unless-stopped
+    expose:
+      - "3000"
+    healthcheck:
+      # Node, not curl: the alpine image ships no curl, and Node 22 has fetch.
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      edge:
+        # What deploy/mringdal.com.caddy proxies to. Not `site`, `frontend` or
+        # anything else short: workchat's services share this network, and a
+        # name one of them already answers to would split the traffic.
+        aliases:
+          - mringdal-site
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  # workchat's network, so its Caddy — which holds ports 80 and 443 on this
+  # host — can reach the site by name. Stable because workchat pins its project
+  # name ("ai-cv"). workchat has to be up for this to start; without its Caddy
+  # nothing could reach the site anyway.
+  edge:
+    external: true
+    name: ai-cv_default

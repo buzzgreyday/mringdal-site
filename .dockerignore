@@ -1,0 +1,17 @@
+# The build context is the checkout; none of this belongs in the image.
+.git
+.github
+.idea
+node_modules
+.next
+.next-e2e
+e2e
+test-results
+playwright-report
+blob-report
+*.tsbuildinfo
+.env*
+deploy
+Dockerfile
+docker-compose*.yaml
+playwright.config.ts

@@ -138,9 +138,74 @@ rejects a wildcard on a credentialed request, and an `OPTIONS` answer because
 
 ```
 NEXT_PUBLIC_CHAT_ORIGIN=https://chat.mringdal.com
+NEXT_PUBLIC_API_URL=https://chat.mringdal.com/api
 ```
 
 Point it at `http://localhost:3000` to develop against a local workchat.
+
+## Deploying
+
+A merge to `main` deploys: CI passes on `main`, and the **Deploy** workflow
+ships that commit to the server, builds it there and checks
+https://mringdal.com/ answers from outside. Unlike workchat there is no
+approval step — merging is the approval. The `production` environment
+restricts deploys to `main`, but GitHub only offers a required reviewer on a
+private repository with Enterprise; add one in settings if that changes, and
+the workflow waits for it with nothing else to edit.
+
+```
+Internet ─▶ workchat's Caddy (80/443) ─┬─▶ chat.mringdal.com → workchat
+                                        └─▶ mringdal.com      → mringdal-site:3000
+```
+
+The server already runs workchat, whose Caddy holds ports 80 and 443, so this
+site does not bring a web server of its own. It joins workchat's Docker
+network (`ai-cv_default`) as `mringdal-site`, and drops its route —
+`deploy/mringdal.com.caddy` — into that Caddy's sites directory and reloads it.
+workchat knows nothing about this site; see "Other sites on this host" in
+workchat's `docs/deployment.md`. A Caddy file that does not load is refused
+and the previous one put back, so a bad route here cannot take the chat down.
+
+The repository is private, so the server does not fetch it. The runner checks
+out the commit CI passed and ships it over the deploy's SSH connection; the
+server unpacks it into `/opt/mringdal-site/src` and builds the image with
+`docker-compose.prod.yaml`. There is no second credential on the server and
+no copy of the history there.
+
+### One-time setup
+
+On the server, as root:
+
+```bash
+install -d -o deploy -g deploy /opt/mringdal-site
+```
+
+`deploy` being workchat's deploy account — it already has docker and owns
+`/opt/ai-cv`, where the Caddy sites directory is.
+
+In workchat's `backend/.env` on the server, add the site's origin to
+`ALLOWED_HOSTS` and restart the backend, or the chat embedded here cannot open
+a session — the browser refuses the credentialed calls:
+
+```
+ALLOWED_HOSTS=https://chat.mringdal.com,https://mringdal.com
+```
+
+In this repository's settings:
+
+- **Environments → `production`**, with deployments restricted to `main`
+  (done). No required reviewer: GitHub refuses one on this private
+  repository on the current plan.
+- **Secrets → Actions**: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`,
+  `DEPLOY_KNOWN_HOSTS` — the same four as workchat's, and the same values
+  work. Until all four are set the deploy skips with a warning.
+
+Optional variables, all defaulting to the paths above:
+`DEPLOY_SITE_DIR`, `DEPLOY_CADDY_SITES_DIR`, `DEPLOY_CADDY_CONTAINER`,
+`DEPLOY_HEALTH_URL`.
+
+workchat has to be up for this site to start: without its network the
+container cannot join it, and without its Caddy nothing could reach it.
 
 ## Content
 
