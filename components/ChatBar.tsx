@@ -30,7 +30,7 @@ export function ChatBar({
 }) {
   return (
     <Bar>
-      <Heading className="flex items-center">
+      <Heading className="flex max-w-full shrink-0 items-center">
         <Brand title="Support" />
       </Heading>
       <BarEnd>

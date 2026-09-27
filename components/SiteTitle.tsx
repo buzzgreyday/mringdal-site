@@ -3,7 +3,7 @@
  * not taken from a spec sheet. Dividing by it turns "caps this tall" into the
  * font size that draws them.
  */
-const BEBAS_CAP_HEIGHT = 0.72;
+export const BEBAS_CAP_HEIGHT = 0.72;
 
 /**
  * The site's name, set beside the logo: MICHAEL RINGDAL, in Bebas Neue at
@@ -11,10 +11,13 @@ const BEBAS_CAP_HEIGHT = 0.72;
  *
  * Sized by its capitals rather than its font size: `capHeight` is how tall the
  * letters stand, so handing it the logo's size makes the two exactly as tall
- * as each other. `text-box` trims the line box to the capitals, so centring
- * the pair lines up tops and baselines too, not the invisible space above and
- * below the letters. Where `text-box` is unsupported (Firefox, for now) the
- * size is still right and the letters sit a pixel or so off centre.
+ * as each other. `.caps-box` (globals.css) trims the line box to the capitals,
+ * with `text-box` or, where that is missing, by hand — so centring the pair
+ * lines up tops and baselines too, not the invisible space around the letters.
+ *
+ * One line wherever it fits, which is everywhere at the default text size.
+ * Only when enlarged text makes the name wider than the bar itself does it
+ * wrap, rather than run off the screen.
  *
  * Exactly as chat.mringdal.com sets its WORKCHAT title: the same Google face
  * (app/layout.tsx loads it as workchat does), asked for 800
@@ -38,7 +41,7 @@ export function SiteTitle({
 }) {
   return (
     <span
-      className={`font-display leading-none font-extrabold tracking-wide whitespace-nowrap text-identity [text-box:trim-both_cap_alphabetic] ${className}`}
+      className={`caps-box min-w-0 font-display leading-none font-extrabold tracking-wide text-identity ${className}`}
       style={{ fontSize: `calc(${capHeight} / ${BEBAS_CAP_HEIGHT})` }}
     >
       {text}
