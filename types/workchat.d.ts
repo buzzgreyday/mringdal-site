@@ -25,6 +25,10 @@ declare module "react" {
         "owner-name"?: string;
         // "none" hides the chat's header, for a frame with one of its own.
         header?: "none";
+        // "page" drops the card, for a host that gives the chat a band of
+        // its own (workchat, after 0.9.1). Unknown to an older element,
+        // which ignores it and keeps the card.
+        frame?: "page";
       };
     }
   }

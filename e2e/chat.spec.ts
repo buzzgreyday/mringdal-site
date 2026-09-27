@@ -52,7 +52,6 @@ test.describe("the chat, as a visitor gets it", () => {
       return {
         bg: read(getComputedStyle(inside), "--chat-bg"),
         panel: read(getComputedStyle(inside), "--chat-panel"),
-        surface: read(site, "--surface"),
         siteBg: read(site, "--bg"),
       };
     });
@@ -60,7 +59,7 @@ test.describe("the chat, as a visitor gets it", () => {
     // Set on the element in globals.css, not on :root. Inherited values lose
     // to the element's own `:host` declarations, so a palette handed over from
     // `:root` would arrive and change nothing.
-    expect(palette.bg).toBe(palette.surface);
+    expect(palette.bg).toBe(palette.siteBg);
     expect(palette.panel).toBe(palette.siteBg);
   });
 
@@ -108,6 +107,29 @@ test.describe("the chat, as a visitor gets it", () => {
     await expect(
       page.locator("workchat-chat").getByRole("heading"),
     ).toHaveCount(0);
+  });
+
+  test("/chat asks for the page frame, the window for the card", async ({
+    page,
+  }) => {
+    await serveChat(page);
+    await page.goto("/chat");
+    await page.locator(composer).waitFor();
+
+    // A band of its own on /chat, as on chat.mringdal.com: no card.
+    await expect(page.locator("workchat-chat")).toHaveAttribute(
+      "frame",
+      "page",
+    );
+
+    await page.goto("/");
+    await page.locator(chatLink).click();
+    await expect(page.locator(composer)).toBeVisible();
+
+    // In the window, the card is the window, so the default stays.
+    await expect(
+      page.locator("dialog.chat-dialog workchat-chat"),
+    ).not.toHaveAttribute("frame", /.*/);
   });
 
   test("leaves this document's height alone", async ({

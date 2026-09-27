@@ -44,12 +44,15 @@ export function ChatMount({
   about,
   claim,
   header,
+  frame,
   onUsage,
 }: {
   about?: string;
   claim?: string;
   // "none" when whatever frames the chat has a header of its own.
   header?: "none";
+  // "page" when the chat is given a band of its own rather than a window.
+  frame?: "page";
   onUsage?: (usage: WorkchatUsage) => void;
 }) {
   const elementRef = useRef<HTMLElement>(null);
@@ -94,18 +97,20 @@ export function ChatMount({
 
   if (state === "failed") {
     return (
-      <p className="p-5">
+      <p className="grid h-full place-items-center p-5 text-center">
+        <span>
         The chat didn&apos;t load. You can reach it at{" "}
         <a href={CHAT_ORIGIN}>chat.mringdal.com</a>.
+        </span>
       </p>
     );
   }
 
   return (
-    <div className="relative h-full">
+    <div className="relative h-full w-full">
       {state === "loading" && (
-        <p className="absolute inset-0 grid place-items-center text-[var(--muted)]">
-          Opening the chat...
+        <p className="absolute inset-0 grid place-items-center text-ink-muted">
+          Opening the chat…
         </p>
       )}
       {/* Rendered only once defined, so the browser does not lay out an
@@ -117,6 +122,7 @@ export function ChatMount({
           about={about}
           claim={claim}
           header={header}
+          frame={frame}
           style={{ display: "block", height: "100%" }}
         />
       )}

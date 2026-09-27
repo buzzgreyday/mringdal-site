@@ -1,4 +1,5 @@
 import { ChatPageBody } from "@/components/ChatPageBody";
+import { seedFor } from "@/lib/projects";
 
 /**
  * /chat as a page of its own: reloads, shared URLs, claim links.
@@ -19,9 +20,9 @@ export default async function ChatPage({
   const { about, claim } = await searchParams;
 
   return (
-    <main className="mx-auto flex h-dvh max-w-2xl flex-col">
+    <main className="flex h-dvh flex-col">
       <ChatPageBody
-        about={typeof about === "string" ? about : undefined}
+        about={seedFor(about)}
         claim={typeof claim === "string" ? claim : undefined}
       />
     </main>

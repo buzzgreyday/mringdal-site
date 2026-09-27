@@ -1,4 +1,5 @@
 import { ChatDialog } from "@/components/ChatDialog";
+import { seedFor } from "@/lib/projects";
 
 /**
  * /chat, intercepted.
@@ -20,7 +21,7 @@ export default async function InterceptedChat({
 
   return (
     <ChatDialog
-      about={typeof about === "string" ? about : undefined}
+      about={seedFor(about)}
       claim={typeof claim === "string" ? claim : undefined}
     />
   );

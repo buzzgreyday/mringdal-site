@@ -70,6 +70,7 @@ class WorkchatChatFixture extends HTMLElement {
     "claim",
     "owner-name",
     "header",
+    "frame",
   ];
 
   #shadow = null;

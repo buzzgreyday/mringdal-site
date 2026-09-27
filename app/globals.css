@@ -1,48 +1,193 @@
 @import "tailwindcss";
 
-/* Placeholder tokens: the visual design is a pass of its own. What is not a
-   placeholder is where they are applied — on html and body, so no gap,
-   overscroll or keyboard transition can ever show a different colour behind
-   the page. */
+/* ==========================================================================
+   The mringdal look — chat.mringdal.com's scheme, from workchat's
+   docs/design.md. That file is the source of truth; change a colour there
+   and here together.
+
+   Each colour has one job:
+     frame     steel blue — the bars around the content
+     bg        navy — where the content sits
+     surface   navy lifted 8% — cards, pills, anything on the navy
+     text      cream, never white
+     accent    blue-grey — links in text
+     identity  pale gold — titles, status: "this is Michael's"
+     action    coral — the one thing to press on a view, nothing else
+
+   Applied on html and body, so no gap, overscroll or keyboard transition can
+   ever show a different colour behind the page.
+   ========================================================================== */
 :root {
-  --bg: #0b0d12;
-  --surface: #14171e;
-  --line: #262a33;
-  --text: #e8e6e1;
-  --muted: #9a978f;
-  --accent: #6ea8fe;
+  --frame: #547792;
+  --bg: #1b2e42;
+  --surface: #2b3d4f;
+  --line: rgb(255 255 255 / 0.1);
+  --text: #eae0cf;
+  --muted: #86898f;
+  --accent: #94b4c1;
+  --identity: #e0cea1;
+  --action: #e0876a;
+  --on-action: #1b2e42;
 }
 
-html,
-body {
-  background: var(--bg);
-  color: var(--text);
+/* Utilities: bg-frame, bg-surface, text-identity, bg-action, font-display…
+   `inline`, so they read the variables at run time. The theme keys and the
+   next/font variables have different names on purpose — `--font-sans` reading
+   `--font-sans` is a cycle, and computes to nothing. */
+@theme inline {
+  --color-frame: var(--frame);
+  --color-canvas: var(--bg);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-ink: var(--text);
+  --color-ink-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-identity: var(--identity);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bebas), "Arial Narrow", sans-serif;
+
+  --radius-control: 14px;
+  --radius-bubble: 18px;
+
+  --container-read: 56rem;
 }
 
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  line-height: 1.6;
+/* In the base layer, under Tailwind's utilities: an unlayered `a { color }`
+   would beat every `text-*` class on a link, layers or not. */
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  a {
+    color: var(--accent);
+    text-underline-offset: 3px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 45%, var(--bg));
+    color: var(--text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 
-a {
-  color: var(--accent);
+/* The one button on a view: coral, navy on it, 50px tall. Coral means "press
+   this", so nothing else on the page is. */
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 50px;
+  padding: 0 1.5rem;
+  border-radius: var(--radius-control);
+  background: var(--action);
+  color: var(--on-action);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+  transition: filter 150ms ease;
+}
+
+.action:hover {
+  filter: brightness(1.06);
+}
+
+.action:focus-visible {
+  outline-color: var(--identity);
+}
+
+/* The screen's edges. `max()` against the insets: they are 0 without a
+   notch, and a bare env() would put text flush against the bezel. Paired with
+   `viewportFit: "cover"` in the layout. */
+.shell-top {
+  padding-block-start: max(0.75rem, env(safe-area-inset-top));
+}
+
+.shell-bottom {
+  padding-block-end: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.shell-sides {
+  padding-inline-start: max(1rem, env(safe-area-inset-left));
+  padding-inline-end: max(1rem, env(safe-area-inset-right));
+}
+
+/* /chat's footer, out of the way while someone types on a phone, so the
+   composer sits right on the keyboard — as on chat.mringdal.com. The host
+   matches :focus-within when focus is inside its shadow root, which is the
+   only way to see the composer from out here. `pointer: coarse` leaves a
+   desktop, where focus brings no keyboard, alone. */
+@media (pointer: coarse) {
+  main:has(workchat-chat:focus-within) .chat-page-footer {
+    display: none;
+  }
 }
 
 /* The chat's own variables, set on the element rather than on :root.
    Custom properties do inherit through the shadow boundary, but the element
    declares its own defaults on :host, and an inherited value loses to a
    declaration. A rule the host page writes for the element outranks :host,
-   so this is the one place the palette can be handed over from. */
+   so this is the one place the palette can be handed over from.
+
+   chat.mringdal.com's own setup, from design.md, with one change: --chat-bg
+   is the box the element paints behind its card, and here that is this
+   page's navy, not the steel blue — the frame belongs to this page's bars,
+   and /chat puts the chat on the navy band chat.mringdal.com does.
+
+   No --chat-font: the element inherits this page's, which is already the
+   right one. */
 workchat-chat {
-  --chat-bg: var(--surface);
+  --chat-bg: var(--bg);
   --chat-panel: var(--bg);
   --chat-panel-alt: var(--surface);
   --chat-border: var(--line);
   --chat-text: var(--text);
   --chat-text-muted: var(--muted);
   --chat-accent: var(--accent);
-  --chat-on-accent: #06101f;
+
+  --chat-title-color: var(--identity);
+  --chat-avatar-bg: var(--identity);
+  --chat-avatar-icon-display: none;
+  --chat-badge-text: var(--identity);
+  --chat-user-bubble-bg: color-mix(in oklab, var(--accent) 45%, var(--bg));
+  --chat-user-bubble-text: var(--text);
+  --chat-send-bg: var(--action);
+  --chat-send-icon: var(--on-action);
+  --chat-input-focus: color-mix(in oklab, var(--action) 40%, var(--bg));
+}
+
+/* The allowance, in the dialog's bar and /chat's header alike: a pill, in
+   the identity colour — status, not action. */
+.chat-usage {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--identity);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
 }
 
 /* The chat is a native <dialog>, opened with showModal(): the browser
@@ -73,7 +218,7 @@ workchat-chat {
 .chat-dialog[open] {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
 
 .chat-dialog-bar + * {
@@ -86,27 +231,26 @@ workchat-chat {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding-inline-start: 0.25rem;
+  padding-inline-start: 0.5rem;
 }
 
+/* Bebas, in the identity gold: the same title the chat's own site has. */
 .chat-dialog-title {
   margin: 0;
-  font-size: 1.125rem;
-  font-weight: 500;
-}
-
-/* The allowance, in the dialog's bar and /chat's header alike. */
-.chat-usage {
-  color: var(--muted);
-  font-size: 0.875rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--identity);
 }
 
 /* Until the element is there — loading, or the script never landed — there
    is no card, so the dialog stands in for one. */
-.chat-dialog:not(:has(workchat-chat)) {
-  background: var(--surface);
+.chat-dialog:not(:has(workchat-chat)) > :last-child {
+  background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 1rem;
+  border-radius: 22px;
 }
 
 /* The element paints its own box behind the card, which would show as square
@@ -117,8 +261,8 @@ workchat-chat {
 }
 
 .chat-dialog::backdrop {
-  background: rgb(0 0 0 / 0.55);
-  backdrop-filter: blur(6px);
+  background: rgb(10 18 28 / 0.6);
+  backdrop-filter: blur(8px);
 }
 
 /* In the dialog's header, at its far end. */
@@ -131,28 +275,40 @@ workchat-chat {
   border-radius: 999px;
   font-size: 1.5rem;
   line-height: 1;
-  color: var(--muted);
+  color: var(--text);
+  background: rgb(255 255 255 / 0.06);
   cursor: pointer;
 }
 
 .chat-dialog-close:hover,
 .chat-dialog-close:focus-visible {
-  color: var(--text);
-  background: rgb(255 255 255 / 0.06);
+  background: rgb(255 255 255 / 0.12);
 }
 
-/* On a phone the chat is the whole screen. A floating box over a page is the
-   layout the keyboard breaks, and full screen is the one workchat has already
-   been made to survive. */
+/* On a phone the chat is the whole screen, laid out like chat.mringdal.com:
+   the bar in the frame colour, the chat on navy under it. A floating box over
+   a page is the layout the keyboard breaks, and full screen is the one
+   workchat has already been made to survive. */
 @media (max-width: 640px) {
   .chat-dialog {
     width: 100vw;
     height: 100dvh;
+    background: var(--bg);
+  }
+
+  .chat-dialog[open] {
+    gap: 0;
   }
 
   /* Off the screen's edge, and under the notch rather than behind it. */
   .chat-dialog-bar {
-    padding: max(0.25rem, env(safe-area-inset-top)) 0.25rem 0 1rem;
+    padding: max(0.5rem, env(safe-area-inset-top)) 0.5rem 0.5rem 1rem;
+    background: var(--frame);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .chat-dialog-title {
+    font-size: 1.5rem;
   }
 }
 
