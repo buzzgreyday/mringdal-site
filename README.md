@@ -44,6 +44,18 @@ moving the backend or the chat to another domain would mean `SameSite=None`
 and third-party cookie blocking. Because the element runs in this origin, the
 backend also needs CORS with credentials for `https://mringdal.com`.
 
+## Claim links
+
+A claim link works on either address:
+
+- `mringdal.com/chat?claim=…` opens the chat, which exchanges the claim and
+  takes it out of the address bar.
+- `mringdal.com/?claim=…` shows the homepage first. The claim goes into the
+  "I want to talk with a supporter" button and out of the address bar at
+  once, and the button hands it to the chat when pressed — once, since it is
+  spent by then. It is held in memory only: a reload before pressing loses
+  it, and the claim, never exchanged, still works from the link.
+
 ## Theming
 
 The look is chat.mringdal.com's, from workchat's `docs/design.md`: steel-blue
