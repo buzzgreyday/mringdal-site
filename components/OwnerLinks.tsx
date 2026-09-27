@@ -17,22 +17,34 @@ function LinkedinIcon() {
 }
 
 const link =
-  "flex items-center gap-1.5 text-sm text-ink no-underline hover:underline";
+  "flex items-center gap-1.5 text-ink no-underline hover:underline";
 
-/** GitHub and LinkedIn, the way chat.mringdal.com's footer shows them. */
-export function OwnerLinks() {
+/**
+ * GitHub and LinkedIn, the way chat.mringdal.com's footer shows them. The
+ * layout is the caller's: a row in a footer, a column in a tile.
+ *
+ * `labels="wide"` shows the names only from `sm` up, icons alone below it —
+ * for a bar that is short of room on a phone. The names stay for screen
+ * readers either way.
+ */
+export function OwnerLinks({
+  className = "flex items-center gap-5 text-sm",
+  labels = "always",
+}: {
+  className?: string;
+  labels?: "always" | "wide";
+}) {
+  const label = labels === "wide" ? "max-sm:sr-only" : undefined;
+
   return (
-    <nav
-      aria-label={`${owner.name} elsewhere`}
-      className="flex items-center gap-5"
-    >
+    <nav aria-label={`${owner.name} elsewhere`} className={className}>
       <a href={owner.githubUrl} target="_blank" rel="noopener noreferrer" className={link}>
         <GithubIcon />
-        GitHub
+        <span className={label}>GitHub</span>
       </a>
       <a href={owner.linkedinUrl} target="_blank" rel="noopener noreferrer" className={link}>
         <LinkedinIcon />
-        LinkedIn
+        <span className={label}>LinkedIn</span>
       </a>
     </nav>
   );

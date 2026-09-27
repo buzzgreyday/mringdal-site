@@ -71,7 +71,7 @@
   body {
     margin: 0;
     font-family: var(--font-sans);
-    font-weight: 300;
+    font-weight: 600;
     line-height: 1.5;
   }
 
@@ -91,29 +91,34 @@
   }
 }
 
-/* The one button on a view: coral, navy on it, 50px tall. Coral means "press
-   this", so nothing else on the page is. */
-.action {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 50px;
-  padding: 0 1.5rem;
-  border-radius: var(--radius-control);
-  background: var(--action);
-  color: var(--on-action);
-  font-weight: 600;
-  text-decoration: none;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
-  transition: filter 150ms ease;
-}
+/* In the components layer, so a utility on the element (`w-full`, `py-3`)
+   can still adjust it — unlayered, this would beat every one of them. */
+@layer components {
+  /* The one button on a view: coral, navy on it, 50px tall. Coral means "press
+     this", so nothing else on the page is. */
+  .action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 50px;
+    padding: 0 1.5rem;
+    line-height: 1.25;
+    border-radius: var(--radius-control);
+    background: var(--action);
+    color: var(--on-action);
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+    transition: filter 150ms ease;
+  }
 
-.action:hover {
-  filter: brightness(1.06);
-}
+  .action:hover {
+    filter: brightness(1.06);
+  }
 
-.action:focus-visible {
-  outline-color: var(--identity);
+  .action:focus-visible {
+    outline-color: var(--identity);
+  }
 }
 
 /* The screen's edges. `max()` against the insets: they are 0 without a

@@ -4,10 +4,12 @@ The site. The chat is not part of it.
 
 ```
 app/                  homepage, and /chat
+components/home       the homepage's two rows, each self-contained
 components/ChatMount  loads <workchat-chat> from the chat's deployment
 types/workchat.d.ts   this site's copy of that element's contract
 lib/chatOrigin.ts     the one thing this project knows about the chat: a URL
 lib/projects.ts       project content, shared with the chat's backend
+lib/owner.ts          the name and the profile links
 ```
 
 ## How the chat gets here

@@ -197,7 +197,7 @@ test.describe("the chat window", () => {
     // The homepage is still there behind it — that is the whole point of
     // intercepting rather than navigating.
     await expect(
-      page.getByRole("heading", { name: "Michael Ringdal" }),
+      page.getByRole("heading", { name: /nothing here/i }),
     ).toBeAttached();
   });
 
