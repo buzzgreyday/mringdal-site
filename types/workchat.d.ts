@@ -18,11 +18,17 @@ declare module "react" {
         about?: string;
         claim?: string;
         // The chat reads its owner from the environment during its own server
-        // render. Embedded there is no server render, so these are the only
-        // channel — omitted here because the defaults are already this owner.
+        // render. Embedded there is no server render, so this is the only
+        // channel — omitted here because the default is already this owner.
+        // The GitHub and LinkedIn links are not part of the element (0.8.0):
+        // this page has its own.
         "owner-name"?: string;
-        "owner-github"?: string;
-        "owner-linkedin"?: string;
+        // "none" hides the chat's header, for a frame with one of its own.
+        header?: "none";
+        // "page" drops the card, for a host that gives the chat a band of
+        // its own (workchat, after 0.9.1). Unknown to an older element,
+        // which ignores it and keeps the card.
+        frame?: "page";
       };
     }
   }

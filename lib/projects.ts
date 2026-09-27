@@ -32,6 +32,20 @@ export const projects: Project[] = [
   },
 ];
 
+/**
+ * What `?about=` puts in the composer: a project's question when it names a
+ * project, and the text as given otherwise.
+ */
+export function seedFor(
+  about: string | string[] | undefined,
+): string | undefined {
+  if (typeof about !== "string") {
+    return undefined;
+  }
+
+  return findProject(about)?.question ?? about;
+}
+
 export function findProject(
   slug: string | undefined,
 ): Project | undefined {

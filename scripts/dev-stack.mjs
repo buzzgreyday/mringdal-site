@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 /**
  * The site running against a real chat, on this machine.
@@ -47,6 +48,9 @@ Options:
   --no-link     Skip minting a claim link. The chat then asks for one, which
                 is the state a visitor without a link sees.
   --no-build    Skip rebuilding the element. Faster when only the site changed.
+  --lan         Open the whole thing to a phone on the same network: the
+                browser is pointed at this machine's LAN address rather than
+                at localhost, which on a phone is the phone.
   -h, --help    This.
 
 Environment:
@@ -54,6 +58,8 @@ Environment:
   SITE_PORT     Port for this site. Default: 3001
   CHAT_ORIGIN   Where the element is served from. Default: http://localhost:3000
   API_ORIGIN    The backend. Default: http://localhost:8000
+  LAN_IP        With --lan, the address to use, when the guess is the wrong
+                interface (a VPN, a second network card).
 `;
 
 const flags = process.argv.slice(2);
@@ -70,7 +76,65 @@ const config = {
   apiOrigin: process.env.API_ORIGIN ?? "http://localhost:8000",
   build: !flags.includes("--no-build"),
   link: !flags.includes("--no-link"),
+  lan: flags.includes("--lan"),
 };
+
+/**
+ * This machine's address on the network, the way workchat's dev-lan.sh finds
+ * it: the source address of the route to the internet, which is the interface
+ * a phone on the same Wi-Fi can reach — not one of docker's bridges.
+ */
+const lanAddress = () => {
+  if (process.env.LAN_IP) {
+    return process.env.LAN_IP;
+  }
+
+  const { stdout } = spawnSync(
+    "ip",
+    ["-4", "route", "get", "1.1.1.1"],
+    { encoding: "utf8" },
+  );
+
+  return stdout?.match(/\bsrc (\S+)/)?.[1] ?? null;
+};
+
+const lanIp = config.lan ? lanAddress() : null;
+
+if (config.lan && !lanIp) {
+  console.error(
+    "\nError: could not work out this machine's LAN address. Set LAN_IP and rerun.",
+  );
+  process.exit(1);
+}
+
+/**
+ * What the *browser* is told, as opposed to what this script calls.
+ *
+ * The health check, the embed check and minting run here and keep using
+ * localhost. The site's bundle is read by a phone under --lan, so it gets
+ * the LAN address for both — same host, other ports, which keeps the chat's
+ * `SameSite=Lax` cookie same-site with the page.
+ */
+const swapHost = (origin) => {
+  const url = new URL(origin);
+
+  url.hostname = lanIp;
+
+  return url.origin;
+};
+
+const browser = {
+  chatOrigin: lanIp ? swapHost(config.chatOrigin) : config.chatOrigin,
+  apiOrigin: lanIp ? swapHost(config.apiOrigin) : config.apiOrigin,
+  site: `http://${lanIp ?? "localhost"}:${config.port}`,
+};
+
+if (lanIp) {
+  // Read by the compose overlays below, and by next.config.ts, which lets
+  // `next dev` serve its dev assets to this address.
+  process.env.LAN_IP = lanIp;
+  process.env.SITE_PORT = String(config.port);
+}
 
 const step = (message) => console.log(`\n▸ ${message}`);
 
@@ -204,15 +268,31 @@ step("Starting the database, the backend and the chat");
 
 // The overlay widens the backend's dev CORS list to this site's port; see the
 // file. Compose's `environment` beats `env_file`, so nothing on disk changes.
+//
+// --lan adds workchat's own LAN overlay, which points the chat at this
+// machine's address, and then this repo's, which puts both origins on the
+// backend's list — see scripts/docker-compose.lan.yaml for why it has to come
+// last.
+const overlays = [
+  "docker-compose.yaml",
+  "docker-compose.embed.yaml",
+  ...(lanIp
+    ? [
+        "docker-compose.lan.yaml",
+        resolve(
+          dirname(fileURLToPath(import.meta.url)),
+          "docker-compose.lan.yaml",
+        ),
+      ]
+    : []),
+];
+
 if (
   !exec(
     "docker",
     [
       "compose",
-      "-f",
-      "docker-compose.yaml",
-      "-f",
-      "docker-compose.embed.yaml",
+      ...overlays.flatMap((file) => ["-f", file]),
       "up",
       "-d",
     ],
@@ -275,7 +355,7 @@ if (config.link) {
   claim = await mintClaim();
 }
 
-const landing = `http://localhost:${config.port}/chat${
+const landing = `${browser.site}/chat${
   claim ? `?claim=${claim}` : ""
 }`;
 
@@ -284,15 +364,28 @@ console.log(
     "",
     `  Open     ${landing}`,
     "",
-    `  site     http://localhost:${config.port}`,
-    `  chat     ${config.chatOrigin}`,
-    `  backend  ${config.apiOrigin}`,
+    `  site     ${browser.site}`,
+    `  chat     ${browser.chatOrigin}`,
+    `  backend  ${browser.apiOrigin}`,
     "",
+    ...(lanIp
+      ? [
+          "  On the phone: same Wi-Fi, and the firewall open on",
+          `  ${config.port}, 3000 and 8000. The first page takes a while to compile.`,
+          "",
+        ]
+      : []),
     "  Ctrl-C stops the site; the stack keeps running.",
     `  docker compose down   (in ${config.workchat})`,
     "",
   ].join("\n"),
 );
+
+// Something to scan, when there is a phone to scan it with. Optional, as in
+// workchat's dev-lan.sh.
+if (lanIp && spawnSync("qrencode", ["--version"]).status === 0) {
+  exec("qrencode", ["-t", "ANSIUTF8", landing]);
+}
 
 // Everything real, the model included: a question here is an API call and one
 // of the link's allowance.
@@ -303,8 +396,8 @@ const site = spawn(
     stdio: "inherit",
     env: {
       ...process.env,
-      NEXT_PUBLIC_CHAT_ORIGIN: config.chatOrigin,
-      NEXT_PUBLIC_API_URL: config.apiOrigin,
+      NEXT_PUBLIC_CHAT_ORIGIN: browser.chatOrigin,
+      NEXT_PUBLIC_API_URL: browser.apiOrigin,
     },
   },
 );

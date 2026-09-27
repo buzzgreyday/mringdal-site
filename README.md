@@ -4,10 +4,12 @@ The site. The chat is not part of it.
 
 ```
 app/                  homepage, and /chat
+components/home       the homepage's two rows, each self-contained
 components/ChatMount  loads <workchat-chat> from the chat's deployment
 types/workchat.d.ts   this site's copy of that element's contract
 lib/chatOrigin.ts     the one thing this project knows about the chat: a URL
 lib/projects.ts       project content, shared with the chat's backend
+lib/owner.ts          the name and the profile links
 ```
 
 ## How the chat gets here
@@ -44,6 +46,13 @@ backend also needs CORS with credentials for `https://mringdal.com`.
 
 ## Theming
 
+The look is chat.mringdal.com's, from workchat's `docs/design.md`: steel-blue
+bars framing a navy page, cream text, pale gold for titles and status, coral
+for the one button on a view, Bebas Neue over Nunito. The tokens are on
+`:root` in `globals.css`, with Tailwind names (`bg-frame`, `text-identity`,
+`font-display`…) in its `@theme inline` block. `design.md` is the source of
+truth; change a colour there and here together.
+
 Set the chat's `--chat-*` variables **on the element** in `globals.css`, which
 is what the `workchat-chat { ... }` block there does. Nothing is passed and
 there is no code on either side.
@@ -76,6 +85,20 @@ not checked out beside this repo.
 Nothing is mocked, the model included, so a question costs an API call and one
 of the link's allowance. `--no-link` skips the link, which is how a visitor
 without one sees the chat.
+
+### On a phone
+
+```bash
+npm run dev:stack -- --lan
+```
+
+The same, opened to the network: the browser is pointed at this machine's LAN
+address instead of `localhost` (which, on a phone, is the phone), the backend
+allows both, and `next dev` is told to serve that address — without
+`allowedDevOrigins` it refuses its dev assets to any other host, the page
+never hydrates, and the chat sits on "Opening the chat…" forever. Prints the
+link as a QR code when `qrencode` is installed. `LAN_IP` overrides the guess.
+The phone needs the same Wi-Fi, and the firewall open on 3001, 3000 and 8000.
 
 Ctrl-C stops this site. The stack keeps running — `docker compose down` in the
 chat's repo.
