@@ -121,6 +121,26 @@
   }
 }
 
+/* A line of Bebas trimmed to its capitals, so its box is exactly as tall as
+   the letters stand and centring it lines up tops and baselines, not the
+   invisible space above and below. `text-box` does it where it exists. Where
+   it does not — iOS before 18.2, among others — the same trim is done by hand
+   with negative margins, from Bebas's own metrics measured in the browser: at
+   `line-height: 1` its baseline sits 0.8em down the line, and its capitals
+   are 0.72em tall, so 0.08em comes off the top and 0.2em off the bottom. In
+   `em`, so it holds at any size and any text zoom. */
+@layer components {
+  .caps-box {
+    text-box: trim-both cap alphabetic;
+  }
+
+  @supports not (text-box: trim-both cap alphabetic) {
+    .caps-box {
+      margin-block: -0.08em -0.2em;
+    }
+  }
+}
+
 /* The screen's edges. `max()` against the insets: they are 0 without a
    notch, and a bare env() would put text flush against the bezel. Paired with
    `viewportFit: "cover"` in the layout. */
