@@ -18,18 +18,21 @@ export default function Home() {
     <>
       <SiteHeader />
 
-      <main className="shell-sides flex flex-col pb-4 sm:pb-6">
+      {/* A container, so the story's headings can be sized from this width
+          the way the headline is sized from its cell (`.headline-size` and
+          `.story-part h2` in globals.css). */}
+      <main className="@container shell-sides flex flex-col pb-(--first-pad)">
         {/* The first screen: the viewport less the bar, so it fills the
             screen exactly as the page did before the story was added. `svh`,
             not `dvh`: on a phone, `dvh` changes as the toolbars slide away
             while the page scrolls, and the first screen — and the headline
             sized from it — would resize mid-scroll. A flex column, so the
             grid inside has a definite height to share. */}
-        <div className="flex min-h-[calc(100svh-var(--bar-height))] flex-col py-4 sm:py-6">
-          <div className="grid flex-1 grid-rows-[1fr_1fr] gap-4 sm:gap-6">
+        <div className="flex min-h-[calc(100svh-var(--bar-height))] flex-col py-(--first-pad)">
+          <div className="grid flex-1 grid-rows-[1fr_1fr] gap-(--first-gap)">
             {/* The top row: the headline in exactly 60% of it, the gold box
                 in the rest, after the gap. */}
-            <div className="grid min-h-0 grid-cols-[60%_1fr] gap-4 sm:gap-6">
+            <div className="grid min-h-0 grid-cols-[60%_1fr] gap-(--first-gap)">
               <NothingHere />
               <GoldBox />
             </div>

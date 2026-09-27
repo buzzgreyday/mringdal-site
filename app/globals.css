@@ -39,6 +39,19 @@
   --bar-height: calc(
     max(0.75rem, env(safe-area-inset-top)) + var(--mark) + 0.75rem + 1px
   );
+
+  /* The first screen's padding and the gap between its boxes (app/page.tsx).
+     Named, because the story's headings are sized from the headline's cell,
+     and that cell's height is the first screen less these. */
+  --first-pad: 1rem;
+  --first-gap: 1rem;
+}
+
+@media (width >= 40rem) {
+  :root {
+    --first-pad: 1.5rem;
+    --first-gap: 1.5rem;
+  }
 }
 
 /* Utilities: bg-frame, bg-surface, text-identity, bg-action, font-display…
@@ -175,25 +188,45 @@
     max-width: var(--story-measure, 55ch);
   }
 
+  /* One line of the body text between blocks, whatever the block is: `1em`
+     would be measured in each block's own size, and a heading set as large
+     as the headline would push the next paragraph a headline's height away. */
   .story-part > * + * {
-    margin-top: 1em;
+    margin-top: 1.125rem;
   }
 
-  /* Black on the story's pale gold, like the text: gold headings and
-     blue-grey links, made for the navy, would all but vanish on it. */
+  /* Links black on the story's pale gold, like the text: the blue-grey
+     links are made for the navy, and would all but vanish on it. */
+  /* The headline's type turned around: the page's navy on the story's
+     gold, where the headline is the gold on the navy — Bebas at 800, as
+     the headline and the bar title set it. */
   .story-part h2,
   .story-part h3 {
     font-family: var(--font-display);
-    font-weight: 400;
-    line-height: 1;
+    font-weight: 800;
+    line-height: 0.9;
+    color: var(--bg);
   }
 
-  .story-part h2 {
-    font-size: 2rem;
+  /* Back and Next across the foot of the story box, the wider one 60%:
+     whichever StoryReader says (`data-wide`) — the way last gone, or at an
+     end the only way on. Fractions of the width left after the gap, so the
+     two always fill it exactly; the split slides between the two. */
+  .story-pages {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 0.75rem;
+    transition: grid-template-columns 300ms ease;
   }
 
-  .story-part h3 {
-    font-size: 1.5rem;
+  .story-pages[data-wide="back"] {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .story-pages {
+      transition: none;
+    }
   }
 
   /* The bullet is a word of its own (mdx-components.tsx), so it arrives
@@ -268,6 +301,51 @@
   @media (prefers-reduced-motion: reduce) {
     .story-part[data-phase="leaving"] {
       animation: none;
+    }
+  }
+}
+
+/* "... But there's nothing here!" (components/home/NothingHere), and the
+   story's headings at the same size.
+
+   The headline is sized by its own cell, a size container: the left 60% of
+   the first screen's top row. Two lines of it fill the cell's width (21cqi,
+   each half of the line being 4.55em) unless that would overflow its height
+   (52cqh, two lines at 0.9 leading); in a cell under 28rem wide — a phone —
+   it goes a word to a line instead (37.5cqi and 26cqh).
+
+   The story's headings are elsewhere, so they are given the same size
+   worked out from the page: the cell is 60% of `main`, so 21cqi of it is
+   12.6cqi of `main`, and 37.5cqi is 22.5cqi; its height is half the first
+   screen once the padding and the gap are taken off; and it is under 28rem
+   wide when `main` is under 46.6667rem. Change one and change the other. */
+@layer components {
+  .headline-size {
+    font-size: clamp(2.5rem, min(21cqi, 52cqh), 16rem);
+  }
+
+  @container (width < 28rem) {
+    .headline-size {
+      font-size: min(37.5cqi, 26cqh);
+    }
+  }
+
+  .story-part :is(h2, h3) {
+    --headline-cell-height: calc(
+      (100svh - var(--bar-height) - 2 * var(--first-pad) - var(--first-gap)) /
+        2
+    );
+
+    font-size: clamp(
+      2.5rem,
+      min(12.6cqi, calc(var(--headline-cell-height) * 0.52)),
+      16rem
+    );
+  }
+
+  @container (width < 46.6667rem) {
+    .story-part :is(h2, h3) {
+      font-size: min(22.5cqi, calc(var(--headline-cell-height) * 0.26));
     }
   }
 }

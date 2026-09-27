@@ -13,7 +13,8 @@ import { useEffect, useRef, useState } from "react";
  *               reduced motion asked for
  *   waiting     the first part, hidden until the story scrolls into view
  *   streaming   the words fading in one by one
- *   leaving     the part fading out; its end brings the next one in
+ *   leaving     the part fading out; its end brings in the one Back or Next
+ *               asked for
  *
  * Streamed from one animation frame loop, not an animation per word: each
  * frame marks the words that are due (`data-on`), and a CSS transition fades
@@ -144,30 +145,37 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
     return () => cancelAnimationFrame(frame);
   }, [phase, current]);
 
-  // The last part takes the button with it; focus goes to the part rather
-  // than falling back to the page, so a keyboard reader carries on from
-  // where they pressed.
-  useEffect(() => {
-    if (current > 0 && current === parts.length - 1) {
-      partRef.current?.focus({ preventScroll: true });
-    }
-  }, [current, parts.length]);
+  // The part to show once the one being read has faded out.
+  const target = useRef(0);
+  // Which way the reader last went: that button keeps the larger share.
+  const [going, setGoing] = useState<"back" | "next">("next");
 
-  const advance = () => {
-    setCurrent((index) => index + 1);
+  const arrive = () => {
+    setCurrent(target.current);
     setPhase(reducedMotion() ? "still" : "streaming");
   };
 
-  const next = () => {
+  const go = (to: number) => {
+    if (to < 0 || to >= parts.length || phase === "leaving") {
+      return;
+    }
+
+    target.current = to;
+    setGoing(to < current ? "back" : "next");
+
     // No fade-out means no animationend to wait for.
     if (reducedMotion()) {
-      advance();
+      arrive();
     } else {
       setPhase("leaving");
     }
   };
 
-  const more = current < parts.length - 1;
+  const first = current === 0;
+  const last = current === parts.length - 1;
+  // The way last gone stays wide — unless there is no further to go that
+  // way, and then the other button, the only way on, takes it.
+  const wide = last ? "back" : first ? "next" : going;
 
   return (
     <div ref={rootRef} className="story flex h-full min-h-0 flex-col gap-6">
@@ -186,7 +194,7 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
           className="story-part outline-none"
           onAnimationEnd={(event) => {
             if (phase === "leaving" && event.target === event.currentTarget) {
-              advance();
+              arrive();
             }
           }}
         >
@@ -194,20 +202,48 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
         </div>
       </div>
 
-      {/* Kept in place after the last part, only invisible and out of
-          reach, so nothing in the box moves at the end. */}
-      <button
-        type="button"
-        onClick={next}
-        disabled={!more || phase === "leaving"}
-        aria-hidden={more ? undefined : true}
-        inert={!more}
-        className={`self-start rounded-control border border-black px-5 py-3 font-semibold text-black transition hover:bg-black hover:text-identity disabled:opacity-50 ${
-          more ? "" : "invisible"
-        }`}
+      {/* Back and Next, in the coral the first screen's button is, across
+          the foot of the box inside its padding. The one last pressed takes
+          60%, so it stays under the hand for the next press — Next to begin
+          with, Back once someone goes back — and at either end the other
+          takes it, being the only way on. The split slides over
+          (`.story-pages` in globals.css). Both are always there: at either
+          end the way out of it is marked unavailable (`aria-disabled`)
+          rather than disabled outright, so a keyboard's focus stays on it
+          instead of falling back to the page. */}
+      <nav
+        aria-label="Story pages"
+        data-wide={wide}
+        className="story-pages shrink-0"
       >
-        Continue
-      </button>
+        <StoryButton unavailable={first} onClick={() => go(current - 1)}>
+          Back
+        </StoryButton>
+        <StoryButton unavailable={last} onClick={() => go(current + 1)}>
+          Next
+        </StoryButton>
+      </nav>
     </div>
+  );
+}
+
+function StoryButton({
+  unavailable,
+  onClick,
+  children,
+}: {
+  unavailable: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-disabled={unavailable || undefined}
+      onClick={unavailable ? undefined : onClick}
+      className="action min-w-0 justify-center px-6 aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:filter-none"
+    >
+      {children}
+    </button>
   );
 }
