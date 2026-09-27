@@ -28,13 +28,20 @@ export function SupportButton() {
 
   useEffect(() => {
     const url = new URL(window.location.href);
-    const found = url.searchParams.get("claim");
 
-    if (!found) {
+    if (!url.searchParams.has("claim")) {
       return;
     }
 
-    setClaim(found);
+    // Only a claim with something in it is worth handing on; an empty one —
+    // a link cut short, an address bar autocompleting a bare `?claim=` — is
+    // still taken out of the address bar, rather than left there as a
+    // dangling `?claim=`.
+    const found = url.searchParams.get("claim");
+
+    if (found) {
+      setClaim(found);
+    }
 
     // Every other parameter survives, and Next's own history state with it,
     // so the router still knows this entry.

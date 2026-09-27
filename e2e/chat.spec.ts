@@ -350,6 +350,21 @@ test.describe("the chat window", () => {
     ).not.toHaveAttribute("claim", /.*/);
   });
 
+  test("clears an empty ?claim= from the homepage's address", async ({
+    page,
+  }) => {
+    await serveChat(page);
+    await page.goto("/?claim=&x=1");
+
+    // Nothing to hand on, but no dangling `?claim=` left behind either, and
+    // anything else in the address kept.
+    await expect(page).toHaveURL(/\/\?x=1$/);
+    await expect(page.locator('main a[href^="/chat"]')).toHaveAttribute(
+      "href",
+      "/chat",
+    );
+  });
+
   test("closes on Escape and goes back", async ({ page }) => {
     await serveChat(page);
     await page.goto("/");
