@@ -33,9 +33,14 @@ jobs:
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event != 'pull_request' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
-    # As in workchat: the `production` environment carries a required
-    # reviewer, so a green run on main queues a deploy and waits for a click.
-    # The gate lives in repo settings, not here.
+    # Unlike workchat's, this `production` environment has no required
+    # reviewer: this repository is private, and GitHub only offers that rule on
+    # private repositories with Enterprise. So a green run on main deploys by
+    # itself, and merging into main is the approval. The environment still
+    # restricts deployments to `main` — the backstop for `workflow_dispatch`,
+    # which the `workflow_run` filter above does not cover. Should a reviewer
+    # become available, adding one in repo settings gates this again, with
+    # nothing here to change.
     environment: production
     env:
       # The commit this deploy is *for*: the one CI passed, not whatever main

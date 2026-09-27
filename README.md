@@ -145,10 +145,13 @@ Point it at `http://localhost:3000` to develop against a local workchat.
 
 ## Deploying
 
-A merge to `main` deploys, the way workchat does: CI passes on `main`, the
-**Deploy** workflow queues behind the `production` environment's required
-reviewer, and on approval ships the commit to the server, builds it there and
-checks https://mringdal.com/ answers from outside.
+A merge to `main` deploys: CI passes on `main`, and the **Deploy** workflow
+ships that commit to the server, builds it there and checks
+https://mringdal.com/ answers from outside. Unlike workchat there is no
+approval step — merging is the approval. The `production` environment
+restricts deploys to `main`, but GitHub only offers a required reviewer on a
+private repository with Enterprise; add one in settings if that changes, and
+the workflow waits for it with nothing else to edit.
 
 ```
 Internet ─▶ workchat's Caddy (80/443) ─┬─▶ chat.mringdal.com → workchat
@@ -190,9 +193,9 @@ ALLOWED_HOSTS=https://chat.mringdal.com,https://mringdal.com
 
 In this repository's settings:
 
-- **Environments → `production`**, with a required reviewer and deployments
-  restricted to `main`, as workchat's is. On a private repository this needs
-  a paid GitHub plan; without the environment, the workflow will not run.
+- **Environments → `production`**, with deployments restricted to `main`
+  (done). No required reviewer: GitHub refuses one on this private
+  repository on the current plan.
 - **Secrets → Actions**: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`,
   `DEPLOY_KNOWN_HOSTS` — the same four as workchat's, and the same values
   work. Until all four are set the deploy skips with a warning.
