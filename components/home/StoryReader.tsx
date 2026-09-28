@@ -233,8 +233,15 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
 
   // The part to show once the one being read has faded out.
   const target = useRef(0);
-  // Which way the reader last went: that button keeps the larger share.
-  const [going, setGoing] = useState<"back" | "next">("next");
+  // Which button has the larger share: the way the reader last went —
+  // unless there is no further to go that way from the part they are going
+  // to, and then the other, the only way on. Settled from where they are
+  // going, as they press, so the split slides once: worked out from the part
+  // they had left, going Back to the first part slid it to Back, then back
+  // to Next as the part arrived.
+  const wideAt = (index: number, way: "back" | "next") =>
+    index === parts.length - 1 ? "back" : index === 0 ? "next" : way;
+  const [wide, setWide] = useState(() => wideAt(0, "next"));
 
   const arrive = () => {
     setCurrent(target.current);
@@ -247,7 +254,7 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
     }
 
     target.current = to;
-    setGoing(to < current ? "back" : "next");
+    setWide(wideAt(to, to < current ? "back" : "next"));
 
     // No fade-out means no animationend to wait for.
     if (reducedMotion()) {
@@ -259,9 +266,6 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
 
   const first = current === 0;
   const last = current === parts.length - 1;
-  // The way last gone stays wide — unless there is no further to go that
-  // way, and then the other button, the only way on, takes it.
-  const wide = last ? "back" : first ? "next" : going;
 
   return (
     <div ref={rootRef} className="story flex h-full min-h-0 flex-col gap-6">
