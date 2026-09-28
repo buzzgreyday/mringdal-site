@@ -178,6 +178,37 @@
     --stream-fade: 150ms;
   }
 
+  /* The scrollbar of a part longer than the box: only the thumb, in the
+     coral of Back and Next — no track behind it, no arrows at its ends.
+     Chrome and Safari draw it from the ::-webkit-scrollbar parts, the only
+     way to be rid of the arrows; Chrome ignores those parts wherever the
+     standard `scrollbar-color` is set, so that is left to Firefox, which
+     has no arrows to begin with. */
+  .story-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .story-scroll::-webkit-scrollbar-track,
+  .story-scroll::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  .story-scroll::-webkit-scrollbar-thumb {
+    border-radius: 3px;
+    background: var(--action);
+  }
+
+  .story-scroll::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    .story-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: var(--action) transparent;
+    }
+  }
+
   /* A reading measure inside the full-width box: 70 characters of running
      text to a line on average, left-aligned under the box's own padding.
      55ch, not 70ch: `ch` is the width of a "0", wider than Nunito's average
@@ -186,6 +217,12 @@
      screens are below it anyway. */
   .story-part {
     max-width: var(--story-measure, 55ch);
+  }
+
+  /* A word longer than the line — a long address, a pasted token — breaks
+     where it must, rather than pushing the box sideways. */
+  .story-part {
+    overflow-wrap: anywhere;
   }
 
   /* One line of the body text between blocks, whatever the block is: `1em`
@@ -200,12 +237,23 @@
   /* The headline's type turned around: the page's navy on the story's
      gold, where the headline is the gold on the navy — Bebas at 800, as
      the headline and the bar title set it. */
-  .story-part h2,
+  .story-part h2 {
+      font-family: var(--font-nunito);
+      font-weight: 800;
+      line-height: 0.9;
+      color: var(--action);
+  }
   .story-part h3 {
-    font-family: var(--font-display);
-    font-weight: 800;
+    font-family: var(--font-nunito);
+    font-weight: 600;
     line-height: 0.9;
-    color: var(--bg);
+    color: var(--action);
+  }
+  .story-part p {
+      font-family: var(--font-nunito);
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--bg)
   }
 
   /* Back and Next across the foot of the story box, the wider one 60%:

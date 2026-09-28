@@ -24,8 +24,8 @@ import { useEffect, useRef, useState } from "react";
  * would. The pace is `--stream-step` and `--stream-fade` on `.story`
  * (globals.css).
  *
- * The box is a fixed height; a part longer than it scrolls inside, and the
- * stream keeps its latest line in view.
+ * The box is a fixed height; a part longer than it scrolls inside, and only
+ * when the reader scrolls it — the stream never moves the text on its own.
  *
  * Only attributes are written to the words, never their structure, so
  * React's own view of the tree stays true.
@@ -115,22 +115,10 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
 
     const tick = (now: number) => {
       const turn = (now - start) / step;
-      let latest: HTMLElement | null = null;
 
       while (shown < words.length && due[shown]! <= turn) {
-        latest = words[shown]!;
-        latest.setAttribute("data-on", "");
+        words[shown]!.setAttribute("data-on", "");
         shown += 1;
-      }
-
-      // Keep the line being streamed in view, inside the box.
-      if (latest) {
-        const line = latest.getBoundingClientRect();
-        const box = scroller.getBoundingClientRect();
-
-        if (line.bottom > box.bottom) {
-          scroller.scrollTop += line.bottom - box.bottom + line.height;
-        }
       }
 
       if (shown < words.length) {
@@ -179,7 +167,7 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
 
   return (
     <div ref={rootRef} className="story flex h-full min-h-0 flex-col gap-6">
-      <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto">
+      <div ref={scrollerRef} className="story-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
         {/* Keyed by part, so each is a fresh element: its words start
             hidden, and the fade-out of the one before cannot carry over.
             Announced as it arrives, politely, for anyone not watching it
