@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 /**
  * The story, one part at a time, streamed in a word after another — the way
@@ -24,8 +24,16 @@ import { useEffect, useRef, useState } from "react";
  * would. The pace is `--stream-step` and `--stream-fade` on `.story`
  * (globals.css).
  *
- * The box is a fixed height; a part longer than it scrolls inside, and only
- * when the reader scrolls it — the stream never moves the text on its own.
+ * The box is a fixed height. On a wide screen the part runs on like an
+ * uneven book: down the left 40%, as many lines as fit, then on down the
+ * right 60% — the split of Back and Next below. The part is rendered in both
+ * columns; the left one is cut after its last whole line, and the right one
+ * hides everything before the word the left one stopped at (`data-gone`), so
+ * a paragraph picks up mid-sentence. The left copy is the whole part for
+ * screen readers; the right one is hidden from them. On a narrow screen there
+ * is one column, and a part longer than the box scrolls inside it — as does
+ * the right column, should a part outgrow both. Either way only when the
+ * reader scrolls it: the stream never moves the text on its own.
  *
  * Only attributes are written to the words, never their structure, so
  * React's own view of the tree stays true.
@@ -63,6 +71,90 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const partRef = useRef<HTMLDivElement>(null);
+  const leftRef = useRef<HTMLDivElement>(null);
+  const rightRef = useRef<HTMLDivElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
+
+  // Where the left column runs out, and how large the headings can be, worked
+  // out again whenever the box or the part changes size — a resize, the
+  // fonts arriving.
+  useLayoutEffect(() => {
+    const part = partRef.current;
+    const copy = copyRef.current;
+    const left = leftRef.current;
+    const right = rightRef.current;
+    const scroller = scrollerRef.current;
+
+    if (!part || !copy || !left || !right || !scroller) {
+      return;
+    }
+
+    const fit = () => {
+      // A heading whose longest word is wider than its column — "headings",
+      // at the headline's size, in the left 40% — is set down until it fits;
+      // the rest keep the headline's size. In both copies, alike.
+      const headings = part.querySelectorAll<HTMLElement>("h2, h3");
+      const headingCopies = copy.querySelectorAll<HTMLElement>("h2, h3");
+
+      headings.forEach((heading, index) => {
+        const pair = [heading, headingCopies[index]];
+
+        pair.forEach((each) => each?.style.removeProperty("font-size"));
+
+        if (heading.scrollWidth > part.clientWidth) {
+          const size =
+            (parseFloat(getComputedStyle(heading).fontSize) *
+              part.clientWidth) /
+            heading.scrollWidth;
+
+          pair.forEach((each) =>
+            each?.style.setProperty("font-size", `${Math.floor(size)}px`),
+          );
+        }
+      });
+
+      const words = Array.from(part.querySelectorAll<HTMLElement>(".w"));
+      const two = getComputedStyle(right).display !== "none";
+      const bottom = left.getBoundingClientRect().bottom;
+
+      // The first word whose line does not fit whole — none, in one column.
+      const split = two
+        ? words.findIndex((word) => word.getBoundingClientRect().bottom > bottom)
+        : -1;
+      const first = words[split];
+      const carried = copy.querySelectorAll<HTMLElement>(".w")[split];
+
+      // Cut the left column above that line.
+      left.style.clipPath = first
+        ? `inset(0 0 ${bottom - first.getBoundingClientRect().top}px 0)`
+        : "";
+
+      // In the right column, everything wholly before that word goes — all
+      // of it, when the left column holds the whole part.
+      for (const element of copy.querySelectorAll("*")) {
+        const gone =
+          !carried ||
+          (!element.contains(carried) &&
+            (element.compareDocumentPosition(carried) &
+              Node.DOCUMENT_POSITION_FOLLOWING) !==
+              0);
+
+        element.toggleAttribute("data-gone", gone);
+      }
+
+      right.setAttribute("data-ready", "");
+    };
+
+    fit();
+
+    const observer = new ResizeObserver(fit);
+
+    observer.observe(scroller);
+    observer.observe(part);
+    document.fonts.ready.then(fit);
+
+    return () => observer.disconnect();
+  }, [current]);
 
   // The first part types once the story comes into view — below the first
   // screen, it would otherwise finish before anyone scrolled to it.
@@ -92,22 +184,27 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
 
   useEffect(() => {
     const part = partRef.current;
+    const copy = copyRef.current;
     const scroller = scrollerRef.current;
+    const right = rightRef.current;
 
-    if (phase !== "streaming" || !part || !scroller) {
+    if (phase !== "streaming" || !part || !copy || !scroller || !right) {
       return;
     }
 
     const words = Array.from(part.querySelectorAll<HTMLElement>(".w"));
+    // The same words in the right column, streamed alongside.
+    const copies = Array.from(copy.querySelectorAll<HTMLElement>(".w"));
     const due = schedule(words);
     const step =
       parseFloat(getComputedStyle(part).getPropertyValue("--stream-step")) ||
       60;
 
     // From the top, whatever an earlier run of this effect left behind.
-    words.forEach((word) => word.removeAttribute("data-on"));
+    [...words, ...copies].forEach((word) => word.removeAttribute("data-on"));
     part.removeAttribute("data-done");
     scroller.scrollTop = 0;
+    right.scrollTop = 0;
 
     let shown = 0;
     let frame = 0;
@@ -118,6 +215,7 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
 
       while (shown < words.length && due[shown]! <= turn) {
         words[shown]!.setAttribute("data-on", "");
+        copies[shown]?.setAttribute("data-on", "");
         shown += 1;
       }
 
@@ -167,26 +265,51 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
 
   return (
     <div ref={rootRef} className="story flex h-full min-h-0 flex-col gap-6">
-      <div ref={scrollerRef} className="story-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
-        {/* Keyed by part, so each is a fresh element: its words start
-            hidden, and the fade-out of the one before cannot carry over.
-            Announced as it arrives, politely, for anyone not watching it
-            stream. */}
+      {/* One column, scrolling, on a narrow screen; on a wide one the left
+          40% and the right 60%, the text running on from one to the other —
+          the split and the gap of Back and Next below, so each column sits
+          over a button. */}
+      <div
+        ref={scrollerRef}
+        className="story-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-3 lg:overflow-hidden"
+      >
+        <div ref={leftRef} className="lg:overflow-hidden">
+          {/* Keyed by part, so each is a fresh element: its words start
+              hidden, and the fade-out of the one before cannot carry over.
+              Announced as it arrives, politely, for anyone not watching it
+              stream. */}
+          <div
+            key={current}
+            ref={partRef}
+            aria-live="polite"
+            tabIndex={-1}
+            data-part={current}
+            data-phase={phase}
+            className="story-part outline-none"
+            onAnimationEnd={(event) => {
+              if (phase === "leaving" && event.target === event.currentTarget) {
+                arrive();
+              }
+            }}
+          >
+            {parts[current]}
+          </div>
+        </div>
+
+        {/* The same part again, from where the left column ran out. */}
         <div
-          key={current}
-          ref={partRef}
-          aria-live="polite"
-          tabIndex={-1}
-          data-part={current}
-          data-phase={phase}
-          className="story-part outline-none"
-          onAnimationEnd={(event) => {
-            if (phase === "leaving" && event.target === event.currentTarget) {
-              arrive();
-            }
-          }}
+          ref={rightRef}
+          aria-hidden="true"
+          className="story-right story-scroll hidden overflow-x-hidden overflow-y-auto lg:block"
         >
-          {parts[current]}
+          <div
+            key={current}
+            ref={copyRef}
+            data-phase={phase}
+            className="story-part"
+          >
+            {parts[current]}
+          </div>
         </div>
       </div>
 

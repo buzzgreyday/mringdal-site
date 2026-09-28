@@ -216,15 +216,31 @@
     overflow-wrap: anywhere;
   }
 
+  /* The right-hand column on a wide screen (StoryReader): the part again,
+     picked up where the left column ran out. Hidden until StoryReader has
+     worked out where that is, so the whole part never shows there twice.
+     Whatever the left column already holds is gone, and the block it
+     carries on from starts at the top. */
+  .story-right:not([data-ready]) {
+    visibility: hidden;
+  }
+
+  .story-right [data-gone] {
+    display: none;
+  }
+
+  .story-right .story-part > [data-gone] + :not([data-gone]) {
+    margin-top: 0;
+  }
+
   /* Headings a word to a line, whatever the width, as the headline is on
-     a phone: only as wide as their longest word. `break-word`, not the
-     body's `anywhere`, which would count every letter as a place to break
-     and shrink them to one letter wide; a word too long for the box still
-     breaks. */
+     a phone: only as wide as their longest word. Never broken inside a
+     word: one too wide for its column is set smaller instead (StoryReader),
+     so it must be left to overflow for StoryReader to measure it. */
   .story-part :is(h2, h3) {
     width: min-content;
     max-width: 100%;
-    overflow-wrap: break-word;
+    overflow-wrap: normal;
   }
 
   /* One line of the body text between blocks, whatever the block is: `1em`
