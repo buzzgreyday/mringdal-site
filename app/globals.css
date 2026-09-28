@@ -209,20 +209,22 @@
     }
   }
 
-  /* A reading measure inside the full-width box: 70 characters of running
-     text to a line on average, left-aligned under the box's own padding.
-     55ch, not 70ch: `ch` is the width of a "0", wider than Nunito's average
-     letter, so 70ch set 91 to a line. Measured on ordinary English at this
-     size: 55ch gives 70 on average, 63 to 74 as the words fall. Narrower
-     screens are below it anyway. */
-  .story-part {
-    max-width: var(--story-measure, 55ch);
-  }
-
-  /* A word longer than the line — a long address, a pasted token — breaks
-     where it must, rather than pushing the box sideways. */
+  /* The text fills the box, edge to edge of its padding. A word longer
+     than the line — a long address, a pasted token — breaks where it must,
+     rather than pushing the box sideways. */
   .story-part {
     overflow-wrap: anywhere;
+  }
+
+  /* Headings a word to a line, whatever the width, as the headline is on
+     a phone: only as wide as their longest word. `break-word`, not the
+     body's `anywhere`, which would count every letter as a place to break
+     and shrink them to one letter wide; a word too long for the box still
+     breaks. */
+  .story-part :is(h2, h3) {
+    width: min-content;
+    max-width: 100%;
+    overflow-wrap: break-word;
   }
 
   /* One line of the body text between blocks, whatever the block is: `1em`
