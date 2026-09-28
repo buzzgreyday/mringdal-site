@@ -136,8 +136,12 @@
     transition: filter 150ms ease;
   }
 
-  .action:hover {
-    filter: brightness(1.06);
+  /* Only under a mouse: a touch screen keeps :hover on the last button
+     tapped, which left it lighter than the one beside it. */
+  @media (hover: hover) {
+    .action:hover {
+      filter: brightness(1.06);
+    }
   }
 
   .action:focus-visible {
