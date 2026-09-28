@@ -220,20 +220,20 @@
     overflow-wrap: anywhere;
   }
 
-  /* The right-hand column on a wide screen (StoryReader): the part again,
-     picked up where the left column ran out. Hidden until StoryReader has
-     worked out where that is, so the whole part never shows there twice.
-     Whatever the left column already holds is gone, and the block it
-     carries on from starts at the top. */
+  /* The columns on a wide screen (StoryReader): each shows its own run of
+     the part, the words before and after it gone, and the block it picks
+     up mid-way starts at the top. The right-hand one is hidden until
+     StoryReader has worked out where its run starts, so the whole part
+     never shows there twice. */
   .story-right:not([data-ready]) {
     visibility: hidden;
   }
 
-  .story-right [data-gone] {
+  .story-part [data-gone] {
     display: none;
   }
 
-  .story-right .story-part > [data-gone] + :not([data-gone]) {
+  .story-part > [data-gone] + :not([data-gone]) {
     margin-top: 0;
   }
 
@@ -344,7 +344,9 @@
      waiting     the first part, before the story is in view: not yet shown
      streaming   words are hidden until marked, then fade in — a transition,
                  so only the few words just marked are moving at any moment
-     leaving     the part fades out; its animationend brings the next in */
+     leaving     the page fades out; its animationend brings the next in
+     turned      a page shown whole fades in: the next page of a part, or
+                 one gone back to */
   .story-part[data-phase="waiting"] .w {
     opacity: 0;
   }
@@ -362,14 +364,24 @@
     animation: part-out 200ms ease-in forwards;
   }
 
+  .story-part[data-phase="turned"] {
+    animation: part-in 200ms ease-out;
+  }
+
   @keyframes part-out {
     to {
       opacity: 0;
     }
   }
 
+  @keyframes part-in {
+    from {
+      opacity: 0;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .story-part[data-phase="leaving"] {
+    .story-part:is([data-phase="leaving"], [data-phase="turned"]) {
       animation: none;
     }
   }

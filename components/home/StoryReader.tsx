@@ -12,9 +12,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
  *   still       shown as it is — before the page is interactive, and with
  *               reduced motion asked for
  *   waiting     the first part, hidden until the story scrolls into view
- *   streaming   the words fading in one by one
- *   leaving     the part fading out; its end brings in the one Back or Next
+ *   streaming   the words fading in one by one — a part's first page, or
+ *               the next page of it, from that page's first word
+ *   leaving     the page fading out; its end brings in the one Back or Next
  *               asked for
+ *   turned      a page gone back to, brought in whole, fading in
  *
  * Streamed from one animation frame loop, not an animation per word: each
  * frame marks the words that are due (`data-on`), and a CSS transition fades
@@ -26,19 +28,22 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
  *
  * The box is a fixed height. On a wide screen the part runs on like an
  * uneven book: down the left 40%, as many lines as fit, then on down the
- * right 60% — the split of Back and Next below. The part is rendered in both
- * columns; the left one is cut after its last whole line, and the right one
- * hides everything before the word the left one stopped at (`data-gone`), so
- * a paragraph picks up mid-sentence. The left copy is the whole part for
- * screen readers; the right one is hidden from them. On a narrow screen there
- * is one column, and a part longer than the box scrolls inside it — as does
- * the right column, should a part outgrow both. Either way only when the
+ * right 60% — the split of Back and Next below — and a part longer than both
+ * goes on over as many pages as it takes, a page being the two columns.
+ * Next turns to the part's next page, and only after its last to the next
+ * part; Back the same the other way. Nothing scrolls. The part is rendered
+ * in both columns, and each column shows its own run of the words, the rest
+ * gone (`data-gone`), so a paragraph picks up mid-sentence where the column
+ * before it ran out. On a narrow screen there is one column, the whole part,
+ * one page, scrolling inside the box when it is longer — and only when the
  * reader scrolls it: the stream never moves the text on its own.
  *
  * Only attributes are written to the words, never their structure, so
  * React's own view of the tree stays true.
  */
-type Phase = "still" | "waiting" | "streaming" | "leaving";
+type Phase = "still" | "waiting" | "streaming" | "leaving" | "turned";
+
+type Way = "back" | "next";
 
 // Steps of silence between one block — a paragraph, a heading, a list item —
 // and the next.
@@ -65,8 +70,35 @@ function schedule(words: HTMLElement[]): number[] {
   });
 }
 
+/**
+ * Shows only the words from `first` to `last`, both included, in one copy
+ * of the part: everything wholly before or after them is gone. Nothing
+ * shown, without them.
+ */
+function showRun(root: HTMLElement, first?: HTMLElement, last?: HTMLElement) {
+  for (const element of root.querySelectorAll("*")) {
+    const gone =
+      !first ||
+      !last ||
+      (!element.contains(first) &&
+        (element.compareDocumentPosition(first) &
+          Node.DOCUMENT_POSITION_FOLLOWING) !==
+          0) ||
+      (!element.contains(last) &&
+        (last.compareDocumentPosition(element) &
+          Node.DOCUMENT_POSITION_FOLLOWING) !==
+          0);
+
+    element.toggleAttribute("data-gone", gone);
+  }
+}
+
 export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
   const [current, setCurrent] = useState(0);
+  // The page of the part being read, and how many pages each part read so
+  // far has — one, until it has been laid out.
+  const [page, setPage] = useState(0);
+  const [pageCounts, setPageCounts] = useState<Record<number, number>>({});
   const [phase, setPhase] = useState<Phase>("still");
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -74,10 +106,14 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
   const leftRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
+  // The first word on the page shown, where its stream starts.
+  const pageStartRef = useRef(0);
 
-  // Where the left column runs out, and how large the headings can be, worked
-  // out again whenever the box or the part changes size — a resize, the
-  // fonts arriving.
+  const pagesOf = (index: number) => pageCounts[index] ?? 1;
+
+  // The part laid out into pages, and the page being read shown, worked out
+  // again whenever the box or the part changes size — a resize, the fonts
+  // arriving — and whenever the page turns.
   useLayoutEffect(() => {
     const part = partRef.current;
     const copy = copyRef.current;
@@ -90,6 +126,18 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
     }
 
     const fit = () => {
+      const words = Array.from(part.querySelectorAll<HTMLElement>(".w"));
+      const copies = Array.from(copy.querySelectorAll<HTMLElement>(".w"));
+      const two = getComputedStyle(right).display !== "none";
+
+      // Everything shown, to be measured.
+      for (const element of [
+        ...part.querySelectorAll("[data-gone]"),
+        ...copy.querySelectorAll("[data-gone]"),
+      ]) {
+        element.removeAttribute("data-gone");
+      }
+
       // A heading whose longest word is wider than its column — "headings",
       // at the headline's size, in the left 40% — is set down until it fits;
       // the rest keep the headline's size. In both copies, alike.
@@ -113,36 +161,58 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
         }
       });
 
-      const words = Array.from(part.querySelectorAll<HTMLElement>(".w"));
-      const two = getComputedStyle(right).display !== "none";
-      const bottom = left.getBoundingClientRect().bottom;
+      // Where each column starts, left and right in turn, and at the end
+      // the word count: each column filled from where the one before ran
+      // out, up to the last word whose line fits it whole — always at least
+      // one word, so a word taller than the column cannot stall it.
+      const edges = [0];
 
-      // The first word whose line does not fit whole — none, in one column.
-      const split = two
-        ? words.findIndex((word) => word.getBoundingClientRect().bottom > bottom)
-        : -1;
-      const first = words[split];
-      const carried = copy.querySelectorAll<HTMLElement>(".w")[split];
+      for (let side = 0; edges.at(-1)! < words.length; side = 1 - side) {
+        const at = edges.at(-1)!;
 
-      // Cut the left column above that line.
-      left.style.clipPath = first
-        ? `inset(0 0 ${bottom - first.getBoundingClientRect().top}px 0)`
-        : "";
+        if (!two) {
+          edges.push(words.length);
+          break;
+        }
 
-      // In the right column, everything wholly before that word goes — all
-      // of it, when the left column holds the whole part.
-      for (const element of copy.querySelectorAll("*")) {
-        const gone =
-          !carried ||
-          (!element.contains(carried) &&
-            (element.compareDocumentPosition(carried) &
-              Node.DOCUMENT_POSITION_FOLLOWING) !==
-              0);
+        const [column, own] =
+          side === 0 ? [left, words] : [right, copies];
 
-        element.toggleAttribute("data-gone", gone);
+        showRun(side === 0 ? part : copy, own[at], own.at(-1));
+
+        const bottom = column.getBoundingClientRect().bottom;
+        let end = at + 1;
+
+        while (
+          end < words.length &&
+          own[end]!.getBoundingClientRect().bottom <= bottom
+        ) {
+          end += 1;
+        }
+
+        edges.push(end);
       }
 
+      const pages = Math.max(1, Math.ceil((edges.length - 1) / 2));
+      const shown = Math.min(page, pages - 1);
+      const [a = 0, b = words.length, c = words.length] = edges.slice(
+        shown * 2,
+        shown * 2 + 3,
+      );
+
+      pageStartRef.current = a;
+      showRun(part, words[a], words[b - 1]);
+      showRun(copy, copies[b], copies[c - 1]);
       right.setAttribute("data-ready", "");
+
+      setPageCounts((counts) =>
+        counts[current] === pages ? counts : { ...counts, [current]: pages },
+      );
+
+      // Fewer pages than before, after a resize: the last of them.
+      if (page !== shown) {
+        setPage(shown);
+      }
     };
 
     fit();
@@ -154,7 +224,7 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
     document.fonts.ready.then(fit);
 
     return () => observer.disconnect();
-  }, [current]);
+  }, [current, page]);
 
   // The first part types once the story comes into view — below the first
   // screen, it would otherwise finish before anyone scrolled to it.
@@ -186,25 +256,28 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
     const part = partRef.current;
     const copy = copyRef.current;
     const scroller = scrollerRef.current;
-    const right = rightRef.current;
 
-    if (phase !== "streaming" || !part || !copy || !scroller || !right) {
+    if (phase !== "streaming" || !part || !copy || !scroller) {
       return;
     }
 
-    const words = Array.from(part.querySelectorAll<HTMLElement>(".w"));
+    // From the page's first word: those before it are on earlier pages.
+    const from = pageStartRef.current;
+    const all = Array.from(part.querySelectorAll<HTMLElement>(".w"));
+    const words = all.slice(from);
     // The same words in the right column, streamed alongside.
-    const copies = Array.from(copy.querySelectorAll<HTMLElement>(".w"));
+    const copies = Array.from(copy.querySelectorAll<HTMLElement>(".w")).slice(
+      from,
+    );
     const due = schedule(words);
     const step =
       parseFloat(getComputedStyle(part).getPropertyValue("--stream-step")) ||
       60;
 
     // From the top, whatever an earlier run of this effect left behind.
-    [...words, ...copies].forEach((word) => word.removeAttribute("data-on"));
+    [...all, ...copies].forEach((word) => word.removeAttribute("data-on"));
     part.removeAttribute("data-done");
     scroller.scrollTop = 0;
-    right.scrollTop = 0;
 
     let shown = 0;
     let frame = 0;
@@ -229,32 +302,59 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
     frame = requestAnimationFrame(tick);
 
     return () => cancelAnimationFrame(frame);
-  }, [phase, current]);
+  }, [phase, current, page]);
 
-  // The part to show once the one being read has faded out.
-  const target = useRef(0);
+  // The page to show once the one being read has faded out.
+  const target = useRef({ part: 0, page: 0, way: "next" as Way });
+
+  const atStart = (part: number, onPage: number) =>
+    part === 0 && onPage === 0;
+  const atEnd = (part: number, onPage: number) =>
+    part === parts.length - 1 && onPage >= pagesOf(part) - 1;
+
   // Which button has the larger share: the way the reader last went —
-  // unless there is no further to go that way from the part they are going
+  // unless there is no further to go that way from the page they are going
   // to, and then the other, the only way on. Settled from where they are
-  // going, as they press, so the split slides once: worked out from the part
+  // going, as they press, so the split slides once: worked out from the page
   // they had left, going Back to the first part slid it to Back, then back
   // to Next as the part arrived.
-  const wideAt = (index: number, way: "back" | "next") =>
-    index === parts.length - 1 ? "back" : index === 0 ? "next" : way;
-  const [wide, setWide] = useState(() => wideAt(0, "next"));
+  const wideAt = (part: number, onPage: number, way: Way): Way =>
+    atEnd(part, onPage) ? "back" : atStart(part, onPage) ? "next" : way;
+  const [wide, setWide] = useState<Way>("next");
 
   const arrive = () => {
-    setCurrent(target.current);
-    setPhase(reducedMotion() ? "still" : "streaming");
+    const to = target.current;
+    // Going on, the page streams in, whether a new part or the next page of
+    // this one; gone back to, it is shown whole.
+    const fresh = to.way === "next";
+
+    setCurrent(to.part);
+    setPage(to.page);
+    setPhase(reducedMotion() ? "still" : fresh ? "streaming" : "turned");
   };
 
-  const go = (to: number) => {
-    if (to < 0 || to >= parts.length || phase === "leaving") {
+  const go = (way: Way) => {
+    if (phase === "leaving") {
       return;
     }
 
-    target.current = to;
-    setWide(wideAt(to, to < current ? "back" : "next"));
+    // The next page of this part, or the first of the next; the page
+    // before, or the last of the part before.
+    const to =
+      way === "next"
+        ? page < pagesOf(current) - 1
+          ? { part: current, page: page + 1 }
+          : { part: current + 1, page: 0 }
+        : page > 0
+          ? { part: current, page: page - 1 }
+          : { part: current - 1, page: pagesOf(current - 1) - 1 };
+
+    if (to.part < 0 || to.part >= parts.length) {
+      return;
+    }
+
+    target.current = { ...to, way };
+    setWide(wideAt(to.part, to.page, way));
 
     // No fade-out means no animationend to wait for.
     if (reducedMotion()) {
@@ -264,32 +364,35 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
     }
   };
 
-  const first = current === 0;
-  const last = current === parts.length - 1;
+  const first = atStart(current, page);
+  const last = atEnd(current, page);
+  // Pressed, the split follows where the reader is going; arrived, the ends
+  // have the last word — a part only laid out on arriving may turn out to
+  // have more pages, or fewer, than was assumed.
+  const wideNow =
+    phase === "leaving" ? wide : last ? "back" : first ? "next" : wide;
 
   return (
     <div ref={rootRef} className="story flex h-full min-h-0 flex-col gap-6">
       {/* One column, scrolling, on a narrow screen; on a wide one the left
           40% and the right 60%, the text running on from one to the other —
           the split and the gap of Back and Next below, so each column sits
-          over a button. */}
+          over a button. Announced as it arrives, politely, for anyone not
+          watching it stream. */}
       <div
         ref={scrollerRef}
+        aria-live="polite"
         className="story-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-3 lg:overflow-hidden"
       >
         <div ref={leftRef} className="lg:overflow-hidden">
           {/* Keyed by part, so each is a fresh element: its words start
-              hidden, and the fade-out of the one before cannot carry over.
-              Announced as it arrives, politely, for anyone not watching it
-              stream. */}
+              hidden, and the fade-out of the one before cannot carry over. */}
           <div
             key={current}
             ref={partRef}
-            aria-live="polite"
-            tabIndex={-1}
             data-part={current}
             data-phase={phase}
-            className="story-part outline-none"
+            className="story-part"
             onAnimationEnd={(event) => {
               if (phase === "leaving" && event.target === event.currentTarget) {
                 arrive();
@@ -301,11 +404,7 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
         </div>
 
         {/* The same part again, from where the left column ran out. */}
-        <div
-          ref={rightRef}
-          aria-hidden="true"
-          className="story-right story-scroll hidden overflow-x-hidden overflow-y-auto lg:block"
-        >
+        <div ref={rightRef} className="story-right hidden overflow-hidden lg:block">
           <div
             key={current}
             ref={copyRef}
@@ -318,7 +417,8 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
       </div>
 
       {/* Back and Next, in the coral the first screen's button is, across
-          the foot of the box inside its padding. The one last pressed takes
+          the foot of the box inside its padding: a page at a time, and past
+          a part's last page on to the next part. The one last pressed takes
           60%, so it stays under the hand for the next press — Next to begin
           with, Back once someone goes back — and at either end the other
           takes it, being the only way on. The split slides over
@@ -328,13 +428,13 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
           instead of falling back to the page. */}
       <nav
         aria-label="Story pages"
-        data-wide={wide}
+        data-wide={wideNow}
         className="story-pages shrink-0"
       >
-        <StoryButton unavailable={first} onClick={() => go(current - 1)}>
+        <StoryButton unavailable={first} onClick={() => go("back")}>
           Back
         </StoryButton>
-        <StoryButton unavailable={last} onClick={() => go(current + 1)}>
+        <StoryButton unavailable={last} onClick={() => go("next")}>
           Next
         </StoryButton>
       </nav>
