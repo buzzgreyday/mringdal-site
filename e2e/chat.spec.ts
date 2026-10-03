@@ -379,6 +379,22 @@ test.describe("the chat window", () => {
     await expect(page.locator("dialog.chat-dialog")).toBeHidden();
   });
 
+  test("hides the page's footer while it is open", async ({ page }) => {
+    await serveChat(page);
+    await page.goto("/");
+
+    const footer = page.locator("footer.site-footer");
+
+    await expect(footer).toBeVisible();
+
+    await page.locator(chatLink).click();
+    await expect(page.locator("dialog.chat-dialog")).toBeVisible();
+    await expect(footer).toBeHidden();
+
+    await page.keyboard.press("Escape");
+    await expect(footer).toBeVisible();
+  });
+
   test("closes from its button and goes back", async ({ page }) => {
     await serveChat(page);
     await page.goto("/");

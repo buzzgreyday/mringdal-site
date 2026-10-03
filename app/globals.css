@@ -82,8 +82,16 @@
 /* In the base layer, under Tailwind's utilities: an unlayered `a { color }`
    would beat every `text-*` class on a link, layers or not. */
 @layer base {
+  /* The page still scrolls, to the footer under the first screen, but
+     shows no scrollbar to do it: Firefox by `scrollbar-width`, Chrome and
+     Safari by the bar's own pseudo-element. */
   html {
     color-scheme: dark;
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
   }
 
   html,
@@ -169,17 +177,22 @@
   }
 }
 
-/* The story, below the first screen (components/home/Story). Set in the
-   body face on the raised surface, at a reading size. */
+/* About in the bar targets the story (`#about`): while it is the target,
+   it takes the first screen's place rather than following it. A utility, so
+   it outranks the first screen's own `flex`. */
+@layer utilities {
+  main:has(> #about:target) > .first-screen {
+    display: none;
+  }
+}
+
+/* The story, in place of the first screen (components/home/Story). Set in
+   the body face on the raised surface, at a reading size. */
 @layer components {
+
   .story {
     font-size: 1.125rem;
     line-height: 1.6;
-    /* The pace, read by StoryReader and the fade below: a word starts one
-       step after the one before it, and takes the fade to arrive. Raise the
-       step to stream more slowly. */
-    --stream-step: 30ms;
-    --stream-fade: 150ms;
   }
 
   /* The scrollbar of a part longer than the box: only the thumb, in the
@@ -263,13 +276,14 @@
       font-family: var(--font-nunito);
       font-weight: 800;
       line-height: 0.9;
-      color: var(--action);
+      font-style: italic;
+      color: var(--frame);
   }
   .story-part h3 {
     font-family: var(--font-nunito);
     font-weight: 600;
     line-height: 0.9;
-    color: var(--action);
+    color: var(--frame);
   }
   .story-part p {
       font-family: var(--font-nunito);
@@ -328,62 +342,13 @@
     text-underline-offset: 3px;
   }
 
-  /* A word of its own (mdx-components.tsx), so it streams in whole,
-     background and all. */
+  /* A word of its own (mdx-components.tsx), so it moves between columns
+     whole, background and all. */
   .story-part code {
     font-size: 0.9em;
     padding: 0.05em 0.2em;
     border-radius: 0.3em;
     background: color-mix(in oklab, var(--identity) 88%, black);
-  }
-
-  /* One part at a time, streamed (StoryReader). The stream is a frame loop
-     there, not an animation per word: it marks each word `data-on` as it is
-     due. Here is only what that means.
-
-     waiting     the first part, before the story is in view: not yet shown
-     streaming   words are hidden until marked, then fade in — a transition,
-                 so only the few words just marked are moving at any moment
-     leaving     the page fades out; its animationend brings the next in
-     turned      a page shown whole fades in: the next page of a part, or
-                 one gone back to */
-  .story-part[data-phase="waiting"] .w {
-    opacity: 0;
-  }
-
-  .story-part[data-phase="streaming"] .w {
-    opacity: 0;
-    transition: opacity var(--stream-fade) ease-out;
-  }
-
-  .story-part[data-phase="streaming"] .w[data-on] {
-    opacity: 1;
-  }
-
-  .story-part[data-phase="leaving"] {
-    animation: part-out 200ms ease-in forwards;
-  }
-
-  .story-part[data-phase="turned"] {
-    animation: part-in 200ms ease-out;
-  }
-
-  @keyframes part-out {
-    to {
-      opacity: 0;
-    }
-  }
-
-  @keyframes part-in {
-    from {
-      opacity: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .story-part:is([data-phase="leaving"], [data-phase="turned"]) {
-      animation: none;
-    }
   }
 }
 
@@ -513,6 +478,13 @@ workchat-chat {
   max-height: none;
   background: var(--bg);
   color: var(--text);
+}
+
+/* The page's footer (components/SiteFrame) goes while the chat is open over
+   it: the chat is the whole screen, and nothing of the page under it should
+   show past its foot — a phone's toolbars sliding away, an overscroll. */
+body:has(.chat-dialog[open]) .site-footer {
+  display: none;
 }
 
 /* A column: the bar, then the chat filling the rest. On `[open]` only — a

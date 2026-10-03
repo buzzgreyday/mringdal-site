@@ -1,111 +1,142 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import { serveChat } from "./support/chat";
 
 /**
- * The story below the first screen: content/story/*.mdx, a part at a time.
- * Written against whatever parts are there — it counts them rather than
- * reading them — so changing the words never breaks it.
+ * The story: content/story/01.mdx, its one part, in place of the first
+ * screen once About in the bar is pressed. Written against however many
+ * pages the part runs to — it counts them rather than reading them — so
+ * changing the words never breaks it.
  */
+
+/** Presses About in the bar, which swaps the first screen for the story. */
+async function openAbout(page: Page) {
+  await page.getByRole("link", { name: "About" }).click();
+  await expect(page.getByRole("region", { name: "Story" })).toBeVisible();
+}
+
 test.describe("the story", () => {
-  test("leaves the first screen exactly one screen tall", async ({ page }) => {
+  test("takes the first screen's place when About is pressed", async ({ page }) => {
     await serveChat(page);
     await page.goto("/");
 
     // The first box ends exactly at the fold, whatever padding it has at
-    // this width; the story starts below it.
+    // this width, and the story is not shown.
     const fold = await page.evaluate(() => innerHeight);
-    const first = await page.locator("main > div").first().boundingBox();
-    const story = await page.getByRole("region", { name: "Story" }).boundingBox();
+    const firstScreen = page.locator("main > div").first();
+    const region = page.getByRole("region", { name: "Story" });
+    const first = await firstScreen.boundingBox();
 
     expect(Math.round(first!.y + first!.height)).toBe(fold);
-    expect(story!.y).toBeGreaterThanOrEqual(fold);
+    await expect(region).toBeHidden();
+
+    // About swaps the one for the other: the story in the first screen's
+    // place, its foot one padding above the fold, nothing to scroll to.
+    await openAbout(page);
+    await expect(firstScreen).toBeHidden();
+
+    const story = await region.boundingBox();
+    const pad = await page.evaluate(() =>
+      parseFloat(
+        getComputedStyle(document.querySelector("main")!).getPropertyValue(
+          "--first-pad",
+        ),
+      ) * parseFloat(getComputedStyle(document.documentElement).fontSize),
+    );
+
+    expect(Math.round(story!.y + story!.height + pad)).toBe(fold);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+
+    // The name in the bar brings the first screen back.
+    await page.getByRole("link", { name: "Michael Ringdal" }).click();
+    await expect(firstScreen).toBeVisible();
+    await expect(region).toBeHidden();
   });
 
-  test("streams each part in when it is shown, one at a time", async ({
-    page,
-  }) => {
+  test("shows the one part whole, a page at a time", async ({ page }) => {
     await serveChat(page);
     await page.goto("/");
+    await openAbout(page);
 
     const story = page.getByRole("region", { name: "Story" });
-    const part = story.locator(".story-part");
+    const part = story.locator(".story-part[data-part]");
+    const back = story.getByRole("button", { name: "Back" });
     const next = story.getByRole("button", { name: "Next" });
 
-    // Below the first screen, the first part waits to be seen before it
-    // streams, rather than finishing where nobody is looking.
+    // One part, and nothing before it.
     await expect(part).toHaveAttribute("data-part", "0");
-    await expect(part).toHaveAttribute("data-phase", "waiting");
+    await expect(back).toHaveAttribute("aria-disabled", "true");
 
-    await story.scrollIntoViewIfNeeded();
-    await expect(part).toHaveAttribute("data-phase", "streaming");
-
-    let index = 0;
+    let pages = 0;
 
     for (;;) {
-      // Streamed to the end: every word on, and the part done.
-      await expect(part).toHaveAttribute("data-done", "", { timeout: 20_000 });
-      await expect(part.locator(".w:not([data-on])")).toHaveCount(0);
-      await expect(part.locator(".w").last()).toHaveCSS("opacity", "1");
+      // There at once, nothing fading in.
+      await expect(part.locator(".w:not([data-gone])").first()).toBeVisible();
+      await expect(part.locator(".w").first()).toHaveCSS("opacity", "1");
 
       if ((await next.getAttribute("aria-disabled")) === "true") {
         break;
       }
 
+      // Longer than the box on a wide screen: Next turns its page, and it
+      // is still the one part.
       const before = await part.innerText();
 
       await next.click();
-      index += 1;
+      pages += 1;
 
-      // The part before fades out and is gone; the next streams in its place.
-      await expect(part).toHaveAttribute("data-part", String(index));
+      await expect(part).toHaveAttribute("data-part", "0");
       await expect(part).toHaveCount(1);
-      await expect(part).toHaveAttribute("data-phase", "streaming");
       expect(await part.innerText()).not.toBe(before);
     }
 
-    // All of them. At the last, Next is still there but goes nowhere, and
-    // keeps the focus it had rather than dropping it to the page.
-    expect(index).toBeGreaterThan(0);
+    // At the end, Next is still there but goes nowhere — and, pressed to
+    // get there, keeps the focus it had rather than dropping it to the page.
     await expect(next).toHaveAttribute("aria-disabled", "true");
-    await expect(next).toBeFocused();
+
+    if (pages > 0) {
+      await expect(next).toBeFocused();
+    }
+
+    const last = await part.innerText();
+
     // Forced: Playwright waits for an aria-disabled button to be enabled.
     await next.click({ force: true });
-    await expect(part).toHaveAttribute("data-part", String(index));
+    await expect(part).toHaveAttribute("data-part", "0");
+    expect(await part.innerText()).toBe(last);
   });
 
-  test("goes back a part with Back, which the first part does not have", async ({
+  test("goes nowhere with Back from the start of the part", async ({
     page,
   }) => {
     await serveChat(page);
     await page.goto("/");
+    await openAbout(page);
 
     const story = page.getByRole("region", { name: "Story" });
-    const part = story.locator(".story-part");
+    const part = story.locator(".story-part[data-part]");
     const back = story.getByRole("button", { name: "Back" });
     const next = story.getByRole("button", { name: "Next" });
 
-    await story.scrollIntoViewIfNeeded();
+    const first = await part.innerText();
 
-    // Nothing before the first part.
+    // Nothing before the start.
     await expect(back).toHaveAttribute("aria-disabled", "true");
     // Forced: Playwright waits for an aria-disabled button to be enabled.
     await back.click({ force: true });
     await expect(part).toHaveAttribute("data-part", "0");
-
-    const first = await part.innerText();
-
-    await next.click();
-    await expect(part).toHaveAttribute("data-part", "1");
-    await expect(back).not.toHaveAttribute("aria-disabled");
-
-    // Back again, and the first part streams in anew.
-    await back.click();
-    await expect(part).toHaveAttribute("data-part", "0");
-    await expect(part).toHaveAttribute("data-phase", "streaming");
-    await expect(part).toHaveAttribute("data-done", "", { timeout: 20_000 });
     expect(await part.innerText()).toBe(first);
-    await expect(back).toHaveAttribute("aria-disabled", "true");
+
+    // A part longer than the box: Back from its next page brings the first
+    // back as it was.
+    if ((await next.getAttribute("aria-disabled")) !== "true") {
+      await next.click();
+      await expect(back).not.toHaveAttribute("aria-disabled");
+
+      await back.click();
+      await expect(back).toHaveAttribute("aria-disabled", "true");
+      expect(await part.innerText()).toBe(first);
+    }
   });
 
   test("spans Back and Next across the box, the one last pressed at 60%", async ({
@@ -114,8 +145,10 @@ test.describe("the story", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await serveChat(page);
     await page.goto("/");
+    await openAbout(page);
 
     const story = page.getByRole("region", { name: "Story" });
+    const part = story.locator(".story-part[data-part]");
     const back = story.getByRole("button", { name: "Back" });
     const next = story.getByRole("button", { name: "Next" });
     const text = story.locator(".story");
@@ -133,53 +166,51 @@ test.describe("the story", () => {
       };
     };
 
-    const at = async () =>
-      Number(await story.locator(".story-part").getAttribute("data-part"));
+    const atEnd = async () =>
+      (await next.getAttribute("aria-disabled")) === "true";
     const go = async (button: typeof next) => {
-      const from = await at();
+      const from = await part.innerText();
 
       await button.click();
-      await expect(story.locator(".story-part")).not.toHaveAttribute(
-        "data-part",
-        String(from),
-      );
+      await expect.poll(() => part.innerText()).not.toBe(from);
     };
 
-    // The first part: Next, the only way on, has the larger share.
+    // The start: Next, the only way on, has the larger share — unless the
+    // part fits one page, and the start is the end too: then the end wins,
+    // and Back has it.
     let now = await share();
 
     expect(now.left).toBe(0);
     expect(now.right).toBe(0);
-    expect(now.next).toBeCloseTo(0.6, 2);
+    expect(now.next).toBeCloseTo((await atEnd()) ? 0.4 : 0.6, 2);
 
-    // Forward, Next keeps it — to the last part, where Back, the only way on,
-    // takes it.
-    while ((await next.getAttribute("aria-disabled")) !== "true") {
+    // Forward a page at a time, Next keeps it — to the last page, where
+    // Back, the only way on, takes it.
+    let pages = 0;
+
+    while (!(await atEnd())) {
       await go(next);
+      pages += 1;
 
-      const last = (await next.getAttribute("aria-disabled")) === "true";
-
-      expect((await share()).next).toBeCloseTo(last ? 0.4 : 0.6, 2);
+      expect((await share()).next).toBeCloseTo((await atEnd()) ? 0.4 : 0.6, 2);
     }
-
-    const lastPart = await at();
 
     now = await share();
     expect(now.left).toBe(0);
     expect(now.right).toBe(0);
 
-    // Back, Back keeps it — until the first part, where Next takes it.
+    // Back, Back keeps it — until the first page, where Next takes it.
     while ((await back.getAttribute("aria-disabled")) !== "true") {
       await go(back);
 
-      const first = (await at()) === 0;
+      const first = (await back.getAttribute("aria-disabled")) === "true";
 
       expect((await share()).next).toBeCloseTo(first ? 0.6 : 0.4, 2);
     }
 
     // And after going back, Next pressed again takes it again — wherever
     // that lands short of the end.
-    if (lastPart >= 2) {
+    if (pages >= 2) {
       await go(next);
       expect((await share()).next).toBeCloseTo(0.6, 2);
     }
@@ -190,6 +221,7 @@ test.describe("the story", () => {
   }) => {
     await serveChat(page);
     await page.goto("/");
+    await openAbout(page);
 
     const story = page.getByRole("region", { name: "Story" });
     const box = (await story.boundingBox())!;
@@ -207,14 +239,15 @@ test.describe("the story", () => {
     }
   });
 
-  test("is pale gold with black text, 60% of the screen's height throughout", async ({
+  test("is pale gold with black text, the same height throughout", async ({
     page,
   }) => {
     await serveChat(page);
     await page.goto("/");
+    await openAbout(page);
 
     const story = page.getByRole("region", { name: "Story" });
-    const screen = await page.evaluate(() => innerHeight);
+    const height = (await story.boundingBox())!.height;
 
     // The identity gold, --identity: #e0cea1.
     await expect(story).toHaveCSS("background-color", "rgb(224, 206, 161)");
@@ -222,10 +255,12 @@ test.describe("the story", () => {
 
     await story.scrollIntoViewIfNeeded();
 
-    for (let index = 0; ; index += 1) {
+    const part = story.locator(".story-part[data-part]");
+
+    for (;;) {
       const box = (await story.boundingBox())!;
 
-      expect(Math.abs(box.height - screen * 0.6)).toBeLessThan(1);
+      expect(Math.abs(box.height - height)).toBeLessThan(1);
 
       const next = story.getByRole("button", { name: "Next" });
 
@@ -233,41 +268,17 @@ test.describe("the story", () => {
         break;
       }
 
+      // The part's next page.
+      const before = await part.innerText();
+
       await next.click();
-      await expect(story.locator(".story-part")).toHaveAttribute(
-        "data-part",
-        String(index + 1),
-      );
+      await expect.poll(() => part.innerText()).not.toBe(before);
     }
   });
 
-  test("with reduced motion, nothing streams: the next part simply replaces the last", async ({
+  test("sets its headings like the headline: as large, as bold, in steel blue italic", async ({
     page,
   }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await serveChat(page);
-    await page.goto("/");
-
-    const story = page.getByRole("region", { name: "Story" });
-    const part = story.locator(".story-part");
-
-    await story.scrollIntoViewIfNeeded();
-    await expect(part).toHaveAttribute("data-phase", "still");
-    await expect(part.locator(".w").last()).toHaveCSS("opacity", "1");
-
-    await story.getByRole("button", { name: "Next" }).click();
-
-    await expect(part).toHaveAttribute("data-part", "1");
-    await expect(part).toHaveAttribute("data-phase", "still");
-    await expect(part.locator(".w").first()).toHaveCSS("opacity", "1");
-    await expect(part.locator(".w").last()).toHaveCSS("opacity", "1");
-  });
-
-  test("sets its headings like the headline: as large, as bold, in the page's navy", async ({
-    page,
-  }) => {
-    // Reduced motion, so each part is whole at once: this is about size.
-    await page.emulateMedia({ reducedMotion: "reduce" });
     await serveChat(page);
 
     // Desktop, tablet landscape and portrait, and two phones: the headline
@@ -285,11 +296,19 @@ test.describe("the story", () => {
       await page.setViewportSize({ width, height });
       await page.goto("/");
 
+      // Measured before About: hidden behind the story, the headline's cell
+      // has no size to set it by.
+      const headline = await page
+        .getByRole("heading", { level: 1 })
+        .evaluate((h1) => parseFloat(getComputedStyle(h1).fontSize));
+
+      await openAbout(page);
+
       const story = page.getByRole("region", { name: "Story" });
       const heading = story.locator(".story-part :is(h2, h3)").first();
       const next = story.getByRole("button", { name: "Next" });
 
-      // Whichever part has the first heading.
+      // Whichever page has the first heading.
       while (
         (await heading.count()) === 0 &&
         (await next.getAttribute("aria-disabled")) !== "true"
@@ -297,9 +316,6 @@ test.describe("the story", () => {
         await next.click();
       }
 
-      const headline = await page
-        .getByRole("heading", { level: 1 })
-        .evaluate((h1) => parseFloat(getComputedStyle(h1).fontSize));
       const size = await heading.evaluate((h) =>
         parseFloat(getComputedStyle(h).fontSize),
       );
@@ -309,18 +325,22 @@ test.describe("the story", () => {
         `${width}×${height}: heading ${size}px, headline ${headline}px`,
       ).toBeLessThan(0.5);
 
-      // And set like it, turned around: bold, in the page's navy
-      // (--bg: #1b2e42) on the story's gold.
+      // And set like it, but its own: bold and italic, in the bar's steel
+      // blue (--frame: #547792) on the story's gold.
       await expect(heading).toHaveCSS("font-weight", "800");
-      await expect(heading).toHaveCSS("color", "rgb(27, 46, 66)");
+      await expect(heading).toHaveCSS("font-style", "italic");
+      await expect(heading).toHaveCSS("color", "rgb(84, 119, 146)");
     }
   });
 
-  test("is as wide as the first screen above it", async ({ page }) => {
+  test("is as wide as the first screen it replaces", async ({ page }) => {
     await serveChat(page);
     await page.goto("/");
 
     const first = await page.locator("main > div").first().boundingBox();
+
+    await openAbout(page);
+
     const story = await page.getByRole("region", { name: "Story" }).boundingBox();
 
     expect(story!.x).toBe(first!.x);
