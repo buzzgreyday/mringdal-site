@@ -3,8 +3,9 @@
 The site. The chat is not part of it.
 
 ```
-app/                  homepage, and /chat
+app/                  the homepage — the only page
 components/home       the homepage's two rows, each self-contained
+components/ChatProvider  the chat window: state on the page, no address
 components/ChatMount  loads <workchat-chat> from the chat's deployment
 types/workchat.d.ts   this site's copy of that element's contract
 lib/chatOrigin.ts     the one thing this project knows about the chat: a URL
@@ -46,27 +47,29 @@ backend also needs CORS with credentials for `https://mringdal.com`.
 
 ## The story
 
-Below the first screen, `content/story/*.mdx` is shown one part at a time,
-streamed in word by word; Continue fades the part out and streams the next
-in its place. One file per part, ordered by its number (`01.mdx`, `02.mdx`,
-…) — add a part by adding a file. Bold, italics, links, headings, lists and
-inline code all work.
+About, in the bar, swaps the first screen for the story — `content/story/*.mdx`,
+one part at a time — and the name in the bar brings the first screen back
+(`#about` and `:target`, no JavaScript). One file per part, ordered by its
+number (`01.mdx`, `02.mdx`, …) — add a part by adding a file. Bold, italics,
+links, headings, lists and inline code all work.
 
 - `mdx-components.tsx` splits the text into words as the site is built.
-- `components/home/StoryReader.tsx` reveals them from one animation-frame
-  loop; each fades in with a CSS transition (`.story-part` in
-  `app/globals.css`). The pace is `--stream-step` and `--stream-fade` there.
-- The box is pale gold, 60% of the screen's height; a part longer than that
-  scrolls inside it, following the stream.
+- `components/home/StoryReader.tsx` lays the words out into pages: on a wide
+  screen a part runs from a left column on to a right one, on a phone down
+  one column, and whatever does not fit is a press of Next away. Nothing
+  scrolls inside the box.
+- The box is pale gold, the first screen's size.
 
 ## Claim links
 
 A claim link works on either address:
 
-- `mringdal.com/chat?claim=…` opens the chat, which exchanges the claim and
-  takes it out of the address bar.
+- `mringdal.com/chat?claim=…` — the form already sent — redirects home with
+  the chat open (`/?chat=1&claim=…`), and the chat exchanges the claim. There
+  is no /chat page: the chat is a window over the homepage, with no address
+  of its own.
 - `mringdal.com/?claim=…` shows the homepage first. The claim goes into the
-  "I want to talk with a supporter" button and out of the address bar at
+  "I want to talk with support" button and out of the address bar at
   once, and the button hands it to the chat when pressed — once, since it is
   spent by then. It is held in memory only: a reload before pressing loses
   it, and the claim, never exchanged, still works from the link.

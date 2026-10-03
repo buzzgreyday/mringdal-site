@@ -6,14 +6,15 @@
 export const BEBAS_CAP_HEIGHT = 0.72;
 
 /**
- * The site's name, set beside the logo: MICHAEL RINGDAL, in Bebas Neue at
+ * The site's name, in the bar: MICHAEL RINGDAL, in Bebas Neue at
  * weight 800, in the identity gold.
  *
  * Sized by its capitals rather than its font size: `capHeight` is how tall the
- * letters stand, so handing it the logo's size makes the two exactly as tall
- * as each other. `.caps-box` (globals.css) trims the line box to the capitals,
- * with `text-box` or, where that is missing, by hand — so centring the pair
- * lines up tops and baselines too, not the invisible space around the letters.
+ * letters stand, so handing it the bar's button size makes the two exactly as
+ * tall as each other. `.caps-box` (globals.css) trims the line box to the
+ * capitals, with `text-box` or, where that is missing, by hand — so centring
+ * them in the bar lines up tops and baselines too, not the invisible space
+ * around the letters.
  *
  * One line wherever it fits, which is everywhere at the default text size.
  * Only when enlarged text makes the name wider than the bar itself does it
