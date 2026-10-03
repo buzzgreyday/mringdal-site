@@ -13,7 +13,7 @@ import { StoryReader } from "./StoryReader";
  * Pale gold, with black text, in place of the first screen: as wide, and the
  * screen's height under the bar less the same padding. `svh`, the screen
  * with a phone's toolbars showing, so the box keeps its height as they come
- * and go; a part longer than the box scrolls inside it.
+ * and go; a part longer than the box goes on over pages (StoryReader).
  *
  * Not shown until About in the bar is pressed: that link is `#about`, and
  * the box shows only while it is the page's target (`:target`), the first

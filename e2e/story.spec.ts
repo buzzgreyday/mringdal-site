@@ -106,6 +106,62 @@ test.describe("the story", () => {
     expect(await part.innerText()).toBe(last);
   });
 
+  test("on a phone, goes on over pages rather than scrolling", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await serveChat(page);
+    await page.goto("/");
+    await openAbout(page);
+
+    const story = page.getByRole("region", { name: "Story" });
+    const part = story.locator(".story-part[data-part]");
+    const next = story.getByRole("button", { name: "Next" });
+
+    // Every word shown ends inside the column; nothing runs past its foot to
+    // be scrolled to. (Its top is not asked: the headings' tight leading
+    // lets their glyph boxes stand above the first line, by design.) How
+    // many are shown, too.
+    const shown = () =>
+      part.evaluate((element) => {
+        const column = element.parentElement!.getBoundingClientRect();
+        const words = Array.from(element.querySelectorAll<HTMLElement>(".w"))
+          .map((word) => word.getBoundingClientRect())
+          .filter((box) => box.height > 0);
+
+        return {
+          count: words.length,
+          inside: words.every((box) => box.bottom <= column.bottom + 1),
+        };
+      });
+
+    let pages = 1;
+    let seen = 0;
+
+    for (;;) {
+      const now = await shown();
+
+      expect(now.count).toBeGreaterThan(0);
+      expect(now.inside).toBe(true);
+      seen += now.count;
+
+      if ((await next.getAttribute("aria-disabled")) === "true") {
+        break;
+      }
+
+      const before = await part.innerText();
+
+      await next.click();
+      await expect.poll(() => part.innerText()).not.toBe(before);
+      pages += 1;
+    }
+
+    // The story is longer than a phone's box, so it took more than one
+    // page — and between them, every word once.
+    expect(pages).toBeGreaterThan(1);
+    expect(seen).toBe(await part.locator(".w").count());
+  });
+
   test("goes nowhere with Back from the start of the part", async ({
     page,
   }) => {

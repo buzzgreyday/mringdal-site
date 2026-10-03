@@ -16,8 +16,9 @@ import { useLayoutEffect, useRef, useState } from "react";
  * part; Back the same the other way. Nothing scrolls. The part is rendered
  * in both columns, and each column shows its own run of the words, the rest
  * gone (`data-gone`), so a paragraph picks up mid-sentence where the column
- * before it ran out. On a narrow screen there is one column, the whole part,
- * one page, scrolling inside the box when it is longer.
+ * before it ran out. On a narrow screen there is one column, and a page is
+ * that column: as many lines as fit, the rest a press of Next away, the way
+ * it is on a wide screen when both columns are full.
  *
  * Only attributes are written to the words, never their structure, so
  * React's own view of the tree stays true.
@@ -53,7 +54,7 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
   // far has — one, until it has been laid out.
   const [page, setPage] = useState(0);
   const [pageCounts, setPageCounts] = useState<Record<number, number>>({});
-  const scrollerRef = useRef<HTMLDivElement>(null);
+  const columnsRef = useRef<HTMLDivElement>(null);
   const partRef = useRef<HTMLDivElement>(null);
   const leftRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);
@@ -69,9 +70,9 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
     const copy = copyRef.current;
     const left = leftRef.current;
     const right = rightRef.current;
-    const scroller = scrollerRef.current;
+    const columns = columnsRef.current;
 
-    if (!part || !copy || !left || !right || !scroller) {
+    if (!part || !copy || !left || !right || !columns) {
       return;
     }
 
@@ -111,20 +112,20 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
         }
       });
 
-      // Where each column starts, left and right in turn, and at the end
-      // the word count: each column filled from where the one before ran
-      // out, up to the last word whose line fits it whole — always at least
-      // one word, so a word taller than the column cannot stall it.
+      // Where each column starts, left and right in turn — or the left
+      // alone, on a narrow screen — and at the end the word count: each
+      // column filled from where the one before ran out, up to the last word
+      // whose line fits it whole — always at least one word, so a word
+      // taller than the column cannot stall it.
+      const perPage = two ? 2 : 1;
       const edges = [0];
 
-      for (let side = 0; edges.at(-1)! < words.length; side = 1 - side) {
+      for (
+        let side = 0;
+        edges.at(-1)! < words.length;
+        side = two ? 1 - side : 0
+      ) {
         const at = edges.at(-1)!;
-
-        if (!two) {
-          edges.push(words.length);
-          break;
-        }
-
         const [column, own] =
           side === 0 ? [left, words] : [right, copies];
 
@@ -143,15 +144,16 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
         edges.push(end);
       }
 
-      const pages = Math.max(1, Math.ceil((edges.length - 1) / 2));
+      const pages = Math.max(1, Math.ceil((edges.length - 1) / perPage));
       const shown = Math.min(page, pages - 1);
       const [a = 0, b = words.length, c = words.length] = edges.slice(
-        shown * 2,
-        shown * 2 + 3,
+        shown * perPage,
+        shown * perPage + 3,
       );
 
       showRun(part, words[a], words[b - 1]);
-      showRun(copy, copies[b], copies[c - 1]);
+      // On a narrow screen the right column is not shown, and has no run.
+      showRun(copy, two ? copies[b] : undefined, copies[c - 1]);
       right.setAttribute("data-ready", "");
 
       setPageCounts((counts) =>
@@ -165,13 +167,10 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
     };
 
     fit();
-    // A part turned to starts at its top, on a narrow screen where it
-    // scrolls.
-    scroller.scrollTop = 0;
 
     const observer = new ResizeObserver(fit);
 
-    observer.observe(scroller);
+    observer.observe(columns);
     observer.observe(part);
     document.fonts.ready.then(fit);
 
@@ -222,16 +221,17 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
 
   return (
     <div className="story flex h-full min-h-0 flex-col gap-6">
-      {/* One column, scrolling, on a narrow screen; on a wide one the left
-          40% and the right 60%, the text running on from one to the other —
-          the split and the gap of Back and Next below, so each column sits
-          over a button. Announced as it arrives, politely. */}
+      {/* One column on a narrow screen; on a wide one the left 40% and the
+          right 60%, the text running on from one to the other — the split
+          and the gap of Back and Next below, so each column sits over a
+          button. Each the box's height, cut off where it ends: what does not
+          fit is on the next page. Announced as it arrives, politely. */}
       <div
-        ref={scrollerRef}
+        ref={columnsRef}
         aria-live="polite"
-        className="story-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-3 lg:overflow-hidden"
+        className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-3"
       >
-        <div ref={leftRef} className="lg:overflow-hidden">
+        <div ref={leftRef} className="overflow-hidden">
           {/* Keyed by part, so each is a fresh element. */}
           <div
             key={current}
