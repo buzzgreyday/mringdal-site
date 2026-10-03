@@ -439,6 +439,37 @@ test.describe("the chat window", () => {
     await expect(footer).toBeVisible();
   });
 
+  test("closes to the page, not to /chat, after a link on the page was followed", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await serveChat(page);
+    await page.goto("/");
+    await page.locator(chatLink).click();
+
+    const dialog = page.locator("dialog.chat-dialog");
+
+    await expect(dialog).toBeVisible();
+
+    // The corner window leaves the page in use: About, an entry of its own
+    // in the history, under the open chat.
+    await page.getByRole("link", { name: "About" }).click();
+    await expect(page).toHaveURL(/\/chat#about$/);
+
+    // Closing leaves for the page — where About took it — rather than going
+    // back one entry, which would only undo About and stay on /chat.
+    await page.getByRole("button", { name: "Close chat" }).click();
+
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/\/#about$/);
+    await expect(page.getByRole("region", { name: "Story" })).toBeVisible();
+
+    // And, from the first screen again, the chat opens as before.
+    await page.getByRole("link", { name: "Michael Ringdal" }).click();
+    await page.locator(chatLink).click();
+    await expect(dialog).toBeVisible();
+  });
+
   test("closes from its button and goes back", async ({ page }) => {
     await serveChat(page);
     await page.goto("/");
