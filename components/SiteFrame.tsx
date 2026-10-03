@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { owner } from "@/lib/owner";
 
+import { HidingBar } from "./HidingBar";
 import { Logo } from "./Logo";
 import { OwnerLinks } from "./OwnerLinks";
 import { BEBAS_CAP_HEIGHT, SiteTitle } from "./SiteTitle";
@@ -118,9 +119,20 @@ export function BarEnd({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function Bar({ children }: { children: React.ReactNode }) {
+export function Bar({
+  plain = false,
+  children,
+}: {
+  /** No steel blue and no line under it: on whatever is behind it. */
+  plain?: boolean;
+  children: React.ReactNode;
+}) {
+  // Whole class names, never pieced together: Tailwind finds the classes to
+  // build by reading this file, and `pb-3${look}` reads as no class at all.
+  const look = plain ? "" : "border-b border-line bg-frame";
+
   return (
-    <header className="shell-top shell-sides shrink-0 border-b border-line bg-frame pb-3">
+    <header className={`shell-top shell-sides shrink-0 pb-3 ${look}`}>
       {/* Wraps, so when enlarged text no longer fits one line the far end
           drops under the title rather than off the screen. */}
       <div
@@ -154,28 +166,33 @@ export function Brand({ title }: { title: string }) {
 
 export function SiteHeader() {
   return (
-    <Bar>
-      {/* Never shrunk to make room — the far end wraps first — but never
-          wider than the bar either, so a name too long for it wraps. A
-          plain fragment link to the top, not a route: it has to clear
-          `#about` the way the browser sees it, so the first screen comes
-          back, and a client-side navigation would leave `:target` as it
-          was. */}
-      <a
-        href="#"
-        className={`${BAR_TARGET} flex max-w-full shrink-0 items-center no-underline`}
-      >
-        <Brand title="Michael Ringdal" />
-      </a>
-      <BarEnd>
-        {/* Swaps the first screen for the story (components/home/Story).
-            A plain fragment link: the homepage is the only page with this
-            bar. */}
-        <a href="#about" className="text-sm text-ink no-underline hover:underline">
-          About
+    <HidingBar>
+      <Bar>
+        {/* Never shrunk to make room — the far end wraps first — but never
+            wider than the bar either, so a name too long for it wraps. A
+            plain fragment link to the top, not a route: it has to clear
+            `#about` the way the browser sees it, so the first screen comes
+            back, and a client-side navigation would leave `:target` as it
+            was. */}
+        <a
+          href="#"
+          className={`${BAR_TARGET} flex max-w-full shrink-0 items-center no-underline`}
+        >
+          <Brand title="Michael Ringdal" />
         </a>
-      </BarEnd>
-    </Bar>
+        <BarEnd>
+          {/* Swaps the first screen for the story (components/home/Story).
+              A plain fragment link: the homepage is the only page with
+              this bar. */}
+          <a
+            href="#about"
+            className="text-sm text-ink no-underline hover:underline"
+          >
+            About
+          </a>
+        </BarEnd>
+      </Bar>
+    </HidingBar>
   );
 }
 

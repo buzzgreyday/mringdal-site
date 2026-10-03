@@ -60,7 +60,7 @@ export function SupportButton() {
         onClick={() => setClaim(null)}
         className="action w-full justify-center px-6 py-8 text-center font-display text-[clamp(2rem,7cqi,7rem)] leading-[0.95] font-extrabold"
       >
-        I want to talk with a supporter
+        I want to talk with support
       </Link>
     </div>
   );

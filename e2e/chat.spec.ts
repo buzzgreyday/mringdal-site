@@ -269,11 +269,12 @@ test.describe("the chat window", () => {
     await page.locator(chatLink).click();
     await expect(page.locator(composer)).toBeVisible();
 
+    // Named for a screen reader, though not shown.
     await expect(
       page
         .locator("dialog.chat-dialog")
         .getByRole("heading", { name: "Support" }),
-    ).toBeVisible();
+    ).toHaveCount(1);
 
     // `header="none"`: the element renders no title of its own under it.
     await expect(
@@ -281,37 +282,75 @@ test.describe("the chat window", () => {
     ).toHaveCount(0);
   });
 
-  test("keeps the site's bar where it was, and says Support", async ({
+  test("on a phone, fills the screen", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await serveChat(page);
+    await page.goto("/");
+    await page.locator(chatLink).click();
+    await expect(page.locator(composer)).toBeVisible();
+
+    // Edge to edge, top to foot, once it has risen.
+    await expect
+      .poll(() => page.locator("dialog.chat-dialog").boundingBox())
+      .toEqual({ x: 0, y: 0, width: 390, height: 844 });
+  });
+
+  test("has a bare bar: no steel blue, no logo, no title to see", async ({
     page,
   }) => {
     await serveChat(page);
     await page.goto("/");
-
-    const bar = async (scope: string) => {
-      const header = page.locator(`${scope} header`).first();
-      await header.waitFor();
-      const logo = header.locator(".logo");
-
-      return {
-        header: await header.boundingBox(),
-        logo: await logo.boundingBox(),
-      };
-    };
-
-    const before = await bar("body");
-
     await page.locator(chatLink).click();
     await expect(page.locator(composer)).toBeVisible();
 
-    // The same height with the logo in the same place: opening the chat
-    // changes what the bar says, not where anything is.
-    const after = await bar("dialog.chat-dialog");
+    const header = page.locator("dialog.chat-dialog header");
 
-    expect(after.header?.height).toBe(before.header?.height);
-    expect(after.logo).toEqual(before.logo);
+    // On the chat's own navy, which the bar shows through.
+    await expect(header).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(header.locator(".logo")).toHaveCount(0);
+    await expect(header.getByText("Support")).toHaveClass(/sr-only/);
+
+    // What is left: the questions, and the way out.
     await expect(
-      page.locator("dialog.chat-dialog header").getByText("Support"),
+      header.getByText(`${USAGE.remaining} / ${USAGE.max} questions left`),
     ).toBeVisible();
+    await expect(
+      header.getByRole("button", { name: "Close chat" }),
+    ).toBeVisible();
+  });
+
+  test("on a wide screen, rises as a window in the corner, the page still in use", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await serveChat(page);
+    await page.goto("/");
+    await page.locator(chatLink).click();
+
+    const dialog = page.locator("dialog.chat-dialog");
+
+    await expect(page.locator(composer)).toBeVisible();
+
+    // Settled in the bottom right corner once it has risen, a gap from both
+    // edges, much smaller than the screen.
+    await expect
+      .poll(async () => {
+        const box = (await dialog.boundingBox())!;
+        return Math.round(box.y + box.height);
+      })
+      .toBeLessThan(900);
+
+    const box = (await dialog.boundingBox())!;
+
+    expect(Math.round(box.x + box.width)).toBeLessThan(1440);
+    expect(box.width).toBeLessThan(720);
+    expect(box.height).toBeLessThan(900);
+
+    // Not modal: the page around it still takes a press — About still swaps
+    // in the story — and the chat stays open.
+    await page.getByRole("link", { name: "About" }).click();
+    await expect(page.getByRole("region", { name: "Story" })).toBeVisible();
+    await expect(dialog).toBeVisible();
   });
 
   test("takes a claim link that lands on the homepage, and hands it over once", async ({
@@ -379,7 +418,12 @@ test.describe("the chat window", () => {
     await expect(page.locator("dialog.chat-dialog")).toBeHidden();
   });
 
-  test("hides the page's footer while it is open", async ({ page }) => {
+  test("on a phone, hides the page's footer while it is open", async ({
+    page,
+  }) => {
+    // On a wide screen the chat is a window in the corner, and the footer
+    // stays with the rest of the page.
+    await page.setViewportSize({ width: 390, height: 844 });
     await serveChat(page);
     await page.goto("/");
 
