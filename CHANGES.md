@@ -6,6 +6,14 @@ _Versioning: one tag per release (`vX.Y.Z`), with the `version` in
 `package.json` bumped to match. A release is what reaches production: a merge
 to `main`, deployed once CI passes on it._
 
+## [0.1.1] - 2026-10-03
+
+### Fixed
+
+- Closing the chat after following a link on the page under it — About,
+  with the chat open in its corner — now leaves for the page, where that
+  link went, rather than staying on `/chat`.
+
 ## [0.1.0] - 2026-10-03
 
 The first versioned release.

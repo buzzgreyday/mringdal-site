@@ -37,9 +37,13 @@ export function ChatDialog({
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [usage, setUsage] = useState<WorkchatUsage | null>(null);
+  // The address the chat opened at: /chat, and whatever ?about= it carried.
+  const openedAt = useRef<string | null>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
+
+    openedAt.current ??= window.location.href;
 
     // Guarded: Strict Mode mounts twice in development, and showModal() on an
     // already-open dialog throws.
@@ -76,7 +80,20 @@ export function ChatDialog({
       // The back button never lands here: it unmounts the dialog by changing
       // the URL, and an unmounted dialog fires no close event, so there is no
       // second back() to take the visitor off the site.
-      onClose={() => router.back()}
+      onClose={() => {
+        // Still where it opened: back, to the page under it as it was.
+        if (window.location.href === openedAt.current) {
+          router.back();
+          return;
+        }
+
+        // Moved on since — the corner window leaves the page in use, and
+        // About is an entry of its own in the history. Back would only undo
+        // that and stay on /chat, so leave for the page instead, keeping
+        // where on it the visitor went. Replaced, not pushed: the chat's
+        // entries are left behind, not stacked on.
+        router.replace(`/${window.location.hash}`);
+      }}
     >
       <ChatBar
         plain
