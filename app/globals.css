@@ -29,7 +29,7 @@
   --action: #e0876a;
   --on-action: #1b2e42;
 
-  /* The logo's height, and the bar title's capitals (components/SiteFrame):
+  /* The bar title's capitals, and its buttons (components/SiteFrame):
      1.5rem, easing down on the narrowest phones so the bar still fits one
      line, never below 1.125rem, where gold on steel blue stops counting as
      large text. */
@@ -391,7 +391,8 @@
    chat.mringdal.com's own setup, from design.md, with one change: --chat-bg
    is the box the element paints behind its card, and here that is this
    page's navy, not the steel blue — the frame belongs to this page's bars,
-   and /chat puts the chat on the navy band chat.mringdal.com does.
+   and the chat window puts the chat on the navy band chat.mringdal.com
+   does.
 
    No --chat-font: the element inherits this page's, which is already the
    right one. */
@@ -415,7 +416,7 @@ workchat-chat {
   --chat-input-focus: color-mix(in oklab, var(--action) 40%, var(--bg));
 }
 
-/* The allowance, in the dialog's bar and /chat's header alike: a pill, in
+/* The allowance, in the chat window's bar: a pill, in
    the identity colour — status, not action. */
 .chat-usage {
   display: inline-block;
@@ -469,8 +470,13 @@ workchat-chat {
 
 /* The homepage's bar (components/HidingBar): held at the top of the screen,
    and slid up out of it while the page scrolls down — slowly, so it reads as
-   moving aside rather than vanishing. Back whenever a keyboard's focus is in
-   it. Over the page, which scrolls under it. */
+   moving aside rather than vanishing. Over the page, which scrolls under it.
+
+   Back whenever a keyboard's focus is in it, so a tab never lands on
+   something out of sight. A keyboard's only — `:focus-visible`, not
+   `:focus-within`: a tap leaves its button focused too, and a touch on the
+   page does not always take that focus away, which kept the bar from ever
+   hiding again after the menu was opened. */
 .hiding-bar {
   position: sticky;
   top: 0;
@@ -478,7 +484,7 @@ workchat-chat {
   transition: translate 400ms ease-in-out;
 }
 
-.hiding-bar[data-hidden]:not(:focus-within) {
+.hiding-bar[data-hidden]:not(:has(:focus-visible)) {
   translate: 0 -100%;
 }
 

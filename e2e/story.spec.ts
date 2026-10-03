@@ -9,8 +9,17 @@ import { serveChat } from "./support/chat";
  * changing the words never breaks it.
  */
 
-/** Presses About in the bar, which swaps the first screen for the story. */
+/**
+ * Presses About in the bar, which swaps the first screen for the story — from
+ * the menu on a phone, where the bar's links are behind it.
+ */
 async function openAbout(page: Page) {
+  const menu = page.getByRole("button", { name: "Menu" });
+
+  if (await menu.isVisible()) {
+    await menu.click();
+  }
+
   await page.getByRole("link", { name: "About" }).click();
   await expect(page.getByRole("region", { name: "Story" })).toBeVisible();
 }

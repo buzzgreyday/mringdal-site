@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { ChatMount } from "./ChatMount";
@@ -12,38 +11,38 @@ import type { WorkchatUsage } from "@/types/workchat";
 const WIDE = "(min-width: 64rem)";
 
 /**
- * /chat as a window over whatever page it was opened from.
+ * The chat window, over the page, opened and closed by ChatProvider — no
+ * address of its own, so closing it leaves the visitor exactly where they
+ * were.
  *
- * A native <dialog>: focus containment, Escape and an inert page behind it,
- * none of which has to be written or tested. The chat runs in this document
- * rather than a frame, so all of that reaches it unchanged.
+ * A native <dialog>: Escape, focus handling and, on a phone, an inert page
+ * behind it, none of which has to be written or tested. The chat runs in
+ * this document rather than a frame, so all of that reaches it unchanged.
  *
  * It rises from the foot of the screen, under a bar of its own on the
  * chat's navy — no logo, no title to see, only the questions left and a
- * coral way out (ChatBar, `plain`). The chat fills the rest with no card,
- * as on /chat and chat.mringdal.com. On a phone it is the whole screen, modal. On a wide
+ * coral way out (ChatBar). The chat fills the rest with no card, as on
+ * chat.mringdal.com. On a phone it is the whole screen, modal. On a wide
  * screen it is a window in the bottom right corner, and the page stays in
  * use around it: opened with show(), not showModal(), so nothing is made
- * inert (`.chat-dialog` in globals.css). Escape and the button are the ways
- * out either way, and back, which the URL takes care of.
+ * inert (`.chat-dialog` in globals.css). Escape and the button close it
+ * either way.
  */
 export function ChatDialog({
   about,
   claim,
+  onClose,
 }: {
   about?: string;
   claim?: string;
+  /** Once it has closed: the provider takes it off the page. */
+  onClose: () => void;
 }) {
-  const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [usage, setUsage] = useState<WorkchatUsage | null>(null);
-  // The address the chat opened at: /chat, and whatever ?about= it carried.
-  const openedAt = useRef<string | null>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
-
-    openedAt.current ??= window.location.href;
 
     // Guarded: Strict Mode mounts twice in development, and showModal() on an
     // already-open dialog throws.
@@ -77,31 +76,14 @@ export function ChatDialog({
       ref={dialogRef}
       className="chat-dialog"
       aria-label="Chat about my work"
-      // The back button never lands here: it unmounts the dialog by changing
-      // the URL, and an unmounted dialog fires no close event, so there is no
-      // second back() to take the visitor off the site.
-      onClose={() => {
-        // Still where it opened: back, to the page under it as it was.
-        if (window.location.href === openedAt.current) {
-          router.back();
-          return;
-        }
-
-        // Moved on since — the corner window leaves the page in use, and
-        // About is an entry of its own in the history. Back would only undo
-        // that and stay on /chat, so leave for the page instead, keeping
-        // where on it the visitor went. Replaced, not pushed: the chat's
-        // entries are left behind, not stacked on.
-        router.replace(`/${window.location.hash}`);
-      }}
+      onClose={onClose}
     >
       <ChatBar
-        plain
         usage={usage}
         onClose={() => dialogRef.current?.close()}
       />
-      {/* A band of its own under the bar, as on /chat: no card. The bottom
-          inset keeps the composer off the home indicator. */}
+      {/* A band of its own under the bar: no card. The bottom inset keeps
+          the composer off the home indicator. */}
       <div className="min-h-0 flex-1 pb-[env(safe-area-inset-bottom)]">
         <ChatMount
           about={about}

@@ -6,6 +6,30 @@ _Versioning: one tag per release (`vX.Y.Z`), with the `version` in
 `package.json` bumped to match. A release is what reaches production: a merge
 to `main`, deployed once CI passes on it._
 
+## [0.2.0] - 2026-10-03
+
+### Added
+
+- **A menu**: About and Support in the bar on a wide screen, and behind a
+  menu button on a phone, which drops them down under the bar.
+- The mark is the browser tab's icon, in place of Next's default.
+
+### Changed
+
+- **The chat has no address of its own.** It opens over whatever is showing
+  and closes leaving the visitor exactly where they were — nothing in the
+  address bar, nothing in the history. `/chat` now redirects home with the
+  chat open, so claim links already sent as `mringdal.com/chat?claim=…` still
+  work.
+- The logo has left the bar, which now carries the name alone.
+- The bar hides and comes back with the way the visitor scrolls — wheel,
+  trackpad or finger — even where the page has nowhere further to move.
+
+### Fixed
+
+- After the menu was opened and closed by touch, the bar no longer stays in
+  place for good.
+
 ## [0.1.1] - 2026-10-03
 
 ### Fixed

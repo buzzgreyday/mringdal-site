@@ -355,9 +355,8 @@ if (config.link) {
   claim = await mintClaim();
 }
 
-const landing = `${browser.site}/chat${
-  claim ? `?claim=${claim}` : ""
-}`;
+// The homepage with the chat open on arrival (components/ChatProvider).
+const landing = `${browser.site}/?chat=1${claim ? `&claim=${claim}` : ""}`;
 
 console.log(
   [

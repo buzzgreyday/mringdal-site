@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, Nunito } from "next/font/google";
 
+import { ChatProvider } from "@/components/ChatProvider";
+
 import "./globals.css";
 
 // The mringdal look, as workchat's docs/design.md writes it down: Nunito for
@@ -40,17 +42,13 @@ export const viewport: Viewport = {
 };
 
 /**
- * `modal` is the `@modal` slot: the chat window when /chat was reached from
- * inside the site, and nothing (`@modal/default.tsx`) the rest of the time.
- * It renders alongside the page rather than instead of it, which is what
- * leaves the homepage standing behind the chat.
+ * The chat window is state on the page, not a page of its own: ChatProvider
+ * holds it, and renders it over whatever page is showing.
  */
 export default function RootLayout({
   children,
-  modal,
 }: {
   children: React.ReactNode;
-  modal: React.ReactNode;
 }) {
   return (
     <html
@@ -58,8 +56,7 @@ export default function RootLayout({
       className={`${nunito.variable} ${bebas.variable} antialiased`}
     >
       <body>
-        {children}
-        {modal}
+        <ChatProvider>{children}</ChatProvider>
       </body>
     </html>
   );
