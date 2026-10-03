@@ -1,3 +1,4 @@
+import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 
 /**
@@ -25,4 +26,9 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: process.env.LAN_IP ? [process.env.LAN_IP] : [],
 };
 
-export default nextConfig;
+// `.mdx` files import as components — the story's parts, in content/story/.
+// No remark or rehype plugins: splitting the text into words is done by the
+// components in mdx-components.tsx, which Turbopack needs no plugin for.
+const withMDX = createMDX({});
+
+export default withMDX(nextConfig);

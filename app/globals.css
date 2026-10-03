@@ -28,6 +28,30 @@
   --identity: #e0cea1;
   --action: #e0876a;
   --on-action: #1b2e42;
+
+  /* The logo's height, and the bar title's capitals (components/SiteFrame):
+     1.5rem, easing down on the narrowest phones so the bar still fits one
+     line, never below 1.125rem, where gold on steel blue stops counting as
+     large text. */
+  --mark: clamp(1.125rem, 6.5vw, 1.5rem);
+  /* The bar's height at the default text size: its padding, the mark, its
+     border. What the first screen subtracts to be exactly one screen tall. */
+  --bar-height: calc(
+    max(0.75rem, env(safe-area-inset-top)) + var(--mark) + 0.75rem + 1px
+  );
+
+  /* The first screen's padding and the gap between its boxes (app/page.tsx).
+     Named, because the story's headings are sized from the headline's cell,
+     and that cell's height is the first screen less these. */
+  --first-pad: 1rem;
+  --first-gap: 1rem;
+}
+
+@media (width >= 40rem) {
+  :root {
+    --first-pad: 1.5rem;
+    --first-gap: 1.5rem;
+  }
 }
 
 /* Utilities: bg-frame, bg-surface, text-identity, bg-action, font-display…
@@ -58,8 +82,16 @@
 /* In the base layer, under Tailwind's utilities: an unlayered `a { color }`
    would beat every `text-*` class on a link, layers or not. */
 @layer base {
+  /* The page still scrolls, to the footer under the first screen, but
+     shows no scrollbar to do it: Firefox by `scrollbar-width`, Chrome and
+     Safari by the bar's own pseudo-element. */
   html {
     color-scheme: dark;
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
   }
 
   html,
@@ -112,8 +144,12 @@
     transition: filter 150ms ease;
   }
 
-  .action:hover {
-    filter: brightness(1.06);
+  /* Only under a mouse: a touch screen keeps :hover on the last button
+     tapped, which left it lighter than the one beside it. */
+  @media (hover: hover) {
+    .action:hover {
+      filter: brightness(1.06);
+    }
   }
 
   .action:focus-visible {
@@ -137,6 +173,195 @@
   @supports not (text-box: trim-both cap alphabetic) {
     .caps-box {
       margin-block: -0.08em -0.2em;
+    }
+  }
+}
+
+/* About in the bar targets the story (`#about`): while it is the target,
+   it takes the first screen's place rather than following it. A utility, so
+   it outranks the first screen's own `flex`. */
+@layer utilities {
+  main:has(> #about:target) > .first-screen {
+    display: none;
+  }
+}
+
+/* The story, in place of the first screen (components/home/Story). Set in
+   the body face on the raised surface, at a reading size. */
+@layer components {
+
+  .story {
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+
+  /* The text fills the box, edge to edge of its padding. A word longer
+     than the line — a long address, a pasted token — breaks where it must,
+     rather than pushing the box sideways. */
+  .story-part {
+    overflow-wrap: anywhere;
+  }
+
+  /* The columns on a wide screen (StoryReader): each shows its own run of
+     the part, the words before and after it gone, and the block it picks
+     up mid-way starts at the top. The right-hand one is hidden until
+     StoryReader has worked out where its run starts, so the whole part
+     never shows there twice. */
+  .story-right:not([data-ready]) {
+    visibility: hidden;
+  }
+
+  .story-part [data-gone] {
+    display: none;
+  }
+
+  .story-part > [data-gone] + :not([data-gone]) {
+    margin-top: 0;
+  }
+
+  /* Headings a word to a line, whatever the width, as the headline is on
+     a phone: only as wide as their longest word. Never broken inside a
+     word: one too wide for its column is set smaller instead (StoryReader),
+     so it must be left to overflow for StoryReader to measure it. */
+  .story-part :is(h2, h3) {
+    width: min-content;
+    max-width: 100%;
+    overflow-wrap: normal;
+  }
+
+  /* One line of the body text between blocks, whatever the block is: `1em`
+     would be measured in each block's own size, and a heading set as large
+     as the headline would push the next paragraph a headline's height away. */
+  .story-part > * + * {
+    margin-top: 1.125rem;
+  }
+
+  /* Links black on the story's pale gold, like the text: the blue-grey
+     links are made for the navy, and would all but vanish on it. */
+  /* The headline's type turned around: the page's navy on the story's
+     gold, where the headline is the gold on the navy — Bebas at 800, as
+     the headline and the bar title set it. */
+  .story-part h2 {
+      font-family: var(--font-nunito);
+      font-weight: 800;
+      line-height: 0.9;
+      font-style: italic;
+      color: var(--frame);
+  }
+  .story-part h3 {
+    font-family: var(--font-nunito);
+    font-weight: 600;
+    line-height: 0.9;
+    color: var(--frame);
+  }
+  .story-part p {
+      font-family: var(--font-nunito);
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--bg)
+  }
+
+  /* Back and Next across the foot of the story box, the wider one 60%:
+     whichever StoryReader says (`data-wide`) — the way last gone, or at an
+     end the only way on. Fractions of the width left after the gap, so the
+     two always fill it exactly; the split slides between the two. */
+  .story-pages {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 0.75rem;
+    transition: grid-template-columns 300ms ease;
+  }
+
+  .story-pages[data-wide="back"] {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .story-pages {
+      transition: none;
+    }
+  }
+
+  /* The bullet is a word of its own (mdx-components.tsx), so it arrives
+     with its line instead of standing there first; hung in the margin. */
+  .story-part ul {
+    list-style: none;
+    padding-inline-start: 1.25em;
+  }
+
+  .story-part ul > li > .bullet {
+    display: inline-block;
+    width: 1.25em;
+    margin-inline-start: -1.25em;
+  }
+
+  .story-part ol {
+    list-style: decimal;
+    padding-inline-start: 1.25em;
+  }
+
+  /* The body is 600, so bold needs the face's 800 to read as bold at all. */
+  .story-part strong {
+    font-weight: 800;
+  }
+
+  .story-part a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* A word of its own (mdx-components.tsx), so it moves between columns
+     whole, background and all. */
+  .story-part code {
+    font-size: 0.9em;
+    padding: 0.05em 0.2em;
+    border-radius: 0.3em;
+    background: color-mix(in oklab, var(--identity) 88%, black);
+  }
+}
+
+/* "... But there's nothing here!" (components/home/NothingHere), and the
+   story's headings at the same size.
+
+   The headline is sized by its own cell, a size container: the left 60% of
+   the first screen's top row. Two lines of it fill the cell's width (21cqi,
+   each half of the line being 4.55em) unless that would overflow its height
+   (52cqh, two lines at 0.9 leading); in a cell under 28rem wide — a phone —
+   it goes a word to a line instead (37.5cqi and 26cqh).
+
+   The story's headings are elsewhere, so they are given the same size
+   worked out from the page: the cell is 60% of `main`, so 21cqi of it is
+   12.6cqi of `main`, and 37.5cqi is 22.5cqi; its height is half the first
+   screen once the padding and the gap are taken off; and it is under 28rem
+   wide when `main` is under 46.6667rem. Change one and change the other. */
+@layer components {
+  .headline-size {
+    font-size: clamp(2.5rem, min(21cqi, 52cqh), 16rem);
+  }
+
+  @container (width < 28rem) {
+    .headline-size {
+      font-size: min(37.5cqi, 26cqh);
+    }
+  }
+
+  .story-part :is(h2, h3) {
+    --headline-cell-height: calc(
+      (100svh - var(--bar-height) - 2 * var(--first-pad) - var(--first-gap)) /
+        2
+    );
+
+    font-size: clamp(
+      2.5rem,
+      min(12.6cqi, calc(var(--headline-cell-height) * 0.52)),
+      16rem
+    );
+  }
+
+  @container (width < 46.6667rem) {
+    .story-part :is(h2, h3) {
+      font-size: min(22.5cqi, calc(var(--headline-cell-height) * 0.26));
     }
   }
 }
@@ -222,6 +447,13 @@ workchat-chat {
   max-height: none;
   background: var(--bg);
   color: var(--text);
+}
+
+/* The page's footer (components/SiteFrame) goes while the chat is open over
+   it: the chat is the whole screen, and nothing of the page under it should
+   show past its foot — a phone's toolbars sliding away, an overscroll. */
+body:has(.chat-dialog[open]) .site-footer {
+  display: none;
 }
 
 /* A column: the bar, then the chat filling the rest. On `[open]` only — a

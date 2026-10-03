@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { owner } from "@/lib/owner";
+
 import { Logo } from "./Logo";
 import { OwnerLinks } from "./OwnerLinks";
 import { BEBAS_CAP_HEIGHT, SiteTitle } from "./SiteTitle";
@@ -19,11 +21,10 @@ import { BEBAS_CAP_HEIGHT, SiteTitle } from "./SiteTitle";
  */
 
 // The logo's height, and the title's capitals: one number, so the two stay
-// exactly as tall as each other whatever it is changed to. 1.5rem, easing down
-// on the narrowest phones (under about 370px) so the bar still fits the logo,
-// the title and the two icons in one line; never below 1.125rem, where gold on
-// steel blue stops counting as large text.
-const MARK = "clamp(1.125rem, 6.5vw, 1.5rem)";
+// exactly as tall as each other whatever it is changed to. Defined once, as
+// `--mark` in globals.css, because the page needs it too: `--bar-height` is
+// built from it, and the first screen subtracts that to fit the viewport.
+const MARK = "var(--mark)";
 
 /**
  * The bar is sized in its own text, not in fixed lengths.
@@ -155,16 +156,41 @@ export function SiteHeader() {
   return (
     <Bar>
       {/* Never shrunk to make room — the far end wraps first — but never
-          wider than the bar either, so a name too long for it wraps. */}
-      <Link
-        href="/"
+          wider than the bar either, so a name too long for it wraps. A
+          plain fragment link to the top, not a route: it has to clear
+          `#about` the way the browser sees it, so the first screen comes
+          back, and a client-side navigation would leave `:target` as it
+          was. */}
+      <a
+        href="#"
         className={`${BAR_TARGET} flex max-w-full shrink-0 items-center no-underline`}
       >
         <Brand title="Michael Ringdal" />
-      </Link>
+      </a>
       <BarEnd>
-        <OwnerLinks labels="wide" />
+        {/* Swaps the first screen for the story (components/home/Story).
+            A plain fragment link: the homepage is the only page with this
+            bar. */}
+        <a href="#about" className="text-sm text-ink no-underline hover:underline">
+          About
+        </a>
       </BarEnd>
     </Bar>
+  );
+}
+
+/**
+ * The foot of the page, under everything: where else the owner is, and whose
+ * the site is. One line, on the page's own navy, padded no more than the
+ * text needs — and off a phone's home indicator, where there is one. In the
+ * flow, after the first screen or the story, so it never takes from the
+ * screen they fill.
+ */
+export function SiteFooter() {
+  return (
+    <footer className="site-footer shell-sides flex flex-wrap items-center justify-center gap-x-5 gap-y-1 bg-canvas pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] text-sm leading-none text-ink">
+      <OwnerLinks />
+      <p>© {new Date().getFullYear()} {owner.name}</p>
+    </footer>
   );
 }
