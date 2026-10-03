@@ -6,10 +6,19 @@ import { useEffect, useState } from "react";
 // or a finger's jitter should not flicker it.
 const JITTER = 4;
 
+// A swipe has to travel this far before it counts as one, either way.
+const SWIPE = 8;
+
 /**
  * The homepage's bar, kept at the top of the screen while the page scrolls:
  * scrolling down slides it up out of the way, scrolling up brings it back.
- * At the very top it is always there. The slide and its pace are
+ * At the very top it is always there.
+ *
+ * Read from the way the visitor scrolls — a wheel, a trackpad, a finger — as
+ * well as from the page moving. The page is little more than a screen tall,
+ * so it can only move a few pixels; a scroll that has nowhere further to go
+ * still says which way the visitor means, and the bar follows that. Not
+ * from inside the chat window, whose scrolling is its own. The slide and its pace are
  * `.hiding-bar` in globals.css; a keyboard's focus inside it brings it back
  * too, so a tab into the bar never lands on something out of sight.
  *
@@ -48,10 +57,44 @@ export function HidingBar({ children }: { children: React.ReactNode }) {
       frame ||= requestAnimationFrame(read);
     };
 
+    const ours = (event: Event) =>
+      !(event.target instanceof Element && event.target.closest("dialog"));
+
+    const onWheel = (event: WheelEvent) => {
+      if (ours(event) && Math.abs(event.deltaY) >= JITTER) {
+        setHidden(event.deltaY > 0);
+      }
+    };
+
+    // A finger moving up the screen scrolls down.
+    let touchY: number | null = null;
+
+    const onTouchStart = (event: TouchEvent) => {
+      touchY = ours(event) ? event.touches[0]!.clientY : null;
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      if (touchY === null) {
+        return;
+      }
+
+      const y = event.touches[0]!.clientY;
+
+      if (Math.abs(y - touchY) >= SWIPE) {
+        setHidden(y < touchY);
+        touchY = y;
+      }
+    };
+
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
 
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
       cancelAnimationFrame(frame);
     };
   }, []);

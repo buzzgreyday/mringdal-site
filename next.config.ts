@@ -24,6 +24,17 @@ const nextConfig: NextConfig = {
   // and the chat stuck on "Opening the chat…". Set by `dev:stack --lan`;
   // unset, this is empty and changes nothing. A production build ignores it.
   allowedDevOrigins: process.env.LAN_IP ? [process.env.LAN_IP] : [],
+
+  // The chat has no address of its own any more: it is a window over the
+  // homepage (components/ChatProvider). /chat lives on only for the links
+  // already sent — claim links in inboxes — and sends them home with the chat
+  // open: `?chat`, and their own query (the claim) carried along. Temporary,
+  // so no browser remembers it should the address ever be used again.
+  async redirects() {
+    return [
+      { source: "/chat", destination: "/?chat=1", permanent: false },
+    ];
+  },
 };
 
 // `.mdx` files import as components — the story's parts, in content/story/.

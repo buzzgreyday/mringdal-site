@@ -3,8 +3,8 @@ import Link from "next/link";
 import { owner } from "@/lib/owner";
 
 import { HidingBar } from "./HidingBar";
-import { Logo } from "./Logo";
 import { OwnerLinks } from "./OwnerLinks";
+import { SiteMenu } from "./SiteMenu";
 import { BEBAS_CAP_HEIGHT, SiteTitle } from "./SiteTitle";
 
 /**
@@ -13,15 +13,15 @@ import { BEBAS_CAP_HEIGHT, SiteTitle } from "./SiteTitle";
  * reads as one place. Full width, like the content under it.
  *
  * One bar for every view. The homepage and the chat window both draw it from
- * here, so it is the same height with the logo in the same place whichever is
- * showing; only the title and what sits at the far end change.
+ * here, so it is the same height whichever is showing; only what is in it
+ * changes.
  *
  * Cream rather than muted text in the bar: muted on steel blue is below any
  * contrast worth having (design.md says as much), and these links are meant
  * to be read.
  */
 
-// The logo's height, and the title's capitals: one number, so the two stay
+// The title's capitals, and the buttons beside them: one number, so they stay
 // exactly as tall as each other whatever it is changed to. Defined once, as
 // `--mark` in globals.css, because the page needs it too: `--bar-height` is
 // built from it, and the first screen subtracts that to fit the viewport.
@@ -31,13 +31,13 @@ const MARK = "var(--mark)";
  * The bar is sized in its own text, not in fixed lengths.
  *
  * Its row takes the title's font size — the one that draws capitals MARK
- * tall — and everything that has to match the title is `em` of it: the logo
- * and the close button are `CAP` (0.72em, the capitals' height), and so is
- * the far end. A browser that enlarges text by itself — DuckDuckGo's Text
- * Size, which follows the phone's own text size — multiplies font sizes and
- * leaves fixed lengths alone. Sized in px or rem, the logo stayed 24px while
- * the title grew to 43px around it; in `em`, the two grow together and the
- * capitals stay exactly as tall as the logo at any text size.
+ * tall — and everything that has to match the title is `em` of it: the
+ * buttons are `CAP` (0.72em, the capitals' height), and so is the far end. A
+ * browser that enlarges text by itself — DuckDuckGo's Text Size, which
+ * follows the phone's own text size — multiplies font sizes and leaves fixed
+ * lengths alone. Sized in px or rem, a mark beside the title stayed 24px
+ * while the title grew to 43px around it; in `em`, the two grow together and
+ * stay exactly as tall as each other at any text size.
  *
  * At the default size this is the same bar to the pixel.
  */
@@ -53,18 +53,18 @@ const BAR_TARGET = "-my-2.5 py-2.5";
 
 /**
  * Something to press that sits in the bar: a button, or with `href` a link.
- * What is drawn — `face` — is the mark's size, as tall as the logo, so it
- * reads as part of the same row. What can be pressed is a 44px square around
- * it, padded out invisibly and pulled back by the same amount, so it is easy
- * to hit and never makes the bar taller than the logo does — at any MARK, and
- * at any text size.
+ * What is drawn — `face` — is the mark's size, as tall as the title's
+ * capitals, so it reads as part of the same row. What can be pressed is a
+ * 44px square around it, padded out invisibly and pulled back by the same
+ * amount, so it is easy to hit and never makes the bar taller than the title
+ * does — at any MARK, and at any text size.
  */
 export function BarButton({
   face = "",
   href,
   children,
   ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+}: React.ComponentProps<"button"> & {
   /** Classes for the drawn square: its colour, corners, shadow. */
   face?: string;
   /** Makes it a link instead: the same target, going somewhere. */
@@ -109,7 +109,7 @@ export function BarButton({
 /**
  * The bar's far end: links, a pill, a button. Exactly the mark's height, with
  * whatever is in it centred and free to be taller, so nothing at this end can
- * make the bar taller than the logo does either.
+ * make the bar taller than the title does either.
  */
 export function BarEnd({ children }: { children: React.ReactNode }) {
   return (
@@ -146,22 +146,13 @@ export function Bar({
 }
 
 /**
- * The logo and a title beside it, the title's capitals as tall as the logo.
- * The title names the pair; the logo is decorative.
+ * The title, its capitals as tall as the mark would be (`CAP`). The mark
+ * itself is only the browser tab's (app/icon.svg); the bar carries the name.
  */
 export function Brand({ title }: { title: string }) {
-  return (
-    <>
-      <Logo size={CAP} />
-      {/* The space after the logo is the space between the words: 0.21em of
-          the title's ink-to-ink gap from L to R, less the 0.02em the M
-          stands in from its own edge, measured off the rendered pixels. In
-          `em` of the title, like the word space itself, so the two stay
-          equal at any MARK. `CAP` of the bar's font is 1em: the title takes
-          the bar's size rather than setting one of its own. */}
-      <SiteTitle text={title} capHeight={CAP} className="ms-[0.1875em]" />
-    </>
-  );
+  // `CAP` of the bar's font is 1em: the title takes the bar's size rather
+  // than setting one of its own.
+  return <SiteTitle text={title} capHeight={CAP} />;
 }
 
 export function SiteHeader() {
@@ -181,15 +172,7 @@ export function SiteHeader() {
           <Brand title="Michael Ringdal" />
         </a>
         <BarEnd>
-          {/* Swaps the first screen for the story (components/home/Story).
-              A plain fragment link: the homepage is the only page with
-              this bar. */}
-          <a
-            href="#about"
-            className="text-sm text-ink no-underline hover:underline"
-          >
-            About
-          </a>
+          <SiteMenu />
         </BarEnd>
       </Bar>
     </HidingBar>

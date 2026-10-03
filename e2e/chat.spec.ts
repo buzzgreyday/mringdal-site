@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import { CHAT_ORIGIN } from "./support/origins";
 import {
@@ -13,10 +13,12 @@ const SEED = "What did he do at the ingest layer?";
 
 const composer = 'workchat-chat textarea[aria-label="Your question"]';
 
-// The homepage's way into the chat, found by where it goes rather than what it
-// says: the wording is copy, and changing it should not take five tests down.
-// Exact, so the project cards' `/chat?about=` links do not match.
-const chatLink = 'main a[href="/chat"]';
+// The homepage's way into the chat: the one button in the page's content.
+const openChat = (page: Page) => page.locator("main button").first().click();
+
+// The homepage with the chat open on arrival — what the old /chat address
+// redirects to (next.config.ts), and the shortest way to the chat in a test.
+const CHAT = "/?chat=1";
 
 /**
  * The site's half of a contract it cannot pin a version of.
@@ -29,7 +31,7 @@ const chatLink = 'main a[href="/chat"]';
 test.describe("the chat, as a visitor gets it", () => {
   test("seeds the composer from ?about=", async ({ page }) => {
     await serveChat(page);
-    await page.goto(`/chat?about=${encodeURIComponent(SEED)}`);
+    await page.goto(`/?about=${encodeURIComponent(SEED)}`);
 
     await expect(page.locator(composer)).toHaveValue(SEED);
   });
@@ -38,7 +40,7 @@ test.describe("the chat, as a visitor gets it", () => {
     page,
   }) => {
     await serveChat(page);
-    await page.goto("/chat");
+    await page.goto(CHAT);
     await page.locator("workchat-chat").waitFor();
 
     const palette = await page.evaluate(() => {
@@ -67,7 +69,7 @@ test.describe("the chat, as a visitor gets it", () => {
     page,
   }) => {
     await serveChat(page);
-    await page.goto("/chat");
+    await page.goto(CHAT);
     await page.locator(composer).waitFor();
 
     const [chat, site] = await page.evaluate((selector) => {
@@ -87,84 +89,41 @@ test.describe("the chat, as a visitor gets it", () => {
     expect(chat).toBe(site);
   });
 
-  test("/chat has one header, the chat's bar, with the allowance in it", async ({
+  test("asks for the page frame: a band of its own, no card", async ({
     page,
   }) => {
     await serveChat(page);
-    await page.goto("/chat");
-    await page.locator(composer).waitFor();
-
-    const header = page.locator("main > header");
-
-    await expect(
-      header.getByRole("heading", { name: "Support" }),
-    ).toBeVisible();
-    await expect(
-      header.getByText(
-        `${USAGE.remaining} / ${USAGE.max} questions left`,
-      ),
-    ).toBeVisible();
-    await expect(
-      page.locator("workchat-chat").getByRole("heading"),
-    ).toHaveCount(0);
-  });
-
-  test("asks for the page frame, on /chat and in the window alike", async ({
-    page,
-  }) => {
-    await serveChat(page);
-    await page.goto("/chat");
-    await page.locator(composer).waitFor();
-
-    // A band of its own on /chat, as on chat.mringdal.com: no card.
-    await expect(page.locator("workchat-chat")).toHaveAttribute(
-      "frame",
-      "page",
-    );
-
     await page.goto("/");
-    await page.locator(chatLink).click();
+    await openChat(page);
     await expect(page.locator(composer)).toBeVisible();
 
-    // The window is the whole screen under the site's bar, so no card there
-    // either.
     await expect(
       page.locator("dialog.chat-dialog workchat-chat"),
     ).toHaveAttribute("frame", "page");
   });
 
-  test("/chat has the homepage's bar, and its way out goes home", async ({
+  test("has no address of its own: /chat sends old links home, chat open, claim and all", async ({
     page,
   }) => {
     await serveChat(page);
-    await page.goto("/");
-    const home = await page.locator("header").first().boundingBox();
-    const homeLogo = await page.locator("header .logo").first().boundingBox();
+    await page.goto("/chat?claim=OLD-LINK");
 
-    await page.goto("/chat");
-    await page.locator(composer).waitFor();
-
-    // Arrived at directly, the chat looks as it does opened from the page:
-    // the same bar, the same height, the logo in the same place.
-    expect((await page.locator("main > header").boundingBox())?.height).toBe(
-      home?.height,
-    );
-    expect(await page.locator("main > header .logo").boundingBox()).toEqual(
-      homeLogo,
-    );
-
-    await page.getByRole("link", { name: "Close chat" }).click();
+    // Home, the chat open over it, the claim handed over — and the address
+    // clean of all of it.
+    await expect(
+      page.locator("dialog.chat-dialog workchat-chat"),
+    ).toHaveAttribute("claim", "OLD-LINK");
     await expect(page).toHaveURL(/\/$/);
     await expect(
       page.getByRole("heading", { name: /nothing here/i }),
-    ).toBeVisible();
+    ).toBeAttached();
   });
 
   test("leaves this document's height alone", async ({
     page,
   }) => {
     await serveChat(page);
-    await page.goto("/chat");
+    await page.goto(CHAT);
     await page.locator(composer).waitFor();
 
     // Standalone the chat measures the visual viewport and publishes
@@ -182,7 +141,7 @@ test.describe("the chat, as a visitor gets it", () => {
 
   test("answers a question", async ({ page }) => {
     await serveChat(page);
-    await page.goto("/chat");
+    await page.goto(CHAT);
 
     await page.locator(composer).fill("What did he build?");
     await page.locator(composer).press("Enter");
@@ -196,7 +155,7 @@ test.describe("the chat, as a visitor gets it", () => {
     page,
   }) => {
     await breakElement(page);
-    await page.goto("/chat");
+    await page.goto(CHAT);
 
     await expect(
       page.getByText("The chat didn't load"),
@@ -208,8 +167,8 @@ test.describe("the chat, as a visitor gets it", () => {
 });
 
 /**
- * /chat reached from inside the site, which is a different route: the `@modal`
- * slot intercepts it and renders the chat window over whatever was underneath.
+ * The chat window: state on the page, opened over whatever is showing, with
+ * nothing in the address bar or the history.
  */
 test.describe("the chat window", () => {
   test("opens over the page it was opened from", async ({
@@ -217,10 +176,10 @@ test.describe("the chat window", () => {
   }) => {
     await serveChat(page);
     await page.goto("/");
-    await page.locator(chatLink).click();
+    await openChat(page);
 
-    await expect(page).toHaveURL(/\/chat$/);
     await expect(page.locator("dialog.chat-dialog")).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
 
     // The homepage is still there behind it — that is the whole point of
     // intercepting rather than navigating.
@@ -244,7 +203,7 @@ test.describe("the chat window", () => {
     });
     await serveChat(page);
     await page.goto("/");
-    await page.locator(chatLink).click();
+    await openChat(page);
 
     // The one event, crossing the shadow boundary and reaching the page.
     await expect
@@ -266,7 +225,7 @@ test.describe("the chat window", () => {
   test("has one header, the dialog's", async ({ page }) => {
     await serveChat(page);
     await page.goto("/");
-    await page.locator(chatLink).click();
+    await openChat(page);
     await expect(page.locator(composer)).toBeVisible();
 
     // Named for a screen reader, though not shown.
@@ -286,7 +245,7 @@ test.describe("the chat window", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await serveChat(page);
     await page.goto("/");
-    await page.locator(chatLink).click();
+    await openChat(page);
     await expect(page.locator(composer)).toBeVisible();
 
     // Edge to edge, top to foot, once it has risen.
@@ -295,19 +254,18 @@ test.describe("the chat window", () => {
       .toEqual({ x: 0, y: 0, width: 390, height: 844 });
   });
 
-  test("has a bare bar: no steel blue, no logo, no title to see", async ({
+  test("has a bare bar: no steel blue, no title to see", async ({
     page,
   }) => {
     await serveChat(page);
     await page.goto("/");
-    await page.locator(chatLink).click();
+    await openChat(page);
     await expect(page.locator(composer)).toBeVisible();
 
     const header = page.locator("dialog.chat-dialog header");
 
     // On the chat's own navy, which the bar shows through.
     await expect(header).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await expect(header.locator(".logo")).toHaveCount(0);
     await expect(header.getByText("Support")).toHaveClass(/sr-only/);
 
     // What is left: the questions, and the way out.
@@ -325,7 +283,7 @@ test.describe("the chat window", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await serveChat(page);
     await page.goto("/");
-    await page.locator(chatLink).click();
+    await openChat(page);
 
     const dialog = page.locator("dialog.chat-dialog");
 
@@ -366,10 +324,7 @@ test.describe("the chat window", () => {
     ).toBeVisible();
     await expect(page).toHaveURL(/\/$/);
 
-    const button = page.locator('main a[href^="/chat"]');
-
-    await expect(button).toHaveAttribute("href", "/chat?claim=CLAIM-1");
-    await button.click();
+    await openChat(page);
 
     // The chat is where it is exchanged.
     await expect(
@@ -381,8 +336,7 @@ test.describe("the chat window", () => {
 
     // Once. Spent by now, handing it over again would make the chat report
     // the link as used rather than resume the session it left behind.
-    await expect(button).toHaveAttribute("href", "/chat");
-    await button.click();
+    await openChat(page);
     await expect(page.locator(composer)).toBeVisible();
     await expect(
       page.locator("dialog.chat-dialog workchat-chat"),
@@ -398,16 +352,17 @@ test.describe("the chat window", () => {
     // Nothing to hand on, but no dangling `?claim=` left behind either, and
     // anything else in the address kept.
     await expect(page).toHaveURL(/\/\?x=1$/);
-    await expect(page.locator('main a[href^="/chat"]')).toHaveAttribute(
-      "href",
-      "/chat",
-    );
+
+    await openChat(page);
+    await expect(
+      page.locator("dialog.chat-dialog workchat-chat"),
+    ).not.toHaveAttribute("claim", /.*/);
   });
 
-  test("closes on Escape and goes back", async ({ page }) => {
+  test("closes on Escape", async ({ page }) => {
     await serveChat(page);
     await page.goto("/");
-    await page.locator(chatLink).click();
+    await openChat(page);
     await expect(page.locator("dialog.chat-dialog")).toBeVisible();
 
     // Escape reaches the host's <dialog> because the chat runs in this
@@ -431,7 +386,7 @@ test.describe("the chat window", () => {
 
     await expect(footer).toBeVisible();
 
-    await page.locator(chatLink).click();
+    await openChat(page);
     await expect(page.locator("dialog.chat-dialog")).toBeVisible();
     await expect(footer).toBeHidden();
 
@@ -439,41 +394,43 @@ test.describe("the chat window", () => {
     await expect(footer).toBeVisible();
   });
 
-  test("closes to the page, not to /chat, after a link on the page was followed", async ({
+  test("closes leaving the visitor where they were, on the page as they left it", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await serveChat(page);
     await page.goto("/");
-    await page.locator(chatLink).click();
+    await openChat(page);
 
     const dialog = page.locator("dialog.chat-dialog");
 
     await expect(dialog).toBeVisible();
 
-    // The corner window leaves the page in use: About, an entry of its own
-    // in the history, under the open chat.
+    // The corner window leaves the page in use: About, under the open chat.
     await page.getByRole("link", { name: "About" }).click();
-    await expect(page).toHaveURL(/\/chat#about$/);
+    await expect(page).toHaveURL(/\/#about$/);
 
-    // Closing leaves for the page — where About took it — rather than going
-    // back one entry, which would only undo About and stay on /chat.
+    // Closing changes nothing but the chat: the story stays, and so does the
+    // address. Back from here is About's own entry, not the chat's.
     await page.getByRole("button", { name: "Close chat" }).click();
 
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL(/\/#about$/);
     await expect(page.getByRole("region", { name: "Story" })).toBeVisible();
 
-    // And, from the first screen again, the chat opens as before.
-    await page.getByRole("link", { name: "Michael Ringdal" }).click();
-    await page.locator(chatLink).click();
+    // And it opens again from the story, from the bar's Support.
+    await page
+      .locator("header")
+      .getByRole("button", { name: "Support", exact: true })
+      .click();
     await expect(dialog).toBeVisible();
+    await expect(page.getByRole("region", { name: "Story" })).toBeVisible();
   });
 
-  test("closes from its button and goes back", async ({ page }) => {
+  test("closes from its button", async ({ page }) => {
     await serveChat(page);
     await page.goto("/");
-    await page.locator(chatLink).click();
+    await openChat(page);
     await expect(page.locator("dialog.chat-dialog")).toBeVisible();
 
     await page.getByRole("button", { name: "Close chat" }).click();
@@ -495,7 +452,7 @@ test("loads the element once, from the chat's own origin", async ({
   });
 
   await serveElement(page);
-  await page.goto("/chat");
+  await page.goto(CHAT);
   await page.locator("workchat-chat").waitFor();
 
   expect(requested).toEqual([`${CHAT_ORIGIN}/embed.js`]);
