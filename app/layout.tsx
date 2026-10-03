@@ -9,7 +9,7 @@ import "./globals.css";
 const nunito = Nunito({
   variable: "--font-nunito",
   subsets: ["latin"],
-  weight: ["300", "400", "600"],
+  weight: ["300", "400", "600", "800"],
 });
 
 // One weight, capitals only. Anything but 400 is a bold the browser fakes.

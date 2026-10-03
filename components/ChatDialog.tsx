@@ -7,6 +7,10 @@ import { ChatMount } from "./ChatMount";
 import { ChatBar } from "./ChatBar";
 import type { WorkchatUsage } from "@/types/workchat";
 
+// Where the chat stops filling the screen and becomes a window in its corner:
+// `.chat-dialog` in globals.css, at the same width.
+const WIDE = "(min-width: 64rem)";
+
 /**
  * /chat as a window over whatever page it was opened from.
  *
@@ -14,11 +18,14 @@ import type { WorkchatUsage } from "@/types/workchat";
  * none of which has to be written or tested. The chat runs in this document
  * rather than a frame, so all of that reaches it unchanged.
  *
- * The whole screen, at every size, under the site's own bar: the bar keeps
- * its height and its logo, and says "Support" with a coral way out at its far
- * end. The chat fills the rest with no card, as on /chat and
- * chat.mringdal.com. There is no backdrop left to click, so Escape and the
- * button are the ways out — and back, which the URL takes care of.
+ * It rises from the foot of the screen, under a bar of its own on the
+ * chat's navy — no logo, no title to see, only the questions left and a
+ * coral way out (ChatBar, `plain`). The chat fills the rest with no card,
+ * as on /chat and chat.mringdal.com. On a phone it is the whole screen, modal. On a wide
+ * screen it is a window in the bottom right corner, and the page stays in
+ * use around it: opened with show(), not showModal(), so nothing is made
+ * inert (`.chat-dialog` in globals.css). Escape and the button are the ways
+ * out either way, and back, which the URL takes care of.
  */
 export function ChatDialog({
   about,
@@ -37,8 +44,28 @@ export function ChatDialog({
     // Guarded: Strict Mode mounts twice in development, and showModal() on an
     // already-open dialog throws.
     if (dialog && !dialog.open) {
-      dialog.showModal();
+      if (window.matchMedia(WIDE).matches) {
+        dialog.show();
+      } else {
+        dialog.showModal();
+      }
     }
+  }, []);
+
+  // Escape, for the corner window: the browser closes a modal dialog on
+  // Escape by itself, but not one opened with show().
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const dialog = dialogRef.current;
+
+      if (event.key === "Escape" && dialog?.open && !dialog.matches(":modal")) {
+        dialog.close();
+      }
+    };
+
+    document.addEventListener("keydown", onKey);
+
+    return () => document.removeEventListener("keydown", onKey);
   }, []);
 
   return (
@@ -52,6 +79,7 @@ export function ChatDialog({
       onClose={() => router.back()}
     >
       <ChatBar
+        plain
         usage={usage}
         onClose={() => dialogRef.current?.close()}
       />

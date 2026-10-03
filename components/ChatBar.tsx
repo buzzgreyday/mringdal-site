@@ -13,26 +13,34 @@ import type { WorkchatUsage } from "@/types/workchat";
  * leave its own header out; the allowance it would have shown arrives as
  * `workchat-usage`, and is handed in here.
  *
- * The way out is the one thing that differs: the window closes (`onClose`),
- * the page goes home (`closeHref`).
+ * The way out differs: the window closes (`onClose`), the page goes home
+ * (`closeHref`). And the window's bar is `plain`: no steel blue, no logo and
+ * no title to see — only the questions left and the way out, on the chat's
+ * own navy. "Support" is still its heading, for a screen reader.
  */
 export function ChatBar({
   usage,
   heading: Heading = "h2",
   onClose,
   closeHref,
+  plain = false,
 }: {
   usage: WorkchatUsage | null;
   /** h1 where the chat is the page, h2 where it is a window over one. */
   heading?: "h1" | "h2";
   onClose?: () => void;
   closeHref?: string;
+  plain?: boolean;
 }) {
   return (
-    <Bar>
-      <Heading className="flex max-w-full shrink-0 items-center">
-        <Brand title="Support" />
-      </Heading>
+    <Bar plain={plain}>
+      {plain ? (
+        <Heading className="sr-only">Support</Heading>
+      ) : (
+        <Heading className="flex max-w-full shrink-0 items-center">
+          <Brand title="Support" />
+        </Heading>
+      )}
       <BarEnd>
         <ChatUsage usage={usage} />
         <BarButton
