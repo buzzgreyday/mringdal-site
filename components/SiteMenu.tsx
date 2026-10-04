@@ -16,8 +16,9 @@ const ITEMS = [
   { label: "Support", chat: true },
 ] as const;
 
+// In the name's pale gold: the bar's words are all the site's own.
 const itemClass =
-  "cursor-pointer text-start text-ink no-underline hover:underline";
+  "cursor-pointer text-start text-identity no-underline hover:underline";
 
 function MenuItem({
   item,
