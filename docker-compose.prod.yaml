@@ -10,10 +10,12 @@ services:
     build:
       context: .
       args:
-        # Unset on the server, these take the Dockerfile's defaults: the chat
-        # and its API at chat.mringdal.com.
+        # Unset on the server, these take the defaults: the chat at
+        # chat.mringdal.com, and its API on a host of its own, api.mringdal.com
+        # — same-site with this one, so the chat's SameSite=Strict session
+        # cookie is sent to it.
         NEXT_PUBLIC_CHAT_ORIGIN: ${CHAT_ORIGIN:-https://chat.mringdal.com}
-        NEXT_PUBLIC_API_URL: ${CHAT_API_URL:-https://chat.mringdal.com/api}
+        NEXT_PUBLIC_API_URL: ${CHAT_API_URL:-https://api.mringdal.com}
     restart: unless-stopped
     expose:
       - "3000"

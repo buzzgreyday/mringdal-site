@@ -6,6 +6,19 @@ _Versioning: one tag per release (`vX.Y.Z`), with the `version` in
 `package.json` bumped to match. A release is what reaches production: a merge
 to `main`, deployed once CI passes on it._
 
+## [0.2.2] - 2026-10-04
+
+### Changed
+
+- The chat now talks to its API at api.mringdal.com, its own host, instead of
+  chat.mringdal.com/api. A chat session open at the switch signs in once more.
+
+### Added
+
+- The chat can offer visitors without a link a short guest trial, and keeps
+  questions to 150 characters. Both arrive with workchat 0.10.0 — the chat is
+  loaded from chat.mringdal.com, so nothing in this site changed for them.
+
 ## [0.2.1] - 2026-10-04
 
 ### Changed
