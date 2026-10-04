@@ -76,12 +76,13 @@ A claim link works on either address:
 
 ## Theming
 
-The look is chat.mringdal.com's, from workchat's `docs/design.md`: steel-blue
-bars framing a navy page, cream text, pale gold for titles and status, coral
-for the one button on a view, Bebas Neue over Nunito. The tokens are on
-`:root` in `globals.css`, with Tailwind names (`bg-frame`, `text-identity`,
-`font-display`…) in its `@theme inline` block. `design.md` is the source of
-truth; change a colour there and here together.
+The look starts from chat.mringdal.com's, in workchat's `docs/design.md`: a
+navy page, cream text, pale gold for titles and status, coral for the one
+button on a view, Bebas Neue over Nunito. One departure: this site has no
+steel-blue bars — its bar is the page's navy, the name and links floating at
+the top. Steel blue (`--frame`) is left only for the story's headings. The
+tokens are on `:root` in `globals.css`, with Tailwind names (`bg-canvas`,
+`text-identity`, `font-display`…) in its `@theme inline` block.
 
 Set the chat's `--chat-*` variables **on the element** in `globals.css`, which
 is what the `workchat-chat { ... }` block there does. Nothing is passed and

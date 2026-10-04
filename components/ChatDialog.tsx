@@ -82,9 +82,8 @@ export function ChatDialog({
         usage={usage}
         onClose={() => dialogRef.current?.close()}
       />
-      {/* A band of its own under the bar: no card. The bottom inset keeps
-          the composer off the home indicator. */}
-      <div className="min-h-0 flex-1 pb-[env(safe-area-inset-bottom)]">
+      {/* A band of its own under the bar: no card. */}
+      <div className="min-h-0 flex-1">
         <ChatMount
           about={about}
           claim={claim}
