@@ -6,7 +6,7 @@
    and here together.
 
    Each colour has one job:
-     frame     steel blue — the bars around the content
+     frame     steel blue — the story's headings, on its gold
      bg        navy — where the content sits
      surface   navy lifted 8% — cards, pills, anything on the navy
      text      cream, never white
@@ -31,14 +31,13 @@
 
   /* The bar title's capitals, and its buttons (components/SiteFrame):
      1.5rem, easing down on the narrowest phones so the bar still fits one
-     line, never below 1.125rem, where gold on steel blue stops counting as
-     large text. */
+     line, never below 1.125rem, so the name stays a title rather than a
+     label. */
   --mark: clamp(1.125rem, 6.5vw, 1.5rem);
-  /* The bar's height at the default text size: its padding, the mark, its
-     border. What the first screen subtracts to be exactly one screen tall. */
-  --bar-height: calc(
-    max(0.75rem, env(safe-area-inset-top)) + var(--mark) + 0.75rem + 1px
-  );
+  /* The bar's height at the default text size: its padding and the mark —
+     no border, the bar floating on the page's navy. What the first screen
+     subtracts to be exactly one screen tall. */
+  --bar-height: calc(0.75rem + var(--mark) + 0.75rem);
 
   /* The first screen's padding and the gap between its boxes (app/page.tsx).
      Named, because the story's headings are sized from the headline's cell,
@@ -366,20 +365,15 @@
   }
 }
 
-/* The screen's edges. `max()` against the insets: they are 0 without a
-   notch, and a bare env() would put text flush against the bezel. Paired with
-   `viewportFit: "cover"` in the layout. */
+/* The screen's edges: the room the bars and the page keep from them. No
+   safe-area insets — the page does not ask to be drawn under a notch or a
+   status bar (app/layout.tsx), so the browser keeps it clear of them. */
 .shell-top {
-  padding-block-start: max(0.75rem, env(safe-area-inset-top));
-}
-
-.shell-bottom {
-  padding-block-end: max(0.75rem, env(safe-area-inset-bottom));
+  padding-block-start: 0.75rem;
 }
 
 .shell-sides {
-  padding-inline-start: max(1rem, env(safe-area-inset-left));
-  padding-inline-end: max(1rem, env(safe-area-inset-right));
+  padding-inline: 1rem;
 }
 
 /* The chat's own variables, set on the element rather than on :root.
@@ -390,9 +384,8 @@
 
    chat.mringdal.com's own setup, from design.md, with one change: --chat-bg
    is the box the element paints behind its card, and here that is this
-   page's navy, not the steel blue — the frame belongs to this page's bars,
-   and the chat window puts the chat on the navy band chat.mringdal.com
-   does.
+   page's navy, not the steel blue chat.mringdal.com frames it with — the
+   chat window puts the chat on the same navy as the page and its bar.
 
    No --chat-font: the element inherits this page's, which is already the
    right one. */

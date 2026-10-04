@@ -3,10 +3,10 @@ import { Bar, BarButton, BarEnd } from "./SiteFrame";
 import type { WorkchatUsage } from "@/types/workchat";
 
 /**
- * The chat window's bar (components/ChatDialog): the site's bar, `plain` —
- * no steel blue, no logo, no title to see, only the questions left and the
- * way out, in coral, on the chat's own navy. "Support" is still its heading,
- * for a screen reader.
+ * The chat window's bar (components/ChatDialog): the site's bar, with no
+ * title to see — only the questions left and the way out, in coral, on the
+ * navy the chat shares with the page. "Support" is still its heading, for a
+ * screen reader.
  *
  * The chat is told to leave its own header out; the allowance it would have
  * shown arrives as `workchat-usage`, and is handed in here.
@@ -19,7 +19,7 @@ export function ChatBar({
   onClose: () => void;
 }) {
   return (
-    <Bar plain>
+    <Bar>
       <h2 className="sr-only">Support</h2>
       <BarEnd>
         <ChatUsage usage={usage} />

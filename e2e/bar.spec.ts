@@ -103,6 +103,34 @@ test.describe("the bar", () => {
     await expect.poll(() => top()).toBe(0);
   });
 
+  test("floats on the page's navy: no band of its own, no line under it", async ({
+    page,
+  }) => {
+    await serveChat(page);
+    await page.goto("/");
+
+    const bar = page.locator("header").first();
+    const navy = "rgb(27, 46, 66)";
+
+    await expect(bar).toHaveCSS("background-color", navy);
+    await expect(page.locator("body")).toHaveCSS("background-color", navy);
+    await expect(bar).toHaveCSS("border-bottom-width", "0px");
+
+    // Not drawn under a status bar or notch: DuckDuckGo on Android reports
+    // the status bar as a top inset even with the page below it, which
+    // padded a blank row above the bar.
+    await expect(page.locator('meta[name="viewport"]')).not.toHaveAttribute(
+      "content",
+      /viewport-fit/,
+    );
+
+    // And the phone's toolbar follows it.
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+      "content",
+      "#1b2e42",
+    );
+  });
+
   test("carries the name, not the mark, which is the browser tab's alone", async ({
     page,
   }) => {

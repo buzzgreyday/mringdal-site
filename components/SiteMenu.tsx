@@ -54,7 +54,9 @@ function MenuItem({
  * closed again by an item, the button, Escape, or a press anywhere else.
  *
  * The panel hangs from the bar's own sticky wrapper (components/HidingBar),
- * the nearest positioned box, so it slides away with the bar. Rendered only
+ * the nearest positioned box, so it slides away with the bar. On the bar's
+ * navy, over the page's navy, so a faint line at its foot is what sets it
+ * apart. Rendered only
  * while open, so there is one About and one Support in the bar at a time.
  */
 export function SiteMenu() {
@@ -130,7 +132,7 @@ export function SiteMenu() {
           <nav
             id={panelId}
             aria-label="Site"
-            className="shell-sides absolute inset-x-0 top-full flex flex-col border-b border-line bg-frame py-2 text-base"
+            className="shell-sides absolute inset-x-0 top-full flex flex-col border-b border-line bg-canvas py-2 text-base"
           >
             {ITEMS.map((item) => (
               <MenuItem
