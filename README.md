@@ -169,7 +169,7 @@ rejects a wildcard on a credentialed request, and an `OPTIONS` answer because
 
 ```
 NEXT_PUBLIC_CHAT_ORIGIN=https://chat.mringdal.com
-NEXT_PUBLIC_API_URL=https://chat.mringdal.com/api
+NEXT_PUBLIC_API_URL=https://api.mringdal.com
 ```
 
 Point it at `http://localhost:3000` to develop against a local workchat.

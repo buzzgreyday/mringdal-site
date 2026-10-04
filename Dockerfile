@@ -11,11 +11,11 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 # Where the chat is served from and where its backend is. Both are inlined into
 # the browser bundle by `next build`, so changing either is a rebuild, not a
-# restart. The API is chat.mringdal.com's own /api: the element runs in this
-# page, so a relative default would point at mringdal.com/api, which is not
-# there.
+# restart. The API is on its own host, api.mringdal.com: the element runs in
+# this page, so a relative default would point at mringdal.com/api, which is
+# not there.
 ARG NEXT_PUBLIC_CHAT_ORIGIN=https://chat.mringdal.com
-ARG NEXT_PUBLIC_API_URL=https://chat.mringdal.com/api
+ARG NEXT_PUBLIC_API_URL=https://api.mringdal.com
 ENV NEXT_PUBLIC_CHAT_ORIGIN=${NEXT_PUBLIC_CHAT_ORIGIN}
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 ENV NEXT_TELEMETRY_DISABLED=1
