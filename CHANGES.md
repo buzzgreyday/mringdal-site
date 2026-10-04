@@ -6,6 +6,18 @@ _Versioning: one tag per release (`vX.Y.Z`), with the `version` in
 `package.json` bumped to match. A release is what reaches production: a merge
 to `main`, deployed once CI passes on it._
 
+## [0.2.1] - 2026-10-04
+
+### Changed
+
+- The bar floats on the page's navy: no steel-blue band, no line under it,
+  the gold name and the links at the top of the page. The phone's toolbar
+  follows in navy.
+
+### Fixed
+
+- No blank row above the bar in DuckDuckGo on Android.
+
 ## [0.2.0] - 2026-10-03
 
 ### Added
