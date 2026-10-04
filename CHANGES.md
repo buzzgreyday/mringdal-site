@@ -13,6 +13,7 @@ to `main`, deployed once CI passes on it._
 - The bar floats on the page's navy: no steel-blue band, no line under it,
   the gold name and the links at the top of the page. The phone's toolbar
   follows in navy.
+- About and Support in the bar are the name's pale gold.
 
 ### Fixed
 
