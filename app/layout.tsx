@@ -34,11 +34,14 @@ export const viewport: Viewport = {
   initialScale: 1,
   colorScheme: "dark",
   interactiveWidget: "resizes-content",
-  // --frame, by hand: a meta tag cannot read a custom property.
-  themeColor: "#547792",
-  // Paint under the notch. Only safe with the `.shell-*` rules in globals.css
-  // padding the bars back off it; neither half is any use without the other.
-  viewportFit: "cover",
+  // --bg, the bar's navy, by hand: a meta tag cannot read a custom property.
+  themeColor: "#1b2e42",
+  // No `viewportFit: "cover"`. It painted the old steel-blue bar up under the
+  // notch; with the bar the page's navy, the browser's own fill around the
+  // page is the same colour, so there is nothing left to paint. And it cost
+  // a blank row: DuckDuckGo on Android (an edge-to-edge WebView) reports the
+  // status bar's height as `safe-area-inset-top` even though the page sits
+  // below it, and the bar padded itself down by that much.
 };
 
 /**

@@ -8,17 +8,17 @@ import { SiteMenu } from "./SiteMenu";
 import { BEBAS_CAP_HEIGHT, SiteTitle } from "./SiteTitle";
 
 /**
- * The page's frame: a steel-blue bar across the top, the content on navy
- * under it — chat.mringdal.com's layout, so moving between the two sites
- * reads as one place. Full width, like the content under it.
+ * The page's frame: a bar across the top, on the page's own navy — no band of
+ * another colour and no line under it, so the gold name and the links float
+ * at the top of the page rather than sitting in a strip. Full width, like
+ * the content under it.
  *
  * One bar for every view. The homepage and the chat window both draw it from
  * here, so it is the same height whichever is showing; only what is in it
  * changes.
  *
- * Cream rather than muted text in the bar: muted on steel blue is below any
- * contrast worth having (design.md says as much), and these links are meant
- * to be read.
+ * Everything in it in the pale gold of the name — the links too, never
+ * muted: they are meant to be read.
  */
 
 // The title's capitals, and the buttons beside them: one number, so they stay
@@ -119,20 +119,11 @@ export function BarEnd({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function Bar({
-  plain = false,
-  children,
-}: {
-  /** No steel blue and no line under it: on whatever is behind it. */
-  plain?: boolean;
-  children: React.ReactNode;
-}) {
-  // Whole class names, never pieced together: Tailwind finds the classes to
-  // build by reading this file, and `pb-3${look}` reads as no class at all.
-  const look = plain ? "" : "border-b border-line bg-frame";
-
+export function Bar({ children }: { children: React.ReactNode }) {
+  // Navy, not transparent: the homepage's bar is sticky (HidingBar), and the
+  // page scrolls under it.
   return (
-    <header className={`shell-top shell-sides shrink-0 pb-3 ${look}`}>
+    <header className="shell-top shell-sides shrink-0 bg-canvas pb-3">
       {/* Wraps, so when enlarged text no longer fits one line the far end
           drops under the title rather than off the screen. */}
       <div
@@ -182,13 +173,12 @@ export function SiteHeader() {
 /**
  * The foot of the page, under everything: where else the owner is, and whose
  * the site is. One line, on the page's own navy, padded no more than the
- * text needs — and off a phone's home indicator, where there is one. In the
- * flow, after the first screen or the story, so it never takes from the
- * screen they fill.
+ * text needs. In the flow, after the first screen or the story, so it never
+ * takes from the screen they fill.
  */
 export function SiteFooter() {
   return (
-    <footer className="site-footer shell-sides flex flex-wrap items-center justify-center gap-x-5 gap-y-1 bg-canvas pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] text-sm leading-none text-ink">
+    <footer className="site-footer shell-sides flex flex-wrap items-center justify-center gap-x-5 gap-y-1 bg-canvas pt-1 pb-1 text-sm leading-none text-ink">
       <OwnerLinks />
       <p>© {new Date().getFullYear()} {owner.name}</p>
     </footer>

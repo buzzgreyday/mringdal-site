@@ -14,6 +14,14 @@ test.describe("the menu", () => {
     const bar = page.locator("header").first();
 
     await expect(bar.getByRole("link", { name: "About" })).toBeVisible();
+
+    // In the name's pale gold (--identity: #e0cea1).
+    for (const item of [
+      bar.getByRole("link", { name: "About" }),
+      bar.getByRole("button", { name: "Support", exact: true }),
+    ]) {
+      await expect(item).toHaveCSS("color", "rgb(224, 206, 161)");
+    }
     await expect(bar.getByRole("button", { name: "Support", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
   });

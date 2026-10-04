@@ -254,7 +254,7 @@ test.describe("the chat window", () => {
       .toEqual({ x: 0, y: 0, width: 390, height: 844 });
   });
 
-  test("has a bare bar: no steel blue, no title to see", async ({
+  test("has a bare bar: navy, no title to see", async ({
     page,
   }) => {
     await serveChat(page);
@@ -264,8 +264,8 @@ test.describe("the chat window", () => {
 
     const header = page.locator("dialog.chat-dialog header");
 
-    // On the chat's own navy, which the bar shows through.
-    await expect(header).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    // On the navy the chat shares with the page (--bg: #1b2e42).
+    await expect(header).toHaveCSS("background-color", "rgb(27, 46, 66)");
     await expect(header.getByText("Support")).toHaveClass(/sr-only/);
 
     // What is left: the questions, and the way out.

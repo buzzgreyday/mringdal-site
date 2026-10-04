@@ -27,8 +27,8 @@ export const BEBAS_CAP_HEIGHT = 0.72;
  * is the point. Written in normal case: Bebas draws capitals anyway, and a
  * screen reader then says the name rather than spelling it out.
  *
- * Gold on the steel-blue bar is 3:1, enough only for large text: keep the
- * capitals at least 1rem tall.
+ * Gold on the bar's navy is well past any contrast threshold; the capitals'
+ * floor (`--mark` in globals.css) is about legibility, not contrast.
  */
 export function SiteTitle({
   text = "Michael Ringdal",
