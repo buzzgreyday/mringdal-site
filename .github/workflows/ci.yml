@@ -42,7 +42,7 @@ jobs:
         run: npx next build
         env:
           NEXT_PUBLIC_CHAT_ORIGIN: https://chat.mringdal.com
-          NEXT_PUBLIC_API_URL: https://chat.mringdal.com/api
+          NEXT_PUBLIC_API_URL: https://api.mringdal.com
           NEXT_TELEMETRY_DISABLED: "1"
 
       - name: Install Playwright's browser
