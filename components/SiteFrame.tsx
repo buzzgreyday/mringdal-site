@@ -17,7 +17,8 @@ import { BEBAS_CAP_HEIGHT, SiteTitle } from "./SiteTitle";
  * here, so it is the same height whichever is showing; only what is in it
  * changes.
  *
- * Cream rather than muted text in the bar: these links are meant to be read.
+ * Everything in it in the pale gold of the name — the links too, never
+ * muted: they are meant to be read.
  */
 
 // The title's capitals, and the buttons beside them: one number, so they stay
