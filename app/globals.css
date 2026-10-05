@@ -427,25 +427,35 @@ workchat-chat {
    supplies Escape to close, focus containment, and an inert page behind it —
    none of which has to be written or tested here.
 
-   It rises from the foot of the screen. On a phone it fills it: the site's
-   bar across the top, the chat on navy under it. `dvh`, so a phone's
-   toolbars are not counted in. On a wide screen it is a window of its own
+   It rises from the foot of the screen. On a phone it fills it — the site's
+   bar across the top, the chat on navy under it — held to the visible area
+   by its four edges, with the page under it locked. On a wide screen it is a window of its own
    in the bottom right corner instead, over a page that stays in use —
    opened with show() rather than showModal() there (components/ChatDialog),
    so it is not in the top layer, and is lifted over the page's sticky bar
    by hand. */
 .chat-dialog {
   position: fixed;
+  /* Pinned to all four edges rather than given `height: 100dvh`. A phone's
+     browser grows and shrinks the visible area as its toolbars slide in and
+     out; a fixed element held by its edges follows that as it happens, where
+     a dvh height is re-read after the fact and the foot of the window drifts
+     while the toolbar moves. `auto` because a dialog's own default is
+     `fit-content`, which would shrink it to the chat. */
   inset: 0;
   margin: 0;
   padding: 0;
   border: 0;
   width: 100%;
-  height: 100dvh;
+  height: auto;
   max-width: none;
   max-height: none;
   background: var(--bg);
   color: var(--text);
+  /* A scroll that reaches the end of the conversation stops there, rather
+     than carrying on into the page behind — which is what made the browser
+     hide its toolbar and resize everything mid-scroll. */
+  overscroll-behavior: contain;
 }
 
 @media (width >= 64rem) {
@@ -484,6 +494,20 @@ workchat-chat {
 @media (prefers-reduced-motion: reduce) {
   .hiding-bar {
     transition: none;
+  }
+}
+
+/* While the chat fills a phone's screen, the page under it does not scroll
+   at all. There is nothing to see behind a full-screen window, and a page
+   that can scroll is what a phone's browser reacts to: it hides its toolbar
+   on the way down, the visible area grows, and the chat jumps with it.
+   Scrolling inside the conversation is unaffected — browsers move their
+   toolbars for the page's own scroll, not an element's. The corner window on
+   a wide screen leaves the page in use, so it is left alone there. */
+@media (width < 64rem) {
+  html:has(.chat-dialog[open]) {
+    overflow: hidden;
+    overscroll-behavior: none;
   }
 }
 

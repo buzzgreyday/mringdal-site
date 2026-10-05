@@ -7,7 +7,7 @@
  */
 export const owner = {
   name: "Michael Ringdal",
-  role: "Backend engineer",
+  role: "Software Developer",
   githubUrl: "https://github.com/buzzgreyday",
   linkedinUrl: "https://linkedin.com/in/michael-ringdal",
 };
