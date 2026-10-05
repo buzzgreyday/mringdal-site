@@ -277,6 +277,53 @@ test.describe("the chat window", () => {
     ).toBeVisible();
   });
 
+  test("on a phone, holds the page still under it, so the browser's toolbars do not move it", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await serveChat(page);
+    await page.goto("/");
+
+    const root = () =>
+      page.evaluate(() => getComputedStyle(document.documentElement).overflow);
+
+    expect(await root()).not.toBe("hidden");
+
+    await openChat(page);
+    const dialog = page.locator("dialog.chat-dialog");
+    await expect(dialog).toBeVisible();
+
+    // The page cannot scroll while the chat covers it, and a scroll that runs
+    // out inside the chat stops there instead of carrying on into the page.
+    expect(await root()).toBe("hidden");
+    await expect(dialog).toHaveCSS("overscroll-behavior-y", "contain");
+
+    // Held by its edges, not a fixed height: it fills whatever is visible.
+    await page.setViewportSize({ width: 390, height: 700 });
+    await expect
+      .poll(() => dialog.boundingBox())
+      .toEqual({ x: 0, y: 0, width: 390, height: 700 });
+
+    // Closed, the page scrolls again.
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    expect(await root()).not.toBe("hidden");
+  });
+
+  test("on a wide screen, leaves the page scrolling under the corner window", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await serveChat(page);
+    await page.goto("/");
+    await openChat(page);
+    await expect(page.locator("dialog.chat-dialog")).toBeVisible();
+
+    expect(
+      await page.evaluate(() => getComputedStyle(document.documentElement).overflow),
+    ).not.toBe("hidden");
+  });
+
   test("on a wide screen, rises as a window in the corner, the page still in use", async ({
     page,
   }) => {
