@@ -6,6 +6,19 @@ _Versioning: one tag per release (`vX.Y.Z`), with the `version` in
 `package.json` bumped to match. A release is what reaches production: a merge
 to `main`, deployed once CI passes on it._
 
+## [0.2.3] - 2026-10-05
+
+### Fixed
+
+- On a phone, the chat window holds still while the browser's toolbar slides
+  away. The page under the full-screen chat no longer scrolls, a scroll stops
+  at the end of the conversation instead of carrying on into the page, and the
+  window is held by its edges rather than a fixed height.
+
+### Changed
+
+- The owner's role reads "Software Developer".
+
 ## [0.2.2] - 2026-10-04
 
 ### Changed
