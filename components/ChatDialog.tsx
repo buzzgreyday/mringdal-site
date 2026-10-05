@@ -55,6 +55,70 @@ export function ChatDialog({
     }
   }, []);
 
+  // On a phone, sized to what is actually visible, by hand. A browser that
+  // slides its toolbar away mid-scroll — DuckDuckGo on Android, on any swipe,
+  // even one inside the conversation — changes the visible area without
+  // redrawing a fixed element covering it: the foot of the window went grey
+  // as the toolbar left, or hung off the screen as it came back, until the
+  // next touch. Writing the window's own size on every change, within the
+  // frame, is what makes the browser lay it out again there and then.
+  //
+  // `visualViewport` where there is one — the number that is true on every
+  // engine — and the window's own resize as well, which is the event some
+  // WebViews fire when their toolbar moves. Not while zoomed in: the visible
+  // slice of the page is not the size the window should be then, and the
+  // stylesheet's edges carry it instead. The corner window on a wide screen
+  // is left alone: it is not the whole screen.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+
+    if (!dialog || window.matchMedia(WIDE).matches) {
+      return;
+    }
+
+    const viewport = window.visualViewport;
+    let frame = 0;
+
+    const release = () => {
+      dialog.style.removeProperty("top");
+      dialog.style.removeProperty("bottom");
+      dialog.style.removeProperty("height");
+    };
+
+    const fit = () => {
+      frame = 0;
+
+      if (viewport && Math.abs(viewport.scale - 1) > 0.01) {
+        release();
+        return;
+      }
+
+      const height = Math.round(viewport?.height ?? window.innerHeight);
+      const top = Math.round(viewport?.offsetTop ?? 0);
+
+      dialog.style.top = `${top}px`;
+      dialog.style.bottom = "auto";
+      dialog.style.height = `${height}px`;
+    };
+
+    const schedule = () => {
+      frame ||= requestAnimationFrame(fit);
+    };
+
+    fit();
+    viewport?.addEventListener("resize", schedule);
+    viewport?.addEventListener("scroll", schedule);
+    window.addEventListener("resize", schedule);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      viewport?.removeEventListener("resize", schedule);
+      viewport?.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      release();
+    };
+  }, []);
+
   // Escape, for the corner window: the browser closes a modal dialog on
   // Escape by itself, but not one opened with show().
   useEffect(() => {
