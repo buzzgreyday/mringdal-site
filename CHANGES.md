@@ -6,6 +6,16 @@ _Versioning: one tag per release (`vX.Y.Z`), with the `version` in
 `package.json` bumped to match. A release is what reaches production: a merge
 to `main`, deployed once CI passes on it._
 
+## [0.2.5] - 2026-10-05
+
+### Removed
+
+- The phone chat window no longer sizes itself to the visible area by hand
+  (added in 0.2.4). It was meant for DuckDuckGo on Android, whose grey band
+  under the chat turned out to be the browser's own, outside the page and
+  out of its reach. The window is as in 0.2.3: pinned to the screen's edges
+  over a page that does not scroll.
+
 ## [0.2.4] - 2026-10-05
 
 ### Fixed
