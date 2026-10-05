@@ -6,6 +6,15 @@ _Versioning: one tag per release (`vX.Y.Z`), with the `version` in
 `package.json` bumped to match. A release is what reaches production: a merge
 to `main`, deployed once CI passes on it._
 
+## [0.2.4] - 2026-10-05
+
+### Fixed
+
+- On a phone, the chat window keeps its foot on the screen while DuckDuckGo
+  (and other browsers) slide their toolbar in and out: it now sizes itself to
+  the visible area as it changes, instead of waiting for the next touch to be
+  redrawn.
+
 ## [0.2.3] - 2026-10-05
 
 ### Fixed
