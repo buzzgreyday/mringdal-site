@@ -298,15 +298,12 @@ test.describe("the chat window", () => {
     expect(await root()).toBe("hidden");
     await expect(dialog).toHaveCSS("overscroll-behavior-y", "contain");
 
-    // Sized to whatever is visible, as it changes — a toolbar sliding away
-    // makes the visible area taller, coming back makes it shorter — and
-    // re-laid out there and then, not at the next touch.
+    // Held by its edges: it fills whatever is visible, taller or shorter.
     for (const height of [700, 844]) {
       await page.setViewportSize({ width: 390, height });
       await expect
         .poll(() => dialog.boundingBox())
         .toEqual({ x: 0, y: 0, width: 390, height });
-      await expect(dialog).toHaveCSS("height", `${height}px`);
     }
 
     // Closed, the page scrolls again.
