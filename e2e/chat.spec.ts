@@ -58,7 +58,7 @@ test.describe("the chat, as a visitor gets it", () => {
       };
     });
 
-    // Set on the element in globals.css, not on :root. Inherited values lose
+    // Set on the element in styles/chat.css, not on :root. Inherited values lose
     // to the element's own `:host` declarations, so a palette handed over from
     // `:root` would arrive and change nothing.
     expect(palette.bg).toBe(palette.siteBg);

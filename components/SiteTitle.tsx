@@ -11,7 +11,7 @@ export const BEBAS_CAP_HEIGHT = 0.72;
  *
  * Sized by its capitals rather than its font size: `capHeight` is how tall the
  * letters stand, so handing it the bar's button size makes the two exactly as
- * tall as each other. `.caps-box` (globals.css) trims the line box to the
+ * tall as each other. `.caps-box` (styles/type.css) trims the line box to the
  * capitals, with `text-box` or, where that is missing, by hand — so centring
  * them in the bar lines up tops and baselines too, not the invisible space
  * around the letters.
@@ -28,7 +28,7 @@ export const BEBAS_CAP_HEIGHT = 0.72;
  * screen reader then says the name rather than spelling it out.
  *
  * Gold on the bar's navy is well past any contrast threshold; the capitals'
- * floor (`--mark` in globals.css) is about legibility, not contrast.
+ * floor (`--mark` in styles/tokens.css) is about legibility, not contrast.
  */
 export function SiteTitle({
   text = "Michael Ringdal",

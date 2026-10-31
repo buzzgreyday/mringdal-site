@@ -23,7 +23,7 @@ import { BEBAS_CAP_HEIGHT, SiteTitle } from "./SiteTitle";
 
 // The title's capitals, and the buttons beside them: one number, so they stay
 // exactly as tall as each other whatever it is changed to. Defined once, as
-// `--mark` in globals.css, because the page needs it too: `--bar-height` is
+// `--mark` in styles/tokens.css, because the page needs it too: `--bar-height` is
 // built from it, and the first screen subtracts that to fit the viewport.
 const MARK = "var(--mark)";
 

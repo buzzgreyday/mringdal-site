@@ -1,0 +1,54 @@
+/* In the components layer, so a utility on the element (`w-full`, `py-3`)
+   can still adjust it — unlayered, this would beat every one of them. */
+@layer components {
+  /* The one button on a view: coral, navy on it, 50px tall. Coral means "press
+     this", so nothing else on the page is. Its states are all here: what a
+     button looks like is not its component's business. */
+  .action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 50px;
+    padding: 0 1.5rem;
+    line-height: 1.25;
+    border-radius: var(--radius-control);
+    background: var(--action);
+    color: var(--on-action);
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+    cursor: pointer;
+    transition: filter var(--motion-fast) var(--motion-ease);
+  }
+
+  /* Filling its row, in the headline's face, its text following the width of
+     the nearest container. */
+  .action-hero {
+    width: 100%;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    font-size: clamp(2rem, 7cqi, 7rem);
+    line-height: 0.95;
+    font-weight: 800;
+    @apply font-display;
+  }
+
+  /* `aria-disabled`, not `disabled`: it keeps its place in the tab order. */
+  .action[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.4;
+  }
+
+  /* Only under a mouse: a touch screen keeps :hover on the last button
+     tapped, which left it lighter than the one beside it. */
+  @media (hover: hover) {
+    .action:not([aria-disabled="true"]):hover {
+      filter: brightness(1.06);
+    }
+  }
+
+  .action:focus-visible {
+    outline-color: var(--identity);
+  }
+}

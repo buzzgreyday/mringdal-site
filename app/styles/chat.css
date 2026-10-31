@@ -1,0 +1,140 @@
+/* The chat's own variables, set on the element rather than on :root.
+   Custom properties do inherit through the shadow boundary, but the element
+   declares its own defaults on :host, and an inherited value loses to a
+   declaration. A rule the host page writes for the element outranks :host,
+   so this is the one place the palette can be handed over from.
+
+   chat.mringdal.com's own setup, from design.md, with one change: --chat-bg
+   is the box the element paints behind its card, and here that is this
+   page's navy, not the steel blue chat.mringdal.com frames it with — the
+   chat window puts the chat on the same navy as the page and its bar.
+
+   No --chat-font: the element inherits this page's, which is already the
+   right one. */
+workchat-chat {
+  --chat-bg: var(--bg);
+  --chat-panel: var(--bg);
+  --chat-panel-alt: var(--surface);
+  --chat-border: var(--line);
+  --chat-text: var(--text);
+  --chat-text-muted: var(--muted);
+  --chat-accent: var(--accent);
+
+  --chat-title-color: var(--identity);
+  --chat-avatar-bg: var(--identity);
+  --chat-avatar-icon-display: none;
+  --chat-badge-text: var(--identity);
+  --chat-user-bubble-bg: color-mix(in oklab, var(--accent) 45%, var(--bg));
+  --chat-user-bubble-text: var(--text);
+  --chat-send-bg: var(--action);
+  --chat-send-icon: var(--on-action);
+  --chat-input-focus: color-mix(in oklab, var(--action) 40%, var(--bg));
+}
+
+/* The allowance, in the chat window's bar: a pill, in
+   the identity colour — status, not action. */
+.chat-usage {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--identity);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+}
+
+/* The chat is a native <dialog>, opened with showModal(): the browser
+   supplies Escape to close, focus containment, and an inert page behind it —
+   none of which has to be written or tested here.
+
+   It rises from the foot of the screen. On a phone it fills it — the site's
+   bar across the top, the chat on navy under it — held to the visible area
+   by its four edges, with the page under it locked. On a wide screen it is a window of its own
+   in the bottom right corner instead, over a page that stays in use —
+   opened with show() rather than showModal() there (components/ChatDialog),
+   so it is not in the top layer, and is lifted over the page's sticky bar
+   by hand. */
+.chat-dialog {
+  position: fixed;
+  /* Pinned to all four edges rather than given `height: 100dvh`. A phone's
+     browser grows and shrinks the visible area as its toolbars slide in and
+     out; a fixed element held by its edges follows that as it happens, where
+     a dvh height is re-read after the fact and the foot of the window drifts
+     while the toolbar moves. `auto` because a dialog's own default is
+     `fit-content`, which would shrink it to the chat. */
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  background: var(--bg);
+  color: var(--text);
+  /* A scroll that reaches the end of the conversation stops there, rather
+     than carrying on into the page behind — which is what made the browser
+     hide its toolbar and resize everything mid-scroll. */
+  overscroll-behavior: contain;
+}
+
+@media (width >= 64rem) {
+  .chat-dialog {
+    inset: auto 1.5rem 1.5rem auto;
+    z-index: 50;
+    width: 28rem;
+    height: min(42rem, 100dvh - 3rem);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-bubble);
+    box-shadow: 0 8px 32px rgb(0 0 0 / 0.4);
+  }
+}
+
+/* While the chat fills a phone's screen, the page under it does not scroll
+   at all. There is nothing to see behind a full-screen window, and a page
+   that can scroll is what a phone's browser reacts to: it hides its toolbar
+   on the way down, the visible area grows, and the chat jumps with it.
+   Scrolling inside the conversation is unaffected — browsers move their
+   toolbars for the page's own scroll, not an element's. The corner window on
+   a wide screen leaves the page in use, so it is left alone there. */
+@media (width < 64rem) {
+  html:has(.chat-dialog[open]) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}
+
+/* The page's footer (components/SiteFrame) goes while the chat fills a
+   phone's screen over it: nothing of the page under it should show past its
+   foot — the toolbars sliding away, an overscroll. On a wide screen the chat
+   is a window in the corner, and the page, footer and all, stays. */
+@media (width < 64rem) {
+  body:has(.chat-dialog[open]) .site-footer {
+    display: none;
+  }
+}
+
+/* A column: the bar, then the chat filling the rest. On `[open]` only — a
+   bare `display` here would beat the browser's `display: none` for a closed
+   dialog and leave it on the page. */
+.chat-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Up from below the foot of the screen — past it, whatever gap the
+     corner window keeps there. */
+  .chat-dialog[open] {
+    animation: chat-up var(--motion-medium) var(--motion-ease-out);
+  }
+
+  @keyframes chat-up {
+    from {
+      translate: 0 calc(100% + 1.5rem);
+    }
+  }
+}
