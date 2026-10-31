@@ -1,0 +1,36 @@
+/* The screen's edges: the room the bars and the page keep from them. No
+   safe-area insets — the page does not ask to be drawn under a notch or a
+   status bar (app/layout.tsx), so the browser keeps it clear of them. */
+.shell-top {
+  padding-block-start: 0.75rem;
+}
+
+.shell-sides {
+  padding-inline: 1rem;
+}
+
+/* The homepage's bar (components/HidingBar): held at the top of the screen,
+   and slid up out of it while the page scrolls down — slowly, so it reads as
+   moving aside rather than vanishing. Over the page, which scrolls under it.
+
+   Back whenever a keyboard's focus is in it, so a tab never lands on
+   something out of sight. A keyboard's only — `:focus-visible`, not
+   `:focus-within`: a tap leaves its button focused too, and a touch on the
+   page does not always take that focus away, which kept the bar from ever
+   hiding again after the menu was opened. */
+.hiding-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  transition: translate var(--motion-slow) var(--motion-ease-in-out);
+}
+
+.hiding-bar[data-hidden]:not(:has(:focus-visible)) {
+  translate: 0 -100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hiding-bar {
+    transition: none;
+  }
+}

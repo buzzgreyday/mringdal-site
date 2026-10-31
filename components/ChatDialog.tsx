@@ -7,7 +7,7 @@ import { ChatBar } from "./ChatBar";
 import type { WorkchatUsage } from "@/types/workchat";
 
 // Where the chat stops filling the screen and becomes a window in its corner:
-// `.chat-dialog` in globals.css, at the same width.
+// `.chat-dialog` in styles/chat.css, at the same width.
 const WIDE = "(min-width: 64rem)";
 
 /**
@@ -25,7 +25,7 @@ const WIDE = "(min-width: 64rem)";
  * chat.mringdal.com. On a phone it is the whole screen, modal. On a wide
  * screen it is a window in the bottom right corner, and the page stays in
  * use around it: opened with show(), not showModal(), so nothing is made
- * inert (`.chat-dialog` in globals.css). Escape and the button close it
+ * inert (`.chat-dialog` in styles/chat.css). Escape and the button close it
  * either way.
  */
 export function ChatDialog({

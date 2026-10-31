@@ -39,7 +39,7 @@ const components: MDXComponents = {
   h2: ({ children }) => <h2>{words(children)}</h2>,
   h3: ({ children }) => <h3>{words(children)}</h3>,
   // The bullet is a word too, so it arrives with its line (see `.bullet` in
-  // globals.css); hidden from screen readers, which announce the list anyway.
+  // styles/story.css); hidden from screen readers, which announce the list anyway.
   li: ({ children }) => (
     <li>
       <span className="w bullet" aria-hidden="true">

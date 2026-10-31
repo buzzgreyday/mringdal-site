@@ -17,7 +17,7 @@ import { StoryReader } from "./StoryReader";
  *
  * Not shown until About in the bar is pressed: that link is `#about`, and
  * the box shows only while it is the page's target (`:target`), the first
- * screen hidden meanwhile (`.first-screen` in globals.css). The browser
+ * screen hidden meanwhile (`.first-screen` in styles/story.css). The browser
  * scrolls a target to the top; the margin above it is the bar and the
  * padding, so it stops at the top of the page, the bar still in view.
  */

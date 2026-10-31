@@ -1,0 +1,143 @@
+/* About in the bar targets the story (`#about`): while it is the target,
+   it takes the first screen's place rather than following it. A utility, so
+   it outranks the first screen's own `flex`. */
+@layer utilities {
+  main:has(> #about:target) > .first-screen {
+    display: none;
+  }
+}
+
+/* The story, in place of the first screen (components/home/Story). Set in
+   the body face on the raised surface, at a reading size. */
+@layer components {
+
+  .story {
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+
+  /* The text fills the box, edge to edge of its padding. A word longer
+     than the line — a long address, a pasted token — breaks where it must,
+     rather than pushing the box sideways. */
+  .story-part {
+    overflow-wrap: anywhere;
+  }
+
+  /* The columns on a wide screen (StoryReader): each shows its own run of
+     the part, the words before and after it gone, and the block it picks
+     up mid-way starts at the top. The right-hand one is hidden until
+     StoryReader has worked out where its run starts, so the whole part
+     never shows there twice. */
+  .story-right:not([data-ready]) {
+    visibility: hidden;
+  }
+
+  .story-part [data-gone] {
+    display: none;
+  }
+
+  .story-part > [data-gone] + :not([data-gone]) {
+    margin-top: 0;
+  }
+
+  /* Headings a word to a line, whatever the width, as the headline is on
+     a phone: only as wide as their longest word. Never broken inside a
+     word: one too wide for its column is set smaller instead (StoryReader),
+     so it must be left to overflow for StoryReader to measure it. */
+  .story-part :is(h2, h3) {
+    width: min-content;
+    max-width: 100%;
+    overflow-wrap: normal;
+  }
+
+  /* One line of the body text between blocks, whatever the block is: `1em`
+     would be measured in each block's own size, and a heading set as large
+     as the headline would push the next paragraph a headline's height away. */
+  .story-part > * + * {
+    margin-top: 1.125rem;
+  }
+
+  /* Links black on the story's pale gold, like the text: the blue-grey
+     links are made for the navy, and would all but vanish on it. */
+  /* The headline's type turned around: the page's navy on the story's
+     gold, where the headline is the gold on the navy — Bebas at 800, as
+     the headline and the bar title set it. */
+  .story-part h2 {
+      font-family: var(--font-nunito);
+      font-weight: 800;
+      line-height: 0.9;
+      font-style: italic;
+      color: var(--frame);
+  }
+  .story-part h3 {
+    font-family: var(--font-nunito);
+    font-weight: 600;
+    line-height: 0.9;
+    color: var(--frame);
+  }
+  .story-part p {
+      font-family: var(--font-nunito);
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--bg)
+  }
+
+  /* Back and Next across the foot of the story box, the wider one 60%:
+     whichever StoryReader says (`data-wide`) — the way last gone, or at an
+     end the only way on. Fractions of the width left after the gap, so the
+     two always fill it exactly; the split slides between the two. */
+  .story-pages {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 0.75rem;
+    transition: grid-template-columns var(--motion-medium) var(--motion-ease);
+  }
+
+  .story-pages[data-wide="back"] {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .story-pages {
+      transition: none;
+    }
+  }
+
+  /* The bullet is a word of its own (mdx-components.tsx), so it arrives
+     with its line instead of standing there first; hung in the margin. */
+  .story-part ul {
+    list-style: none;
+    padding-inline-start: 1.25em;
+  }
+
+  .story-part ul > li > .bullet {
+    display: inline-block;
+    width: 1.25em;
+    margin-inline-start: -1.25em;
+  }
+
+  .story-part ol {
+    list-style: decimal;
+    padding-inline-start: 1.25em;
+  }
+
+  /* The body is 600, so bold needs the face's 800 to read as bold at all. */
+  .story-part strong {
+    font-weight: 800;
+  }
+
+  .story-part a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* A word of its own (mdx-components.tsx), so it moves between columns
+     whole, background and all. */
+  .story-part code {
+    font-size: 0.9em;
+    padding: 0.05em 0.2em;
+    border-radius: 0.3em;
+    background: color-mix(in oklab, var(--identity) 88%, black);
+  }
+}

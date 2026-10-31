@@ -22,7 +22,7 @@
  * switch is the column's width, 28rem: under it is a phone; a tablet, or a
  * phone on its side, keeps two lines.
  *
- * The size itself is `.headline-size` in globals.css, beside the story's
+ * The size itself is `.headline-size` in styles/type.css, beside the story's
  * headings, which are set to match it at every width and height.
  *
  * Each word is its own span only so the narrow shape can stack them; they are

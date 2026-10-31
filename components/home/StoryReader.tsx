@@ -261,7 +261,7 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
           60%, so it stays under the hand for the next press — Next to begin
           with, Back once someone goes back — and at either end the other
           takes it, being the only way on. The split slides over
-          (`.story-pages` in globals.css). Both are always there: at either
+          (`.story-pages` in styles/story.css). Both are always there: at either
           end the way out of it is marked unavailable (`aria-disabled`)
           rather than disabled outright, so a keyboard's focus stays on it
           instead of falling back to the page. */}
