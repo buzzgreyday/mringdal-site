@@ -9,7 +9,7 @@ components/ChatProvider  the chat window: state on the page, no address
 components/ChatMount  loads <workchat-chat> from the chat's deployment
 types/workchat.d.ts   this site's copy of that element's contract
 lib/chatOrigin.ts     the one thing this project knows about the chat: a URL
-lib/projects.ts       project content, shared with the chat's backend
+lib/projects.ts       project content, for the homepage only
 lib/owner.ts          the name and the profile links
 ```
 
@@ -240,6 +240,6 @@ container cannot join it, and without its Caddy nothing could reach it.
 
 ## Content
 
-`lib/projects.ts` feeds the homepage, the "Ask about this" questions, and —
-through `npm run export:knowledge` — the chat's backend, so the site and the
-bot cannot drift apart.
+`lib/projects.ts` feeds the homepage and the "Ask about this" questions. It
+does not reach the chat: the bot answers from workchat's `backend/resources/`,
+so a fact changed in one has to be changed in the other by hand.
