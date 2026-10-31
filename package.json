@@ -6,7 +6,6 @@
     "dev:stack": "node scripts/dev-stack.mjs",
     "build": "next build",
     "start": "next start",
-    "export:knowledge": "tsx scripts/export-knowledge.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -25,7 +24,6 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "tailwindcss": "^4",
-    "tsx": "^4",
     "typescript": "^5"
   },
   "version": "0.2.5"

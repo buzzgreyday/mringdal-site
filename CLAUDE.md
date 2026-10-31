@@ -48,8 +48,6 @@ and it is written down in places that must agree:
 - Project content is **not** shared. `lib/projects.ts` feeds the homepage
   only; the chat answers from workchat's `backend/resources/*.md`. A fact
   changed in one should be changed in the other by hand.
-  `npm run export:knowledge` is left over from a monorepo — it writes outside
-  both repos and nothing reads its output. Do not rely on it.
 - If the stand-in passes and the real bundle fails, the contract has drifted.
   Fix the contract, not the test.
 - `WORKCHAT_DIR` overrides where `dev:stack` looks for the chat.

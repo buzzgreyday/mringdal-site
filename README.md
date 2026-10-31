@@ -243,6 +243,3 @@ container cannot join it, and without its Caddy nothing could reach it.
 `lib/projects.ts` feeds the homepage and the "Ask about this" questions. It
 does not reach the chat: the bot answers from workchat's `backend/resources/`,
 so a fact changed in one has to be changed in the other by hand.
-`npm run export:knowledge` is left over from when the two were one repo — it
-writes `backend/knowledge/projects.json` beside this checkout, which nothing
-reads.
