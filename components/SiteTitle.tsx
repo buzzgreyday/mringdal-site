@@ -42,7 +42,7 @@ export function SiteTitle({
 }) {
   return (
     <span
-      className={`caps-box min-w-0 font-display leading-none font-extrabold tracking-wide text-identity ${className}`}
+      className={`site-title caps-box ${className}`}
       style={{ fontSize: `calc(${capHeight} / ${BEBAS_CAP_HEIGHT})` }}
     >
       {text}

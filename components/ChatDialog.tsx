@@ -82,8 +82,7 @@ export function ChatDialog({
         usage={usage}
         onClose={() => dialogRef.current?.close()}
       />
-      {/* A band of its own under the bar: no card. */}
-      <div className="min-h-0 flex-1">
+      <div className="chat-band">
         <ChatMount
           about={about}
           claim={claim}

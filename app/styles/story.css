@@ -10,6 +10,29 @@
 /* The story, in place of the first screen (components/home/Story). Set in
    the body face on the raised surface, at a reading size. */
 @layer components {
+  /* The box: the first screen's size, shown only while it is the target. */
+  .story-box {
+    display: none;
+    width: 100%;
+    height: calc(100svh - var(--bar-height) - 2 * var(--first-pad));
+    margin-block: var(--first-pad);
+    padding: 1.5rem 1.25rem;
+    scroll-margin-top: calc(var(--bar-height) + var(--first-pad));
+    border-radius: var(--radius-bubble);
+    background: var(--identity);
+    color: #000;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+  }
+
+  .story-box:target {
+    display: block;
+  }
+
+  @media (width >= 40rem) {
+    .story-box {
+      padding: 2.5rem;
+    }
+  }
 
   .story {
     font-size: 1.125rem;

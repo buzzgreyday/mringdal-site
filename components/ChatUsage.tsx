@@ -20,7 +20,7 @@ export function ChatUsage({
     <span className="chat-usage">
       {usage.remaining} / {usage.max}{" "}
       {/* Said in full everywhere; shown in full where there is room. */}
-      <span className="max-sm:sr-only">questions </span>left
+      <span className="wide-only">questions </span>left
     </span>
   );
 }

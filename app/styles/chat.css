@@ -138,3 +138,33 @@ workchat-chat {
     }
   }
 }
+
+/* A band of its own under the chat window's bar: no card. */
+.chat-band {
+  flex: 1;
+  min-height: 0;
+}
+
+/* What the band holds: the element once it has loaded (components/ChatMount),
+   a line of text until then, or a link if it never does. */
+.chat-mount {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.chat-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.chat-failed {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  padding: 1.25rem;
+  text-align: center;
+}

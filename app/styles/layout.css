@@ -34,3 +34,56 @@
     transition: none;
   }
 }
+
+/* Said in full everywhere, shown in full where there is room: under `40rem`
+   a screen reader still gets it. */
+@layer components {
+  @media (width < 40rem) {
+    .wide-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border-width: 0;
+    }
+  }
+
+  /* The name in the bar. Its size is set where it is used (components/SiteTitle),
+     from the height its capitals have to reach. */
+  .site-title {
+    min-width: 0;
+    font-family: var(--display-face);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.025em;
+    color: var(--identity);
+  }
+
+  /* A row of the owner's links, the footer's. */
+  .owner-links {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+  }
+
+  .owner-link {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  /* Only under a mouse, as with `.action`. */
+  @media (hover: hover) {
+    .owner-link:hover {
+      text-decoration: underline;
+    }
+  }
+}

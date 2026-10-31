@@ -32,7 +32,7 @@ export async function Story() {
     <section
       id="about"
       aria-label="Story"
-      className="my-(--first-pad) hidden scroll-mt-[calc(var(--bar-height)+var(--first-pad))] h-[calc(100svh-var(--bar-height)-2*var(--first-pad))] w-full target:block rounded-bubble bg-identity px-5 py-6 text-black shadow-[0_1px_3px_rgb(0_0_0/0.1)] sm:px-10 sm:py-10"
+      className="story-box"
     >
       <StoryReader parts={parts.map((Part, index) => <Part key={index} />)} />
     </section>
