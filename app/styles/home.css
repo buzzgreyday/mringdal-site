@@ -1,6 +1,5 @@
 /* The first screen (app/page.tsx): the viewport less the bar, so it fills the
-   screen exactly, and the story takes its place when asked (styles/story.css).
-   In the components layer, like everything a utility may still adjust. */
+   screen exactly, and the story takes its place when asked (styles/story.css). */
 @layer components {
   /* A container, so the story's headings can be sized from this width the way
      the headline is sized from its cell. */

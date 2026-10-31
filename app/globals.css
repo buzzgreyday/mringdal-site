@@ -1,7 +1,6 @@
-@import "tailwindcss";
-
 /* The stylesheet, a file per concern. Add to the one a rule belongs to; an
    effect that is not a button's starts a file of its own here. */
+@import "./styles/reset.css";
 @import "./styles/tokens.css";
 @import "./styles/base.css";
 @import "./styles/buttons.css";

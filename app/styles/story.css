@@ -1,7 +1,7 @@
 /* About in the bar targets the story (`#about`): while it is the target,
-   it takes the first screen's place rather than following it. A utility, so
-   it outranks the first screen's own `flex`. */
-@layer utilities {
+   it takes the first screen's place rather than following it. Specific enough
+   to outrank the first screen's own `flex`. */
+@layer components {
   main:has(> #about:target) > .first-screen {
     display: none;
   }

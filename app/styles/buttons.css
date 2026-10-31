@@ -1,5 +1,4 @@
-/* In the components layer, so a utility on the element (`w-full`, `py-3`)
-   can still adjust it — unlayered, this would beat every one of them. */
+/* In the components layer, over the reset and the base styles. */
 @layer components {
   /* The one button on a view: coral, navy on it, 50px tall. Coral means "press
      this", so nothing else on the page is. Its states are all here: what a

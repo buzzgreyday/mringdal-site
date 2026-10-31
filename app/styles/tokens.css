@@ -44,8 +44,7 @@
   --first-gap: 1rem;
 
   /* How long things take, and how they get there. Named, so a new effect picks
-     a pace rather than a number. Tailwind's own `transition` reads the first
-     (below), and its `--ease-*` names are its own, hence these. */
+     a pace rather than a number. */
   --motion-fast: 150ms;
   --motion-medium: 300ms;
   --motion-slow: 400ms;
@@ -53,8 +52,13 @@
   --motion-ease-out: ease-out;
   --motion-ease-in-out: ease-in-out;
 
-  /* The title's face, for plain CSS. */
+  /* The two faces, from the next/font variables (app/layout.tsx). */
+  --body-face: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
   --display-face: var(--font-bebas), "Arial Narrow", sans-serif;
+
+  --radius-control: 14px;
+  /* The story box and the chat window: 14px for now, with the buttons. */
+  --radius-bubble: 14px;
 }
 
 @media (width >= 40rem) {
@@ -62,32 +66,4 @@
     --first-pad: 1.5rem;
     --first-gap: 1.5rem;
   }
-}
-
-/* Utilities: bg-frame, bg-surface, text-identity, bg-action, font-display…
-   `inline`, so they read the variables at run time. The theme keys and the
-   next/font variables have different names on purpose — `--font-sans` reading
-   `--font-sans` is a cycle, and computes to nothing. */
-@theme inline {
-  --color-frame: var(--frame);
-  --color-canvas: var(--bg);
-  --color-surface: var(--surface);
-  --color-line: var(--line);
-  --color-ink: var(--text);
-  --color-ink-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-identity: var(--identity);
-  --color-action: var(--action);
-  --color-on-action: var(--on-action);
-
-  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--display-face);
-
-  --radius-control: 14px;
-  /* The story box and the chat window: 14px for now, with the buttons. */
-  --radius-bubble: 14px;
-
-  --default-transition-duration: var(--motion-fast);
-
-  --container-read: 56rem;
 }
