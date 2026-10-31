@@ -8,9 +8,10 @@ is the rules for working here, not a second description of the code.
 ## Git
 
 - Work on a `feat/*`, `fix/*` or `chore/*` branch cut from `dev`. Commit there.
-- **Do not merge, push to `dev` or `main`, tag, or cut a release.** The owner
-  does those. A merge to `main` deploys to production with no approval step —
-  merging is the approval.
+- Push a work branch or open a pull request only when asked.
+- **Merge, tag or cut a release only when told to, each time, and never push
+  directly to `dev` or `main`.** A merge to `main` deploys to production with
+  no approval step — merging is the approval.
 - Commit subjects are conventional (`feat:`, `fix:`, `copy:`, `revert:`,
   `chore:`) followed by a plain sentence saying what the visitor now sees:
   `fix: the phone chat window holds still while a browser toolbar moves`.
