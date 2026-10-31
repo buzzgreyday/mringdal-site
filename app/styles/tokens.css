@@ -52,6 +52,9 @@
   --motion-ease: ease;
   --motion-ease-out: ease-out;
   --motion-ease-in-out: ease-in-out;
+
+  /* The title's face, for plain CSS. */
+  --display-face: var(--font-bebas), "Arial Narrow", sans-serif;
 }
 
 @media (width >= 40rem) {
@@ -78,7 +81,7 @@
   --color-on-action: var(--on-action);
 
   --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-bebas), "Arial Narrow", sans-serif;
+  --font-display: var(--display-face);
 
   --radius-control: 14px;
   /* The story box and the chat window: 14px for now, with the buttons. */

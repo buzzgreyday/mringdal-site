@@ -31,7 +31,7 @@
     font-size: clamp(2rem, 7cqi, 7rem);
     line-height: 0.95;
     font-weight: 800;
-    @apply font-display;
+    font-family: var(--display-face);
   }
 
   /* `aria-disabled`, not `disabled`: it keeps its place in the tab order. */
