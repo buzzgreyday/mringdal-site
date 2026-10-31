@@ -35,8 +35,47 @@
   }
 
   .story {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    height: 100%;
+    min-height: 0;
     font-size: 1.125rem;
     line-height: 1.6;
+  }
+
+  /* One column on a narrow screen; on a wide one the left 40% and the right
+     60%, the text running on from one to the other — the split and the gap of
+     Back and Next below, so each column sits over a button. Each the box's
+     height, cut off where it ends: what does not fit is on the next page. */
+  .story-columns {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .story-left,
+  .story-right {
+    overflow: hidden;
+  }
+
+  /* StoryReader reads this `display` to know how many columns there are. */
+  .story-right {
+    display: none;
+  }
+
+  @media (width >= 64rem) {
+    .story-columns {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: 0.75rem;
+    }
+
+    .story-right {
+      display: block;
+    }
   }
 
   /* The text fills the box, edge to edge of its padding. A word longer
@@ -111,9 +150,15 @@
      two always fill it exactly; the split slides between the two. */
   .story-pages {
     display: grid;
+    flex-shrink: 0;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     gap: 0.75rem;
     transition: grid-template-columns var(--motion-medium) var(--motion-ease);
+  }
+
+  /* A long word in a narrow button stays inside its share of the row. */
+  .story-pages .action {
+    min-width: 0;
   }
 
   .story-pages[data-wide="back"] {
