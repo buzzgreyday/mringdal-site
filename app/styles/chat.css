@@ -117,6 +117,12 @@ workchat-chat {
   }
 }
 
+/* It takes the focus on opening (components/ChatDialog) only to pass it on: the
+   window is not something to press, so it shows no ring. */
+.chat-dialog:focus-visible {
+  outline: none;
+}
+
 /* A column: the bar, then the chat filling the rest. On `[open]` only — a
    bare `display` here would beat the browser's `display: none` for a closed
    dialog and leave it on the page. */

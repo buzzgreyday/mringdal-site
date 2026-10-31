@@ -52,6 +52,12 @@ export function ChatDialog({
       } else {
         dialog.showModal();
       }
+
+      // The window itself, not the first button in it, which a browser would
+      // ring when no press came first: a chat opened by its address should not
+      // arrive with its way out lit. A screen reader says the window's name,
+      // and Tab still goes to that button next.
+      dialog.focus();
     }
   }, []);
 
@@ -74,6 +80,7 @@ export function ChatDialog({
   return (
     <dialog
       ref={dialogRef}
+      tabIndex={-1}
       className="chat-dialog"
       aria-label="Chat about my work"
       onClose={onClose}

@@ -254,6 +254,29 @@ test.describe("the chat window", () => {
       .toEqual({ x: 0, y: 0, width: 390, height: 844 });
   });
 
+  test("opens with no ring on its way out, which Tab then reaches", async ({
+    page,
+  }) => {
+    await serveChat(page);
+    // By its address: no press first, which is when a browser shows the ring.
+    await page.goto(CHAT);
+    await expect(page.locator(composer)).toBeVisible();
+
+    const dialog = page.locator("dialog.chat-dialog");
+    const close = dialog.getByRole("button", { name: "Close chat" });
+
+    await expect(dialog).toBeFocused();
+    await expect(dialog).toHaveCSS("outline-style", "none");
+    await expect(close).not.toBeFocused();
+
+    await page.keyboard.press("Tab");
+    await expect(close).toBeFocused();
+    await expect(close.locator("span").first()).toHaveCSS(
+      "outline-style",
+      "solid",
+    );
+  });
+
   test("has a bare bar: navy, no title to see", async ({
     page,
   }) => {
