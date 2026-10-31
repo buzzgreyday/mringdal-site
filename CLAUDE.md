@@ -20,6 +20,9 @@ is the rules for working here, not a second description of the code.
 
 ## Checking a change
 
+Node 22, from `.nvmrc` — run `nvm use` first. The shell's default Node may be
+older than Next 16 accepts.
+
 ```bash
 npx tsc --noEmit
 npx next build
