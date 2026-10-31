@@ -45,13 +45,6 @@ const BAR_FONT = `calc(${MARK} / ${BEBAS_CAP_HEIGHT})`;
 const CAP = `${BEBAS_CAP_HEIGHT}em`;
 
 /**
- * The home link's tap target: 44px tall at the default size, padded out and
- * pulled back by the same amount, so the bar is still exactly its contents'
- * height plus its own padding.
- */
-const BAR_TARGET = "-my-2.5 py-2.5";
-
-/**
  * Something to press that sits in the bar: a button, or with `href` a link.
  * What is drawn — `face` — is the mark's size, as tall as the title's
  * capitals, so it reads as part of the same row. What can be pressed is a
@@ -74,8 +67,7 @@ export function BarButton({
   // its own target.
   const pad = `max(0px, calc((2.75rem - ${CAP}) / 2))`;
   const target = {
-    className:
-      "group box-content grid shrink-0 place-items-center focus-visible:outline-none",
+    className: "bar-button",
     style: {
       width: CAP,
       height: CAP,
@@ -85,7 +77,7 @@ export function BarButton({
   };
   const drawn = (
     <span
-      className={`grid size-full place-items-center group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-identity ${face}`}
+      className={`bar-button-face ${face}`}
     >
       {children}
     </span>
@@ -113,21 +105,17 @@ export function BarButton({
  */
 export function BarEnd({ children }: { children: React.ReactNode }) {
   return (
-    <div className="ms-auto flex items-center gap-3" style={{ height: CAP }}>
+    <div className="bar-end" style={{ height: CAP }}>
       {children}
     </div>
   );
 }
 
 export function Bar({ children }: { children: React.ReactNode }) {
-  // Navy, not transparent: the homepage's bar is sticky (HidingBar), and the
-  // page scrolls under it.
   return (
-    <header className="shell-top shell-sides shrink-0 bg-canvas pb-3">
-      {/* Wraps, so when enlarged text no longer fits one line the far end
-          drops under the title rather than off the screen. */}
+    <header className="bar shell-top shell-sides">
       <div
-        className="flex flex-wrap items-center gap-x-6 gap-y-2"
+        className="bar-row"
         style={{ fontSize: BAR_FONT }}
       >
         {children}
@@ -150,15 +138,13 @@ export function SiteHeader() {
   return (
     <HidingBar>
       <Bar>
-        {/* Never shrunk to make room — the far end wraps first — but never
-            wider than the bar either, so a name too long for it wraps. A
-            plain fragment link to the top, not a route: it has to clear
+        {/* A plain fragment link to the top, not a route: it has to clear
             `#about` the way the browser sees it, so the first screen comes
             back, and a client-side navigation would leave `:target` as it
             was. */}
         <a
           href="#"
-          className={`${BAR_TARGET} flex max-w-full shrink-0 items-center no-underline`}
+          className="bar-home"
         >
           <Brand title="Michael Ringdal" />
         </a>
@@ -178,7 +164,7 @@ export function SiteHeader() {
  */
 export function SiteFooter() {
   return (
-    <footer className="site-footer shell-sides flex flex-wrap items-center justify-center gap-x-5 gap-y-1 bg-canvas pt-1 pb-1 text-sm leading-none text-ink">
+    <footer className="site-footer shell-sides">
       <OwnerLinks />
       <p>© {new Date().getFullYear()} {owner.name}</p>
     </footer>

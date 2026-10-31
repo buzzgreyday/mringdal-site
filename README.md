@@ -81,8 +81,11 @@ navy page, cream text, pale gold for titles and status, coral for the one
 button on a view, Bebas Neue over Nunito. One departure: this site has no
 steel-blue bars — its bar is the page's navy, the name and links floating at
 the top. Steel blue (`--frame`) is left only for the story's headings. The
-tokens are on `:root` in `app/styles/tokens.css`, with Tailwind names (`bg-canvas`,
-`text-identity`, `font-display`…) in its `@theme inline` block.
+tokens are on `:root` in `app/styles/tokens.css`.
+
+The styling is plain CSS, with no framework: `app/globals.css` imports a file per
+concern from `app/styles/`, and components only name their parts. `reset.css` and
+`base.css` sit in the `base` layer, and the rest in `components`.
 
 Set the chat's `--chat-*` variables **on the element** in `app/styles/chat.css`, which
 is what the `workchat-chat { ... }` block there does. Nothing is passed and

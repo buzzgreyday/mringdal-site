@@ -20,17 +20,17 @@ export function ChatBar({
 }) {
   return (
     <Bar>
-      <h2 className="sr-only">Support</h2>
+      <h2 className="visually-hidden">Support</h2>
       <BarEnd>
         <ChatUsage usage={usage} />
         <BarButton
           aria-label="Close chat"
           onClick={onClose}
-          face="rounded-sm bg-action text-on-action shadow-[0_1px_3px_rgb(0_0_0/0.1)] transition group-hover:brightness-105"
+          face="close-face"
         >
           <svg
             viewBox="0 0 24 24"
-            className="size-[70%]"
+            className="close-icon"
             aria-hidden="true"
             fill="none"
             stroke="currentColor"

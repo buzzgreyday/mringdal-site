@@ -56,7 +56,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${nunito.variable} ${bebas.variable} antialiased`}
+      className={`${nunito.variable} ${bebas.variable}`}
     >
       <body>
         <ChatProvider>{children}</ChatProvider>

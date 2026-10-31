@@ -220,18 +220,14 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
   const wideNow = last ? "back" : first ? "next" : wide;
 
   return (
-    <div className="story flex h-full min-h-0 flex-col gap-6">
-      {/* One column on a narrow screen; on a wide one the left 40% and the
-          right 60%, the text running on from one to the other — the split
-          and the gap of Back and Next below, so each column sits over a
-          button. Each the box's height, cut off where it ends: what does not
-          fit is on the next page. Announced as it arrives, politely. */}
+    <div className="story">
+      {/* Announced as it arrives, politely. */}
       <div
         ref={columnsRef}
         aria-live="polite"
-        className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-3"
+        className="story-columns"
       >
-        <div ref={leftRef} className="overflow-hidden">
+        <div ref={leftRef} className="story-left">
           {/* Keyed by part, so each is a fresh element. */}
           <div
             key={current}
@@ -244,7 +240,7 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
         </div>
 
         {/* The same part again, from where the left column ran out. */}
-        <div ref={rightRef} className="story-right hidden overflow-hidden lg:block">
+        <div ref={rightRef} className="story-right">
           <div
             key={current}
             ref={copyRef}
@@ -268,7 +264,7 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
       <nav
         aria-label="Story pages"
         data-wide={wideNow}
-        className="story-pages shrink-0"
+        className="story-pages"
       >
         <StoryButton unavailable={first} onClick={() => go("back")}>
           Back
@@ -295,7 +291,7 @@ function StoryButton({
       type="button"
       aria-disabled={unavailable || undefined}
       onClick={unavailable ? undefined : onClick}
-      className="action min-w-0"
+      className="action"
     >
       {children}
     </button>

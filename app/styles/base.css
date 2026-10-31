@@ -1,11 +1,13 @@
-/* In the base layer, under Tailwind's utilities: an unlayered `a { color }`
-   would beat every `text-*` class on a link, layers or not. */
+/* In the base layer, under the components: an unlayered `a { color }` would
+   beat every named class on a link, layers or not. */
 @layer base {
   /* The page still scrolls, to the footer under the first screen, but
      shows no scrollbar to do it: Firefox by `scrollbar-width`, Chrome and
      Safari by the bar's own pseudo-element. */
   html {
     color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     scrollbar-width: none;
   }
 
@@ -21,7 +23,7 @@
 
   body {
     margin: 0;
-    font-family: var(--font-sans);
+    font-family: var(--body-face);
     font-weight: 600;
     line-height: 1.5;
   }
