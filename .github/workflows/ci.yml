@@ -25,9 +25,9 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          # Matches the Dockerfile's node:22-alpine, so CI builds on the same
-          # major the server runs.
-          node-version: 22
+          # .nvmrc, which must match the Dockerfile's node:22-alpine, so CI
+          # builds on the same major the server runs.
+          node-version-file: .nvmrc
           cache: npm
 
       - run: npm ci
