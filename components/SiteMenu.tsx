@@ -16,17 +16,11 @@ const ITEMS = [
   { label: "Support", chat: true },
 ] as const;
 
-// In the name's pale gold: the bar's words are all the site's own.
-const itemClass =
-  "cursor-pointer text-start text-identity no-underline hover:underline";
-
 function MenuItem({
   item,
-  className,
   onClick,
 }: {
   item: (typeof ITEMS)[number];
-  className: string;
   onClick?: () => void;
 }) {
   const { openChat } = useChat();
@@ -34,7 +28,7 @@ function MenuItem({
   return "chat" in item ? (
     <button
       type="button"
-      className={className}
+      className="menu-item"
       onClick={() => {
         onClick?.();
         openChat();
@@ -43,7 +37,7 @@ function MenuItem({
       {item.label}
     </button>
   ) : (
-    <a href={item.href} className={className} onClick={onClick}>
+    <a href={item.href} className="menu-item" onClick={onClick}>
       {item.label}
     </a>
   );
@@ -93,14 +87,14 @@ export function SiteMenu() {
   }, [open]);
 
   return (
-    <div ref={rootRef} className="flex items-center">
-      <nav aria-label="Site" className="hidden items-center gap-6 sm:flex">
+    <div ref={rootRef} className="site-menu">
+      <nav aria-label="Site" className="menu-row">
         {ITEMS.map((item) => (
-          <MenuItem key={item.label} item={item} className={`text-sm ${itemClass}`} />
+          <MenuItem key={item.label} item={item} />
         ))}
       </nav>
 
-      <div className="sm:hidden">
+      <div className="menu-toggle">
         <BarButton
           ref={buttonRef}
           aria-label="Menu"
@@ -112,18 +106,18 @@ export function SiteMenu() {
               in its coral. Open, a cross in the gold. */}
           <svg
             viewBox="0 0 24 24"
-            className="size-full"
+            className="menu-icon"
             aria-hidden="true"
             fill="none"
             strokeWidth="2.5"
             strokeLinecap="round"
           >
             {open ? (
-              <path d="M6 6l12 12M18 6L6 18" className="stroke-identity" />
+              <path d="M6 6l12 12M18 6L6 18" className="menu-icon-gold" />
             ) : (
               <>
-                <path d="M4 6h16M4 18h16" className="stroke-identity" />
-                <path d="M4 12h16" className="stroke-action" />
+                <path d="M4 6h16M4 18h16" className="menu-icon-gold" />
+                <path d="M4 12h16" className="menu-icon-coral" />
               </>
             )}
           </svg>
@@ -133,13 +127,12 @@ export function SiteMenu() {
           <nav
             id={panelId}
             aria-label="Site"
-            className="shell-sides absolute inset-x-0 top-full flex flex-col border-b border-line bg-canvas py-2 text-base"
+            className="menu-panel shell-sides"
           >
             {ITEMS.map((item) => (
               <MenuItem
                 key={item.label}
                 item={item}
-                className={`py-3 ${itemClass}`}
                 onClick={() => setOpen(false)}
               />
             ))}

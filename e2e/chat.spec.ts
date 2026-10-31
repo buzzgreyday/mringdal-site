@@ -266,7 +266,7 @@ test.describe("the chat window", () => {
 
     // On the navy the chat shares with the page (--bg: #1b2e42).
     await expect(header).toHaveCSS("background-color", "rgb(27, 46, 66)");
-    await expect(header.getByText("Support")).toHaveClass(/sr-only/);
+    await expect(header.getByText("Support")).toHaveClass(/visually-hidden/);
 
     // What is left: the questions, and the way out.
     await expect(
