@@ -81,7 +81,8 @@
   --font-display: var(--font-bebas), "Arial Narrow", sans-serif;
 
   --radius-control: 14px;
-  --radius-bubble: 18px;
+  /* The story box and the chat window: 14px for now, with the buttons. */
+  --radius-bubble: 14px;
 
   --default-transition-duration: var(--motion-fast);
 
