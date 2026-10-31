@@ -44,6 +44,16 @@
      and that cell's height is the first screen less these. */
   --first-pad: 1rem;
   --first-gap: 1rem;
+
+  /* How long things take, and how they get there. Named, so a new effect picks
+     a pace rather than a number. Tailwind's own `transition` reads the first
+     (below), and its `--ease-*` names are its own, hence these. */
+  --motion-fast: 150ms;
+  --motion-medium: 300ms;
+  --motion-slow: 400ms;
+  --motion-ease: ease;
+  --motion-ease-out: ease-out;
+  --motion-ease-in-out: ease-in-out;
 }
 
 @media (width >= 40rem) {
@@ -72,8 +82,10 @@
   --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-bebas), "Arial Narrow", sans-serif;
 
-  --radius-control: 6px;
-  --radius-bubble: 8px;
+  --radius-control: 14px;
+  --radius-bubble: 18px;
+
+  --default-transition-duration: var(--motion-fast);
 
   --container-read: 56rem;
 }
@@ -126,10 +138,12 @@
    can still adjust it — unlayered, this would beat every one of them. */
 @layer components {
   /* The one button on a view: coral, navy on it, 50px tall. Coral means "press
-     this", so nothing else on the page is. */
+     this", so nothing else on the page is. Its states are all here: what a
+     button looks like is not its component's business. */
   .action {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
     min-height: 50px;
     padding: 0 1.5rem;
@@ -140,13 +154,32 @@
     font-weight: 600;
     text-decoration: none;
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
-    transition: filter 150ms ease;
+    cursor: pointer;
+    transition: filter var(--motion-fast) var(--motion-ease);
+  }
+
+  /* Filling its row, in the headline's face, its text following the width of
+     the nearest container. */
+  .action-hero {
+    width: 100%;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    font-size: clamp(2rem, 7cqi, 7rem);
+    line-height: 0.95;
+    font-weight: 800;
+    @apply font-display;
+  }
+
+  /* `aria-disabled`, not `disabled`: it keeps its place in the tab order. */
+  .action[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.4;
   }
 
   /* Only under a mouse: a touch screen keeps :hover on the last button
      tapped, which left it lighter than the one beside it. */
   @media (hover: hover) {
-    .action:hover {
+    .action:not([aria-disabled="true"]):hover {
       filter: brightness(1.06);
     }
   }
@@ -268,7 +301,7 @@
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     gap: 0.75rem;
-    transition: grid-template-columns 300ms ease;
+    transition: grid-template-columns var(--motion-medium) var(--motion-ease);
   }
 
   .story-pages[data-wide="back"] {
@@ -484,7 +517,7 @@ workchat-chat {
   position: sticky;
   top: 0;
   z-index: 10;
-  transition: translate 400ms ease-in-out;
+  transition: translate var(--motion-slow) var(--motion-ease-in-out);
 }
 
 .hiding-bar[data-hidden]:not(:has(:focus-visible)) {
@@ -533,7 +566,7 @@ workchat-chat {
   /* Up from below the foot of the screen — past it, whatever gap the
      corner window keeps there. */
   .chat-dialog[open] {
-    animation: chat-up 300ms ease-out;
+    animation: chat-up var(--motion-medium) var(--motion-ease-out);
   }
 
   @keyframes chat-up {
