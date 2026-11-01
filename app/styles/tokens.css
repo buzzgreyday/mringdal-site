@@ -62,7 +62,7 @@
 
   /* Shadows in layers, the way light falls: a tight one where a thing touches
      the page, and a wide soft one around it. */
-  --shadow-small: 0 1px 2px rgb(0 0 0 / 0.16), 0 4px 12px rgb(0 0 0 / 0.1);
+  --shadow-small: 0 1px 2px rgb(0 0 0 / 0.16), 0 3px 8px rgb(0 0 0 / 0.1);
   /* Every button is the same three layers, kept faint on purpose. White and
      black at low alpha, so they suit any colour; change one here and every
      button follows.
@@ -73,7 +73,7 @@
                 corners taper at each end. */
   --button-foot: linear-gradient(rgb(0 0 0 / 0) 60%, rgb(0 0 0 / 0.05));
   --button-crescent: inset 0 1px 0 rgb(255 255 255 / 0.12);
-  --button-blur: 0 1px 2px rgb(0 0 0 / 0.2);
+  --button-blur: 0 1px 1px rgb(0 0 0 / 0.2);
 
   /* The layers put together: what a button's rules actually name. */
   --button-surface: var(--button-foot);
