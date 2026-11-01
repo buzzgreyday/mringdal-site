@@ -26,7 +26,7 @@ export function ChatBar({
         <BarButton
           aria-label="Close chat"
           onClick={onClose}
-          face="close-face"
+          face="button close-face"
         >
           <svg
             viewBox="0 0 24 24"

@@ -80,7 +80,7 @@
     text-decoration: none;
   }
 
-  /* Only under a mouse, as with `.action`. */
+  /* Only under a mouse, as with `.button`. */
   @media (hover: hover) {
     .owner-link:hover {
       text-decoration: underline;

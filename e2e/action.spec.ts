@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * The coral button's looks live in `.action`, not in its components, so they
+ * The coral button's looks live in `.button`, not in its components, so they
  * are checked here on the two places it is used.
  */
 test.describe("the action button", () => {
