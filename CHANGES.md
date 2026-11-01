@@ -6,6 +6,14 @@ _Versioning: one tag per release (`vX.Y.Z`), with the `version` in
 `package.json` bumped to match. A release is what reaches production: a merge
 to `main`, deployed once CI passes on it._
 
+## [0.3.3] - 2026-11-01
+
+### Changed
+
+- The button glow is tighter, so it stays a little warmth under the button rather
+  than a halo on a dark page. A press looks shallower: its inset shadow is
+  smaller and lighter, and the button still moves down a pixel.
+
 ## [0.3.2] - 2026-11-01
 
 ### Changed
