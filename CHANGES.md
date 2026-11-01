@@ -6,6 +6,14 @@ _Versioning: one tag per release (`vX.Y.Z`), with the `version` in
 `package.json` bumped to match. A release is what reaches production: a merge
 to `main`, deployed once CI passes on it._
 
+## [0.3.1] - 2026-11-01
+
+### Changed
+
+- Buttons are flat colour, lit by a 1px line along the top and shaded by a 2px
+  line along the bottom, in place of the gradient foot. The edges stay the same
+  thickness on a button of any size, so a large one no longer looks heavier.
+
 ## [0.3.0] - 2026-11-01
 
 ### Changed
