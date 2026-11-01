@@ -1,9 +1,10 @@
 /* In the components layer, over the reset and the base styles. */
 @layer components {
-  /* The one button on a view: coral, navy on it, 50px tall. Coral means "press
-     this", so nothing else on the page is. Its states are all here: what a
-     button looks like is not its component's business. */
-  .action {
+  /* The one kind of button: coral, navy on it, 50px tall, with the gradient and
+     four shadows in tokens.css. Coral means "press this", so nothing else on the page is. Its
+     states are all here: what a button looks like is not its component's
+     business. Anything else named here changes its size, never what it is. */
+  .button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -12,7 +13,8 @@
     padding: 0 1.5rem;
     line-height: 1.25;
     border-radius: var(--radius-control);
-    background-color: var(--action);
+    background-color: var(--button-color);
+    background-image: var(--button-gradient);
     color: var(--on-action);
     font-weight: 600;
     text-decoration: none;
@@ -20,12 +22,13 @@
     cursor: pointer;
     transition:
       filter var(--motion-fast) var(--motion-ease),
-      box-shadow var(--motion-fast) var(--motion-ease);
+      box-shadow var(--motion-fast) var(--motion-ease),
+      translate var(--motion-fast) var(--motion-ease);
   }
 
   /* Filling its row, in the headline's face, its text following the width of
      the nearest container. */
-  .action-hero {
+  .button-hero {
     width: 100%;
     padding: 2rem 1.5rem;
     text-align: center;
@@ -36,25 +39,35 @@
   }
 
   /* `aria-disabled`, not `disabled`: it keeps its place in the tab order. */
-  .action[aria-disabled="true"] {
+  .button[aria-disabled="true"] {
     cursor: default;
     opacity: 0.4;
+    background-image: none;
     box-shadow: none;
   }
 
   /* Only under a mouse: a touch screen keeps :hover on the last button
      tapped, which left it lighter than the one beside it. */
   @media (hover: hover) {
-    .action:not([aria-disabled="true"]):hover {
+    .button:not([aria-disabled="true"]):hover {
       filter: var(--button-hover);
     }
   }
 
-  .action:not([aria-disabled="true"]):active {
+  .button:not([aria-disabled="true"]):active {
+    background-image: none;
     box-shadow: var(--button-shadow-pressed);
   }
 
-  .action:focus-visible {
+  /* The press moves it down a pixel. Reduced motion keeps the shadow, which still
+     says what happened. */
+  @media (prefers-reduced-motion: no-preference) {
+    .button:not([aria-disabled="true"]):active {
+      translate: 0 1px;
+    }
+  }
+
+  .button:focus-visible {
     outline-color: var(--identity);
   }
 }
