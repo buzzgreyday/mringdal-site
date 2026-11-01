@@ -6,6 +6,23 @@ _Versioning: one tag per release (`vX.Y.Z`), with the `version` in
 `package.json` bumped to match. A release is what reaches production: a merge
 to `main`, deployed once CI passes on it._
 
+## [0.2.6] - 2026-11-01
+
+### Changed
+
+- The buttons, the gold box, the story box and the wide-screen chat window
+  round at 14px, as the design says. Their 6px and 8px were never meant.
+- Back and Next show a pointer when they can be pressed, as the homepage's
+  button already did.
+- The site's styling is plain CSS, with no framework behind it, so the
+  stylesheet a visitor downloads shrinks from 27 KB to 19 KB. Nothing else
+  changes on screen for it.
+
+### Fixed
+
+- The chat window opens with no ring on its close button when a link opens it
+  directly. The window takes the focus itself, and Tab reaches the button next.
+
 ## [0.2.5] - 2026-10-05
 
 ### Removed
