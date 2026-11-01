@@ -21,14 +21,14 @@ workchat-chat {
   --chat-accent: var(--accent);
 
   --chat-title-color: var(--identity);
-  --chat-avatar-bg: var(--identity);
-  --chat-avatar-icon-display: none;
   --chat-badge-text: var(--identity);
   --chat-user-bubble-bg: color-mix(in oklab, var(--accent) 45%, var(--bg));
   --chat-user-bubble-text: var(--text);
   --chat-send-bg: var(--action);
   --chat-send-icon: var(--on-action);
   --chat-input-focus: color-mix(in oklab, var(--action) 40%, var(--bg));
+  /* The size of the page's own reading text. */
+  --chat-font-message-size: 1.125rem;
 }
 
 /* The allowance, in the chat window's bar: a pill, in
@@ -39,10 +39,10 @@ workchat-chat {
   border-radius: 999px;
   background: var(--surface);
   color: var(--identity);
-  font-size: 0.75rem;
-  line-height: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   white-space: nowrap;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+  box-shadow: var(--shadow-small);
 }
 
 /* The chat is a native <dialog>, opened with showModal(): the browser
@@ -89,7 +89,7 @@ workchat-chat {
     overflow: hidden;
     border: 1px solid var(--line);
     border-radius: var(--radius-bubble);
-    box-shadow: 0 8px 32px rgb(0 0 0 / 0.4);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.2), 0 16px 40px rgb(0 0 0 / 0.36);
   }
 }
 

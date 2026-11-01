@@ -21,7 +21,7 @@
     border-radius: var(--radius-bubble);
     background: var(--identity);
     color: #000;
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+    box-shadow: var(--shadow-small);
   }
 
   .story-box:target {
