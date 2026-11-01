@@ -13,7 +13,6 @@
     line-height: 1.25;
     border-radius: var(--radius-control);
     background-color: var(--action);
-    background-image: var(--button-surface);
     color: var(--on-action);
     font-weight: 600;
     text-decoration: none;
@@ -52,7 +51,6 @@
   }
 
   .action:not([aria-disabled="true"]):active {
-    background-image: none;
     box-shadow: var(--button-shadow-pressed);
   }
 
