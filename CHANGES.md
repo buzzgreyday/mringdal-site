@@ -6,6 +6,16 @@ _Versioning: one tag per release (`vX.Y.Z`), with the `version` in
 `package.json` bumped to match. A release is what reaches production: a merge
 to `main`, deployed once CI passes on it._
 
+## [0.3.0] - 2026-11-01
+
+### Changed
+
+- The text is easier to read: body text is 18px, the nav and footer links are
+  16px, and the chat's messages are told the same 18px.
+- Every solid button is the same three faint layers: a slightly darker foot, its
+  colour, and a crescent of light. Hover barely brightens and nothing moves.
+- Boxes and pills have a slight, soft shadow.
+
 ## [0.2.6] - 2026-11-01
 
 ### Changed
