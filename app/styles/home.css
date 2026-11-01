@@ -42,6 +42,7 @@
     height: 100%;
     border-radius: var(--radius-control);
     background: var(--identity);
+    box-shadow: var(--shadow-small);
   }
 
   /* A size container, not only an inline-size one: the headline asks about the
