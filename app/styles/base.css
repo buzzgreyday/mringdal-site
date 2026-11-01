@@ -24,6 +24,7 @@
   body {
     margin: 0;
     font-family: var(--body-face);
+    font-size: 1.125rem;
     font-weight: 600;
     line-height: 1.5;
   }
