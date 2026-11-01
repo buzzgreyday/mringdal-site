@@ -1,10 +1,9 @@
 /**
- * The projects, in one place, for both readers.
+ * The projects, in one place, for the homepage.
  *
- * The homepage renders them, and `scripts/export-knowledge.ts` hands the same
- * list to the chat backend, so the site and the bot cannot drift apart. Swap
- * this for MDX files once the entries grow past a paragraph; the export script
- * is the only other thing that would need to change.
+ * The chat does not read them: it answers from workchat's
+ * `backend/resources/`, so a fact changed here has to be changed there too.
+ * Swap this for MDX files once the entries grow past a paragraph.
  */
 export interface Project {
   slug: string;

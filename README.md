@@ -9,7 +9,7 @@ components/ChatProvider  the chat window: state on the page, no address
 components/ChatMount  loads <workchat-chat> from the chat's deployment
 types/workchat.d.ts   this site's copy of that element's contract
 lib/chatOrigin.ts     the one thing this project knows about the chat: a URL
-lib/projects.ts       project content, shared with the chat's backend
+lib/projects.ts       project content, for the homepage only
 lib/owner.ts          the name and the profile links
 ```
 
@@ -81,10 +81,13 @@ navy page, cream text, pale gold for titles and status, coral for the one
 button on a view, Bebas Neue over Nunito. One departure: this site has no
 steel-blue bars — its bar is the page's navy, the name and links floating at
 the top. Steel blue (`--frame`) is left only for the story's headings. The
-tokens are on `:root` in `globals.css`, with Tailwind names (`bg-canvas`,
-`text-identity`, `font-display`…) in its `@theme inline` block.
+tokens are on `:root` in `app/styles/tokens.css`.
 
-Set the chat's `--chat-*` variables **on the element** in `globals.css`, which
+The styling is plain CSS, with no framework: `app/globals.css` imports a file per
+concern from `app/styles/`, and components only name their parts. `reset.css` and
+`base.css` sit in the `base` layer, and the rest in `components`.
+
+Set the chat's `--chat-*` variables **on the element** in `app/styles/chat.css`, which
 is what the `workchat-chat { ... }` block there does. Nothing is passed and
 there is no code on either side.
 
@@ -240,6 +243,6 @@ container cannot join it, and without its Caddy nothing could reach it.
 
 ## Content
 
-`lib/projects.ts` feeds the homepage, the "Ask about this" questions, and —
-through `npm run export:knowledge` — the chat's backend, so the site and the
-bot cannot drift apart.
+`lib/projects.ts` feeds the homepage and the "Ask about this" questions. It
+does not reach the chat: the bot answers from workchat's `backend/resources/`,
+so a fact changed in one has to be changed in the other by hand.

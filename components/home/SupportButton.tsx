@@ -8,17 +8,17 @@ import { useChat } from "@/components/ChatProvider";
  * also hands it a claim link that landed on the homepage.
  *
  * The text follows the row's width (`cqi`), like the headline above it, in
- * the same face.
+ * the same face: `.action-row` is what `.action-hero` measures.
  */
 export function SupportButton() {
   const { openChat } = useChat();
 
   return (
-    <div className="@container flex">
+    <div className="action-row">
       <button
         type="button"
         onClick={openChat}
-        className="action w-full cursor-pointer justify-center px-6 py-8 text-center font-display text-[clamp(2rem,7cqi,7rem)] leading-[0.95] font-extrabold"
+        className="action action-hero"
       >
         I want to talk with support
       </button>

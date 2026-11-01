@@ -22,7 +22,7 @@
  * switch is the column's width, 28rem: under it is a phone; a tablet, or a
  * phone on its side, keeps two lines.
  *
- * The size itself is `.headline-size` in globals.css, beside the story's
+ * The size itself is `.headline-size` in styles/type.css, beside the story's
  * headings, which are set to match it at every width and height.
  *
  * Each word is its own span only so the narrow shape can stack them; they are
@@ -34,12 +34,12 @@ const WORDS = ["... But", "there's", "nothing", "here!"];
 
 export function NothingHere() {
   return (
-    <div className="grid place-items-center [container-type:size]">
-      <h1 className="headline-size w-full font-display leading-[0.9] font-extrabold text-balance text-identity">
+    <div className="headline-cell">
+      <h1 className="headline headline-size">
         {WORDS.map((word, index) => (
           <span key={word}>
             {index > 0 && " "}
-            <span className="@max-[28rem]:block">{word}</span>
+            <span className="headline-word">{word}</span>
           </span>
         ))}
       </h1>

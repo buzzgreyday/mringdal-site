@@ -7,7 +7,7 @@ import { ChatBar } from "./ChatBar";
 import type { WorkchatUsage } from "@/types/workchat";
 
 // Where the chat stops filling the screen and becomes a window in its corner:
-// `.chat-dialog` in globals.css, at the same width.
+// `.chat-dialog` in styles/chat.css, at the same width.
 const WIDE = "(min-width: 64rem)";
 
 /**
@@ -25,7 +25,7 @@ const WIDE = "(min-width: 64rem)";
  * chat.mringdal.com. On a phone it is the whole screen, modal. On a wide
  * screen it is a window in the bottom right corner, and the page stays in
  * use around it: opened with show(), not showModal(), so nothing is made
- * inert (`.chat-dialog` in globals.css). Escape and the button close it
+ * inert (`.chat-dialog` in styles/chat.css). Escape and the button close it
  * either way.
  */
 export function ChatDialog({
@@ -52,6 +52,12 @@ export function ChatDialog({
       } else {
         dialog.showModal();
       }
+
+      // The window itself, not the first button in it, which a browser would
+      // ring when no press came first: a chat opened by its address should not
+      // arrive with its way out lit. A screen reader says the window's name,
+      // and Tab still goes to that button next.
+      dialog.focus();
     }
   }, []);
 
@@ -74,6 +80,7 @@ export function ChatDialog({
   return (
     <dialog
       ref={dialogRef}
+      tabIndex={-1}
       className="chat-dialog"
       aria-label="Chat about my work"
       onClose={onClose}
@@ -82,8 +89,7 @@ export function ChatDialog({
         usage={usage}
         onClose={() => dialogRef.current?.close()}
       />
-      {/* A band of its own under the bar: no card. */}
-      <div className="min-h-0 flex-1">
+      <div className="chat-band">
         <ChatMount
           about={about}
           claim={claim}

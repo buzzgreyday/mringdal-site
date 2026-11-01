@@ -16,9 +16,6 @@ function LinkedinIcon() {
   );
 }
 
-const link =
-  "flex items-center gap-1.5 text-ink no-underline hover:underline";
-
 /**
  * GitHub and LinkedIn, the way chat.mringdal.com's footer shows them. The
  * layout is the caller's: a row in a footer, a column in a tile.
@@ -28,21 +25,21 @@ const link =
  * readers either way.
  */
 export function OwnerLinks({
-  className = "flex items-center gap-5 text-sm",
+  className = "owner-links",
   labels = "always",
 }: {
   className?: string;
   labels?: "always" | "wide";
 }) {
-  const label = labels === "wide" ? "max-sm:sr-only" : undefined;
+  const label = labels === "wide" ? "wide-only" : undefined;
 
   return (
     <nav aria-label={`${owner.name} elsewhere`} className={className}>
-      <a href={owner.githubUrl} target="_blank" rel="noopener noreferrer" className={link}>
+      <a href={owner.githubUrl} target="_blank" rel="noopener noreferrer" className="owner-link">
         <GithubIcon />
         <span className={label}>GitHub</span>
       </a>
-      <a href={owner.linkedinUrl} target="_blank" rel="noopener noreferrer" className={link}>
+      <a href={owner.linkedinUrl} target="_blank" rel="noopener noreferrer" className="owner-link">
         <LinkedinIcon />
         <span className={label}>LinkedIn</span>
       </a>

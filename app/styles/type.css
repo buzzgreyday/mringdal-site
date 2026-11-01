@@ -1,0 +1,64 @@
+/* A line of Bebas trimmed to its capitals, so its box is exactly as tall as
+   the letters stand and centring it lines up tops and baselines, not the
+   invisible space above and below. `text-box` does it where it exists. Where
+   it does not — iOS before 18.2, among others — the same trim is done by hand
+   with negative margins, from Bebas's own metrics measured in the browser: at
+   `line-height: 1` its baseline sits 0.8em down the line, and its capitals
+   are 0.72em tall, so 0.08em comes off the top and 0.2em off the bottom. In
+   `em`, so it holds at any size and any text zoom. */
+@layer components {
+  .caps-box {
+    text-box: trim-both cap alphabetic;
+  }
+
+  @supports not (text-box: trim-both cap alphabetic) {
+    .caps-box {
+      margin-block: -0.08em -0.2em;
+    }
+  }
+}
+
+/* "... But there's nothing here!" (components/home/NothingHere), and the
+   story's headings at the same size.
+
+   The headline is sized by its own cell, a size container: the left 60% of
+   the first screen's top row. Two lines of it fill the cell's width (21cqi,
+   each half of the line being 4.55em) unless that would overflow its height
+   (52cqh, two lines at 0.9 leading); in a cell under 28rem wide — a phone —
+   it goes a word to a line instead (37.5cqi and 26cqh).
+
+   The story's headings are elsewhere, so they are given the same size
+   worked out from the page: the cell is 60% of `main`, so 21cqi of it is
+   12.6cqi of `main`, and 37.5cqi is 22.5cqi; its height is half the first
+   screen once the padding and the gap are taken off; and it is under 28rem
+   wide when `main` is under 46.6667rem. Change one and change the other. */
+@layer components {
+  .headline-size {
+    font-size: clamp(2.5rem, min(21cqi, 52cqh), 16rem);
+  }
+
+  @container (width < 28rem) {
+    .headline-size {
+      font-size: min(37.5cqi, 26cqh);
+    }
+  }
+
+  .story-part :is(h2, h3) {
+    --headline-cell-height: calc(
+      (100svh - var(--bar-height) - 2 * var(--first-pad) - var(--first-gap)) /
+        2
+    );
+
+    font-size: clamp(
+      2.5rem,
+      min(12.6cqi, calc(var(--headline-cell-height) * 0.52)),
+      16rem
+    );
+  }
+
+  @container (width < 46.6667rem) {
+    .story-part :is(h2, h3) {
+      font-size: min(22.5cqi, calc(var(--headline-cell-height) * 0.26));
+    }
+  }
+}

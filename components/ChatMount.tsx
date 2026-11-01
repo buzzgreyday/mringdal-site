@@ -97,7 +97,7 @@ export function ChatMount({
 
   if (state === "failed") {
     return (
-      <p className="grid h-full place-items-center p-5 text-center">
+      <p className="chat-failed">
         <span>
         The chat didn&apos;t load. You can reach it at{" "}
         <a href={CHAT_ORIGIN}>chat.mringdal.com</a>.
@@ -107,9 +107,9 @@ export function ChatMount({
   }
 
   return (
-    <div className="relative h-full w-full">
+    <div className="chat-mount">
       {state === "loading" && (
-        <p className="absolute inset-0 grid place-items-center text-ink-muted">
+        <p className="chat-loading">
           Opening the chat…
         </p>
       )}

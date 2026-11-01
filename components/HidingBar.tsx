@@ -19,7 +19,7 @@ const SWIPE = 8;
  * so it can only move a few pixels; a scroll that has nowhere further to go
  * still says which way the visitor means, and the bar follows that. Not
  * from inside the chat window, whose scrolling is its own. The slide and its pace are
- * `.hiding-bar` in globals.css; a keyboard's focus inside it brings it back
+ * `.hiding-bar` in styles/layout.css; a keyboard's focus inside it brings it back
  * too, so a tab into the bar never lands on something out of sight.
  *
  * Only the homepage's: the chat window's bar is the window's own header, and
