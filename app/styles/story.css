@@ -157,7 +157,7 @@
   }
 
   /* A long word in a narrow button stays inside its share of the row. */
-  .story-pages .action {
+  .story-pages .button {
     min-width: 0;
   }
 

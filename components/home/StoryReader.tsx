@@ -291,7 +291,7 @@ function StoryButton({
       type="button"
       aria-disabled={unavailable || undefined}
       onClick={unavailable ? undefined : onClick}
-      className="action"
+      className="button"
     >
       {children}
     </button>

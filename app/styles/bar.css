@@ -66,17 +66,16 @@
     outline-offset: 2px;
   }
 
-  /* The chat window's way out, in coral: it is what there is to press there. */
-  .close-face {
+  /* The chat window's way out: the one button, at the size of the bar's mark. */
+  .button.close-face {
+    display: grid;
+    min-height: 0;
+    padding: 0;
     border-radius: 0.25rem;
-    background: var(--action);
-    color: var(--on-action);
-    box-shadow: var(--button-shadow);
-    transition: filter var(--motion-fast) var(--motion-ease);
   }
 
   @media (hover: hover) {
-    .bar-button:hover .close-face {
+    .bar-button:hover .button {
       filter: var(--button-hover);
     }
   }

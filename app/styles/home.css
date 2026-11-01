@@ -69,8 +69,8 @@
     }
   }
 
-  /* What `.action-hero`'s `cqi` measures. */
-  .action-row {
+  /* What `.button-hero`'s `cqi` measures. */
+  .button-row {
     container-type: inline-size;
     display: flex;
   }
