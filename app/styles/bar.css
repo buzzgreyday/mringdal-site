@@ -71,7 +71,6 @@
     border-radius: 0.25rem;
     background: var(--action);
     color: var(--on-action);
-    background-image: var(--button-surface);
     box-shadow: var(--button-shadow);
     transition: filter var(--motion-fast) var(--motion-ease);
   }
