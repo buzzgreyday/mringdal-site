@@ -1,20 +1,16 @@
 /**
- * The projects, in one place. Nothing on the homepage shows them now; what
- * they still do is turn `?about=<slug>` into that project's question.
+ * The projects `?about=<slug>` can name, each with the question it puts in
+ * the composer. Nothing on the homepage shows them.
  *
  * The chat does not read them: it answers from workchat's
- * `backend/resources/`, so a fact changed here has to be changed there too.
- * `source` names that file, so the two are easy to find from each other, and
- * `e2e/sources.spec.ts` checks it still exists when workchat is checked out.
- * Swap this for MDX files once the entries grow past a paragraph.
+ * `backend/resources/`. `source` names that file, so the two are easy to find
+ * from each other, and `e2e/sources.spec.ts` checks it still exists when
+ * workchat is checked out.
  */
 export interface Project {
   slug: string;
-  title: string;
-  summary: string;
   /** What `?about=<slug>` puts in the composer. */
   question: string;
-  href?: string;
   /**
    * The file in workchat's `backend/resources/` the chat answers this project
    * from, without `.md`. Every real project has one; only a placeholder may
@@ -26,17 +22,11 @@ export interface Project {
 export const projects: Project[] = [
   {
     slug: "workchat",
-    title: "workchat",
-    summary:
-      "A chatbot that answers questions about my work, with single-use claim links, per-link allowances and streamed replies.",
     question: "Tell me about workchat. How is it built?",
-    href: "https://github.com/buzzgreyday/workchat",
     source: "ai-cv-chat-app",
   },
   {
     slug: "example",
-    title: "Another project",
-    summary: "Replace with a real one.",
     question: "Tell me about this project.",
   },
 ];
@@ -50,11 +40,5 @@ export function seedFor(about: string | undefined): string | undefined {
     return undefined;
   }
 
-  return findProject(about)?.question ?? about;
-}
-
-export function findProject(
-  slug: string | undefined,
-): Project | undefined {
-  return projects.find((project) => project.slug === slug);
+  return projects.find((project) => project.slug === about)?.question ?? about;
 }
