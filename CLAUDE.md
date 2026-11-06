@@ -12,8 +12,8 @@ is the rules for working here, not a second description of the code.
 - **Merge, tag or cut a release only when told to, each time, and never push
   directly to `dev` or `main`.** A merge to `main` deploys to production with
   no approval step — merging is the approval.
-- Commit subjects are conventional (`feat:`, `fix:`, `copy:`, `revert:`,
-  `chore:`) followed by a plain sentence saying what the visitor now sees:
+- Commit subjects are conventional (`feat:`, `fix:`, `copy:`, `docs:`,
+  `revert:`, `chore:`) followed by a plain sentence saying what the visitor now sees:
   `fix: the phone chat window holds still while a browser toolbar moves`.
 - A release, when asked for, is one `chore: release X.Y.Z` commit on a
   `chore/release-X.Y.Z` branch: bump `version` in `package.json` and add a
