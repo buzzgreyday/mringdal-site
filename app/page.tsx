@@ -4,10 +4,9 @@ import { Story } from "@/components/home/Story";
 import { SupportButton } from "@/components/home/SupportButton";
 import { SiteFooter, SiteHeader } from "@/components/SiteFrame";
 
-// A Server Component. The story's parts are rendered here at build time; the
-// only client JavaScript is the button that carries a claim and the reader
-// that streams the next part in. The chat's code is only fetched when someone
-// opens it.
+// A Server Component. The story's parts are rendered here at build time, and
+// the browser only pages through them. The chat's code is only fetched when
+// someone opens it.
 //
 // Two views, one at a time. The first is exactly one screen under the bar —
 // the headline beside a gold box, then the button — and each of its parts is

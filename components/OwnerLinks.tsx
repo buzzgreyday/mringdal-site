@@ -20,7 +20,7 @@ function LinkedinIcon() {
  * GitHub and LinkedIn, the way chat.mringdal.com's footer shows them. The
  * layout is the caller's: a row in a footer, a column in a tile.
  *
- * `labels="wide"` shows the names only from `sm` up, icons alone below it —
+ * `labels="wide"` shows the names only from 40rem up, icons alone below it —
  * for a bar that is short of room on a phone. The names stay for screen
  * readers either way.
  */

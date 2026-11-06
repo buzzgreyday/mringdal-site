@@ -44,15 +44,15 @@ function MenuItem({
 }
 
 /**
- * The bar's links. From `sm` up, in a row at the bar's far end. Below it, a
+ * The bar's links. From 40rem up, in a row at the bar's far end. Below it, a
  * button that drops them down in a panel under the bar, the bar's width —
  * closed again by an item, the button, Escape, or a press anywhere else.
  *
  * The panel hangs from the bar's own sticky wrapper (components/HidingBar),
  * the nearest positioned box, so it slides away with the bar. On the bar's
  * navy, over the page's navy, so a faint line at its foot is what sets it
- * apart. Rendered only
- * while open, so there is one About and one Support in the bar at a time.
+ * apart. Rendered only while open, so there is one About and one Support in
+ * the bar at a time.
  */
 export function SiteMenu() {
   const [open, setOpen] = useState(false);
