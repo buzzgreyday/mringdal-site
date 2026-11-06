@@ -69,6 +69,11 @@
   /* The chat window's way out: the one button, at the size of the bar's mark. */
   .button.close-face {
     display: grid;
+    /* One track, exactly the face: the icon's percentages below are of the
+       face in every engine. Left to an auto track, Chromium and Firefox took
+       its width from a narrower box than WebKit, and Safari drew the × half as
+       large again. */
+    grid-template: 100% / 100%;
     min-height: 0;
     padding: 0;
     border-radius: 0.25rem;
@@ -80,9 +85,10 @@
     }
   }
 
+  /* Half the face, the size Chromium has always drawn it. */
   .close-icon {
-    width: 70%;
-    height: 70%;
+    width: 49%;
+    height: 49%;
   }
 
   /* The menu: a row of links from 40rem up, a button and a panel below it. */
