@@ -6,6 +6,15 @@ _Versioning: one tag per release (`vX.Y.Z`), with the `version` in
 `package.json` bumped to match. A release is what reaches production: a merge
 to `main`, deployed once CI passes on it._
 
+## [0.3.7] - 2026-11-06
+
+### Changed
+
+- Nothing a visitor sees. Each project keeps only its question and the name of
+  the chat's file for it: the title, summary and link were left from project
+  rows the homepage no longer has, and were one more thing to keep in step
+  with the chat by hand.
+
 ## [0.3.6] - 2026-11-06
 
 ### Fixed
