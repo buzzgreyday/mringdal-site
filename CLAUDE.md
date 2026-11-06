@@ -59,8 +59,9 @@ and it is written down in places that must agree:
 - Changing the element's attributes, its event or its `--chat-*` variables is a
   change in workchat first: `EMBED.md`, then this repo's `workchat.d.ts` and
   the stand-in, in the same piece of work.
-- Project content is **not** shared. `lib/projects.ts` feeds the homepage
-  only; the chat answers from workchat's `backend/resources/*.md`. A fact
+- Project content is **not** shared. `lib/projects.ts` only turns
+  `?about=<slug>` into the chat's first question; the chat answers from
+  workchat's `backend/resources/*.md`. A fact
   changed in one should be changed in the other by hand. Each project's
   `source` names its workchat file — open it when you change the entry. A new
   real project gets a `source`.
