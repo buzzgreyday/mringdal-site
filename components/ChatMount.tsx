@@ -99,8 +99,8 @@ export function ChatMount({
     return (
       <p className="chat-failed">
         <span>
-        The chat didn&apos;t load. You can reach it at{" "}
-        <a href={CHAT_ORIGIN}>chat.mringdal.com</a>.
+          The chat didn&apos;t load. You can reach it at{" "}
+          <a href={CHAT_ORIGIN}>chat.mringdal.com</a>.
         </span>
       </p>
     );
