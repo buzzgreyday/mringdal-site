@@ -178,9 +178,20 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
 
     observer.observe(columns);
     observer.observe(part);
-    document.fonts.ready.then(fit);
+    // A fit queued here belongs to this page. If the reader turns the page
+    // before the fonts arrive, the queued one must not show the old page.
+    let live = true;
 
-    return () => observer.disconnect();
+    document.fonts.ready.then(() => {
+      if (live) {
+        fit();
+      }
+    });
+
+    return () => {
+      live = false;
+      observer.disconnect();
+    };
   }, [current, page]);
 
   const atStart = (part: number, onPage: number) =>
