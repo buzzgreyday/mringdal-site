@@ -1,5 +1,6 @@
 /**
- * The projects, in one place, for the homepage.
+ * The projects, in one place. Nothing on the homepage shows them now; what
+ * they still do is turn `?about=<slug>` into that project's question.
  *
  * The chat does not read them: it answers from workchat's
  * `backend/resources/`, so a fact changed here has to be changed there too.
@@ -11,7 +12,7 @@ export interface Project {
   slug: string;
   title: string;
   summary: string;
-  /** What "Ask about this" puts in the composer. */
+  /** What `?about=<slug>` puts in the composer. */
   question: string;
   href?: string;
   /**
@@ -44,10 +45,8 @@ export const projects: Project[] = [
  * What `?about=` puts in the composer: a project's question when it names a
  * project, and the text as given otherwise.
  */
-export function seedFor(
-  about: string | string[] | undefined,
-): string | undefined {
-  if (typeof about !== "string") {
+export function seedFor(about: string | undefined): string | undefined {
+  if (about === undefined) {
     return undefined;
   }
 

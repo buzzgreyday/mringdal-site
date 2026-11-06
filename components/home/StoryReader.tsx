@@ -32,20 +32,26 @@ type Way = "back" | "next";
  */
 function showRun(root: HTMLElement, first?: HTMLElement, last?: HTMLElement) {
   for (const element of root.querySelectorAll("*")) {
-    const gone =
-      !first ||
-      !last ||
-      (!element.contains(first) &&
-        (element.compareDocumentPosition(first) &
-          Node.DOCUMENT_POSITION_FOLLOWING) !==
-          0) ||
-      (!element.contains(last) &&
-        (last.compareDocumentPosition(element) &
-          Node.DOCUMENT_POSITION_FOLLOWING) !==
-          0);
-
-    element.toggleAttribute("data-gone", gone);
+    element.toggleAttribute(
+      "data-gone",
+      !first || !last || outsideRun(element, first, last),
+    );
   }
+}
+
+/** Whether `element` lies wholly before `first` or wholly after `last`. */
+function outsideRun(
+  element: Element,
+  first: HTMLElement,
+  last: HTMLElement,
+): boolean {
+  const follows = (a: Node, b: Node) =>
+    (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+
+  const whollyBefore = !element.contains(first) && follows(element, first);
+  const whollyAfter = !element.contains(last) && follows(last, element);
+
+  return whollyBefore || whollyAfter;
 }
 
 export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
@@ -172,9 +178,20 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
 
     observer.observe(columns);
     observer.observe(part);
-    document.fonts.ready.then(fit);
+    // A fit queued here belongs to this page. If the reader turns the page
+    // before the fonts arrive, the queued one must not show the old page.
+    let live = true;
 
-    return () => observer.disconnect();
+    document.fonts.ready.then(() => {
+      if (live) {
+        fit();
+      }
+    });
+
+    return () => {
+      live = false;
+      observer.disconnect();
+    };
   }, [current, page]);
 
   const atStart = (part: number, onPage: number) =>
@@ -188,21 +205,35 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
   // going, as they press, so the split slides once: worked out from the page
   // they had left, going Back to the first part slid it to Back, then back
   // to Next as the part arrived.
-  const wideAt = (part: number, onPage: number, way: Way): Way =>
-    atEnd(part, onPage) ? "back" : atStart(part, onPage) ? "next" : way;
+  const wideAt = (part: number, onPage: number, way: Way): Way => {
+    if (atEnd(part, onPage)) {
+      return "back";
+    }
+
+    if (atStart(part, onPage)) {
+      return "next";
+    }
+
+    return way;
+  };
   const [wide, setWide] = useState<Way>("next");
 
+  // The next page of this part, or the first of the next; the page before,
+  // or the last of the part before.
+  const destination = (way: Way) => {
+    if (way === "next") {
+      return page < pagesOf(current) - 1
+        ? { part: current, page: page + 1 }
+        : { part: current + 1, page: 0 };
+    }
+
+    return page > 0
+      ? { part: current, page: page - 1 }
+      : { part: current - 1, page: pagesOf(current - 1) - 1 };
+  };
+
   const go = (way: Way) => {
-    // The next page of this part, or the first of the next; the page
-    // before, or the last of the part before.
-    const to =
-      way === "next"
-        ? page < pagesOf(current) - 1
-          ? { part: current, page: page + 1 }
-          : { part: current + 1, page: 0 }
-        : page > 0
-          ? { part: current, page: page - 1 }
-          : { part: current - 1, page: pagesOf(current - 1) - 1 };
+    const to = destination(way);
 
     if (to.part < 0 || to.part >= parts.length) {
       return;
@@ -217,7 +248,7 @@ export function StoryReader({ parts }: { parts: React.ReactNode[] }) {
   const last = atEnd(current, page);
   // The ends have the last word — a part only laid out on arriving may turn
   // out to have more pages, or fewer, than was assumed.
-  const wideNow = last ? "back" : first ? "next" : wide;
+  const wideNow = wideAt(current, page, wide);
 
   return (
     <div className="story">

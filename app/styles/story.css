@@ -119,29 +119,28 @@
     margin-top: 1.125rem;
   }
 
-  /* Links black on the story's pale gold, like the text: the blue-grey
-     links are made for the navy, and would all but vanish on it. */
-  /* The headline's type turned around: the page's navy on the story's
-     gold, where the headline is the gold on the navy — Bebas at 800, as
-     the headline and the bar title set it. */
+  /* The headings in the body face rather than the headline's Bebas, in the
+     steel blue kept for them alone; the text in the page's navy. */
   .story-part h2 {
-      font-family: var(--font-nunito);
-      font-weight: 800;
-      line-height: 0.9;
-      font-style: italic;
-      color: var(--frame);
+    font-family: var(--body-face);
+    font-weight: 800;
+    line-height: 0.9;
+    font-style: italic;
+    color: var(--frame);
   }
+
   .story-part h3 {
-    font-family: var(--font-nunito);
+    font-family: var(--body-face);
     font-weight: 600;
     line-height: 0.9;
     color: var(--frame);
   }
+
   .story-part p {
-      font-family: var(--font-nunito);
-      font-weight: 600;
-      line-height: 1.4;
-      color: var(--bg)
+    font-family: var(--body-face);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--bg);
   }
 
   /* Back and Next across the foot of the story box, the wider one 60%:
@@ -194,6 +193,8 @@
     font-weight: 800;
   }
 
+  /* Links in the colour of the text around them: the blue-grey links are
+     made for the navy, and would all but vanish on the story's pale gold. */
   .story-part a {
     color: inherit;
     text-decoration: underline;

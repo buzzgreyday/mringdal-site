@@ -6,7 +6,8 @@ import { expect, test } from "@playwright/test";
 import { projects } from "../lib/projects";
 
 /**
- * Each homepage project names the workchat file the chat answers it from.
+ * Each project in `lib/projects.ts` names the workchat file the chat answers
+ * it from.
  *
  * The two repos share no content on purpose, so this is the one place a fact
  * about a project is tied to its other copy. It reads workchat's checkout and
@@ -18,7 +19,7 @@ const workchat = resolve(
 );
 const resources = join(workchat, "backend", "resources");
 
-test.describe("the homepage's projects", () => {
+test.describe("the projects", () => {
   test.skip(!existsSync(resources), `no workchat checkout at ${workchat}`);
 
   for (const project of projects.filter((p) => p.source)) {
