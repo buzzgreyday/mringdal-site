@@ -6,6 +6,15 @@ _Versioning: one tag per release (`vX.Y.Z`), with the `version` in
 `package.json` bumped to match. A release is what reaches production: a merge
 to `main`, deployed once CI passes on it._
 
+## [0.3.5] - 2026-11-06
+
+### Fixed
+
+- The chat's close button shows the same small × in Safari as in Chrome and
+  Firefox. Safari had drawn it half as large again: the icon's size was a
+  share of a box the browsers measured differently, and is now a share of the
+  button itself.
+
 ## [0.3.4] - 2026-11-06
 
 ### Changed
