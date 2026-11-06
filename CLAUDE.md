@@ -51,7 +51,9 @@ and it is written down in places that must agree:
   the stand-in, in the same piece of work.
 - Project content is **not** shared. `lib/projects.ts` feeds the homepage
   only; the chat answers from workchat's `backend/resources/*.md`. A fact
-  changed in one should be changed in the other by hand.
+  changed in one should be changed in the other by hand. Each project's
+  `source` names its workchat file — open it when you change the entry. A new
+  real project gets a `source`.
 - If the stand-in passes and the real bundle fails, the contract has drifted.
   Fix the contract, not the test.
 - `WORKCHAT_DIR` overrides where `dev:stack` looks for the chat.

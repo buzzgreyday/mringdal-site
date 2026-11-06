@@ -246,3 +246,11 @@ container cannot join it, and without its Caddy nothing could reach it.
 `lib/projects.ts` feeds the homepage and the "Ask about this" questions. It
 does not reach the chat: the bot answers from workchat's `backend/resources/`,
 so a fact changed in one has to be changed in the other by hand.
+
+Each project names its file there as `source`, so the other copy is one name
+away. `e2e/sources.spec.ts` checks that every named file still exists and is a
+project. It reads workchat's checkout (`WORKCHAT_DIR`, default `../workchat`)
+and skips without one, which is why CI never runs it: the check is for the
+machine where both repos are open. It ties the two by a file name and nothing
+more. Sharing the content itself would make this site's build depend on
+workchat's, which it has been kept free of.
