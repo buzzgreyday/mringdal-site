@@ -15,9 +15,11 @@ is the rules for working here, not a second description of the code.
 - Commit subjects are conventional (`feat:`, `fix:`, `copy:`, `revert:`,
   `chore:`) followed by a plain sentence saying what the visitor now sees:
   `fix: the phone chat window holds still while a browser toolbar moves`.
-- A release, when asked for, is one `chore: release X.Y.Z` commit: bump
-  `version` in `package.json` and add a section to `CHANGES.md` in its
-  existing voice. The tag is `vX.Y.Z`.
+- A release, when asked for, is one `chore: release X.Y.Z` commit on a
+  `chore/release-X.Y.Z` branch: bump `version` in `package.json` and add a
+  section to `CHANGES.md` in its existing voice. It goes to `dev` by PR, then
+  `dev` to `main` by PR. Nothing tags it: after the merge, put an annotated
+  `vX.Y.Z` on `main`'s merge commit and push it.
 
 ## Checking a change
 
@@ -34,6 +36,14 @@ CHAT_EMBED_JS=../workchat/frontend/public/embed.js npm run test:e2e   # the real
 CI runs the first three. Run the fourth whenever the change touches the chat —
 it is the only check that the contract still holds. `npm run dev:stack` runs
 the site against a real chat for anything a test cannot show (see README).
+
+CI's browser is Chromium alone. For a change to how something looks, render
+it in Firefox and WebKit (Safari's engine) too. Where WebKit cannot start for
+missing system libraries, run it in `mcr.microsoft.com/playwright:v<version>-noble`.
+Read a style after animation frames, not a timeout, or a transition looks stuck.
+
+A build that fails with "next/font/google queries have exactly one entry" is
+the fetch from Google Fonts, not the code: rerun the failed job.
 
 ## The chat lives in ../workchat
 
