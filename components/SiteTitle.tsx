@@ -35,7 +35,7 @@ export function SiteTitle({
   capHeight = "1.5rem",
   className = "",
 }: {
-  /** What it says: the site's name, or the view's — "Support" in the chat. */
+  /** What it says: the site's name. */
   text?: string;
   capHeight?: string;
   className?: string;

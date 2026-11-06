@@ -6,6 +6,19 @@ _Versioning: one tag per release (`vX.Y.Z`), with the `version` in
 `package.json` bumped to match. A release is what reaches production: a merge
 to `main`, deployed once CI passes on it._
 
+## [0.3.6] - 2026-11-06
+
+### Fixed
+
+- A page of the story turned before the fonts finished loading stays turned.
+  The layout queued for when they arrived used to redraw the page the reader
+  had left, under the new page's buttons.
+
+### Changed
+
+- Nothing else a visitor sees. Comments and the README say what the code does
+  now, and the story reader's page turns read as plain choices.
+
 ## [0.3.5] - 2026-11-06
 
 ### Fixed
