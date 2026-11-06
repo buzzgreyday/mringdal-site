@@ -143,9 +143,9 @@ chat's repo.
 npm run test:e2e
 ```
 
-Playwright, against a production build on a port of its own. Of the chat, they
-cover everything this repo actually owns: loading the script
-from the chat's origin, waiting for the element to define itself before
+Playwright, against a production build on a port of its own. They cover the
+first screen, the bar, the story reader and the project sources, and of the
+chat everything this repo actually owns: loading the script from the chat's origin, waiting for the element to define itself before
 rendering it, forwarding `?about=`, `workchat-usage` reaching the page, handing
 the palette over, the chat window's open and close behaviour, and the fallback
 link when the script never lands.
