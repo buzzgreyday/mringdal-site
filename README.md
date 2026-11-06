@@ -4,12 +4,12 @@ The site. The chat is not part of it.
 
 ```
 app/                  the homepage — the only page
-components/home       the homepage's two rows, each self-contained
+components/home       the first screen's parts and the story, each self-contained
 components/ChatProvider  the chat window: state on the page, no address
 components/ChatMount  loads <workchat-chat> from the chat's deployment
 types/workchat.d.ts   this site's copy of that element's contract
 lib/chatOrigin.ts     the one thing this project knows about the chat: a URL
-lib/projects.ts       project content, for the homepage only
+lib/projects.ts       project content, for `?about=` only
 lib/owner.ts          the name and the profile links
 ```
 
@@ -143,8 +143,8 @@ chat's repo.
 npm run test:e2e
 ```
 
-Playwright, against a production build on a port of its own. Eleven tests, and
-between them they cover everything this repo actually owns: loading the script
+Playwright, against a production build on a port of its own. Of the chat, they
+cover everything this repo actually owns: loading the script
 from the chat's origin, waiting for the element to define itself before
 rendering it, forwarding `?about=`, `workchat-usage` reaching the page, handing
 the palette over, the chat window's open and close behaviour, and the fallback
@@ -243,9 +243,10 @@ container cannot join it, and without its Caddy nothing could reach it.
 
 ## Content
 
-`lib/projects.ts` feeds the homepage and the "Ask about this" questions. It
-does not reach the chat: the bot answers from workchat's `backend/resources/`,
-so a fact changed in one has to be changed in the other by hand.
+`lib/projects.ts` holds each project's question, which `?about=<slug>` puts in
+the composer; the homepage no longer shows them. The bot does not read it: it
+answers from workchat's `backend/resources/`, so a fact changed in one has to
+be changed in the other by hand.
 
 Each project names its file there as `source`, so the other copy is one name
 away. `e2e/sources.spec.ts` checks that every named file still exists and is a
