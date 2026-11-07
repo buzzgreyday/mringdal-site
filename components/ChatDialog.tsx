@@ -95,6 +95,7 @@ export function ChatDialog({
           claim={claim}
           header="none"
           frame="page"
+          scrollbar="none"
           onUsage={setUsage}
         />
       </div>

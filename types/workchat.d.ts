@@ -29,6 +29,11 @@ declare module "react" {
         // its own (workchat, after 0.9.1). Unknown to an older element,
         // which ignores it and keeps the card.
         frame?: "page";
+        // "none" hides the conversation's scrollbar, in every browser,
+        // older WebKit and the web views apps are built on included
+        // (workchat, after 0.14.0). An older element ignores it, and a
+        // `scrollbar-width: none` on its transcript part is all there is.
+        scrollbar?: "none";
       };
     }
   }
@@ -48,12 +53,19 @@ export type WorkchatState = "working";
  * after 0.13.7): `composer`, the box the question is typed in — exactly the
  * field's size, positioned, its corners the field's — for the page to draw
  * on with ::before and ::after; `transcript`, the scrolling conversation;
- * every message a `bubble`, and a `user-bubble` or a `bot-bubble`; and
- * `send`, the send button, for its shape. An
- * older element has none, and nothing that selects them matches.
+ * every message a `bubble`, and a `user-bubble` or a `bot-bubble`; `send`,
+ * the send button, for its shape; and `jump`, the button to the end of the
+ * conversation (after 0.14.0). An older element has none, and nothing that
+ * selects them matches.
  */
 export type WorkchatPart =
-  "composer" | "transcript" | "bubble" | "user-bubble" | "bot-bubble" | "send";
+  | "composer"
+  | "transcript"
+  | "bubble"
+  | "user-bubble"
+  | "bot-bubble"
+  | "send"
+  | "jump";
 
 export interface WorkchatUsage {
   used: number;
