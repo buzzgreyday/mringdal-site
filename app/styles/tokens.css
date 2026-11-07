@@ -21,7 +21,10 @@
   --surface: #2b3d4f;
   --line: rgb(255 255 255 / 0.1);
   --text: #eae0cf;
-  --muted: #86898f;
+  /* Sage: a grey tinted green, at the old grey's lightness, which takes it
+     from 3.95:1 on the navy to 4.7:1. Also the chat's, through
+     --chat-text-muted (styles/chat.css). */
+  --muted: #809e85;
   --accent: #94b4c1;
   --identity: #e0cea1;
   --action: #e0876a;
