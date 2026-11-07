@@ -4,7 +4,8 @@
  * A stand-in, not a copy. The real element ships from another deployment and
  * this repo cannot depend on its build, so the tests run against the contract
  * written down in workchat's EMBED.md — the attributes, the one event, the
- * shadow root and the `--chat-*` variables — and nothing else. Anything the
+ * one state, the shadow root and the `--chat-*` variables — and nothing
+ * else. Anything the
  * site relies on that is not in here is something it should not be relying on.
  *
  * Point `CHAT_EMBED_JS` at a real `embed.js` to run the same tests against the
@@ -54,7 +55,10 @@ const STYLE = `
     border-top: 1px solid var(--chat-border);
   }
 
-  textarea { flex: 1; resize: none; }
+  /* The composer part, as the real element has it: the field's box,
+     positioned and rounded like it, for the page to draw on. */
+  .box { position: relative; display: flex; flex: 1; border-radius: 8px; }
+  textarea { flex: 1; resize: none; border-radius: inherit; }
 
   /* No font-family anywhere: like the real element, this inherits the host
      page's font unless --chat-font names one. Form controls do not inherit by
@@ -75,6 +79,11 @@ class WorkchatChatFixture extends HTMLElement {
 
   #shadow = null;
 
+  // For the `working` state: `workchat-chat:state(working)` while the chat is
+  // busy — opening its session, or from the moment a question is sent until
+  // its stream ends — as the real element's typing dots are.
+  #internals = this.attachInternals();
+
   connectedCallback() {
     if (this.#shadow) {
       return;
@@ -85,10 +94,12 @@ class WorkchatChatFixture extends HTMLElement {
       <style>${STYLE}</style>
       <div class="card">
         <header><h1></h1></header>
-        <div class="log"></div>
+        <div class="log" part="transcript"></div>
         <form>
-          <textarea aria-label="Your question"></textarea>
-          <button type="submit" aria-label="Send question">Send</button>
+          <div class="box" part="composer">
+            <textarea aria-label="Your question"></textarea>
+          </div>
+          <button type="submit" aria-label="Send question" part="send">Send</button>
         </form>
       </div>
     `;
@@ -106,12 +117,10 @@ class WorkchatChatFixture extends HTMLElement {
     this.#shadow.querySelector("textarea").value =
       this.getAttribute("about") ?? "";
 
-    this.#shadow
-      .querySelector("form")
-      .addEventListener("submit", (event) => {
-        event.preventDefault();
-        this.#send();
-      });
+    this.#shadow.querySelector("form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      this.#send();
+    });
 
     this.#shadow
       .querySelector("textarea")
@@ -130,20 +139,22 @@ class WorkchatChatFixture extends HTMLElement {
   }
 
   async #openSession() {
+    this.#internals.states.add("working");
+
     try {
       await fetch(`${this.#api}/v2/auth/refresh`, {
         method: "POST",
         credentials: "include",
       });
 
-      const info = await (
-        await fetch(`${this.#api}/session`)
-      ).json();
+      const info = await (await fetch(`${this.#api}/session`)).json();
 
       this.#emit(info.usage);
     } catch {
       // The count is a nicety. A session that is really broken shows up the
       // moment somebody asks something.
+    } finally {
+      this.#internals.states.delete("working");
     }
   }
 
@@ -156,15 +167,24 @@ class WorkchatChatFixture extends HTMLElement {
     }
 
     field.value = "";
-    this.#say(question);
+    this.#say(question, "user");
+    this.#internals.states.add("working");
 
+    try {
+      await this.#stream(question);
+    } finally {
+      this.#internals.states.delete("working");
+    }
+  }
+
+  async #stream(question) {
     const response = await fetch(`${this.#api}/chat/stream`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message: question, history: [] }),
     });
 
-    const reply = this.#say("");
+    const reply = this.#say("", "bot");
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
 
@@ -198,10 +218,13 @@ class WorkchatChatFixture extends HTMLElement {
     }
   }
 
-  #say(text) {
+  /* Each message a part, as the real element's are: a `bubble`, and a
+     `user-bubble` or a `bot-bubble`. */
+  #say(text, who) {
     const line = document.createElement("p");
 
     line.textContent = text;
+    line.part = `bubble ${who}-bubble`;
     this.#shadow.querySelector(".log").append(line);
 
     return line;

@@ -64,10 +64,11 @@ test.describe("the bar", () => {
     const bar = page.locator(".hiding-bar");
     const menu = page.getByRole("button", { name: "Menu" });
 
-    // Opened, then closed by a touch on the page.
+    // Opened, then closed by a touch on the page: on the headline, plain
+    // text, rather than on the support button, which opened the chat too.
     await menu.tap();
     await expect(menu).toHaveAttribute("aria-expanded", "true");
-    await page.touchscreen.tap(195, 600);
+    await page.touchscreen.tap(195, 300);
     await expect(menu).toHaveAttribute("aria-expanded", "false");
 
     // The tap left the menu button focused. A swipe up still slides the bar

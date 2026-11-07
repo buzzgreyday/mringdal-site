@@ -19,9 +19,12 @@ const WIDE = "(min-width: 64rem)";
  * behind it, none of which has to be written or tested. The chat runs in
  * this document rather than a frame, so all of that reaches it unchanged.
  *
- * It rises from the foot of the screen, under a bar of its own on the
- * chat's navy — no logo, no title to see, only the questions left and a
- * coral way out (ChatBar). The chat fills the rest with no card, as on
+ * It rises from the foot of the screen, solid navy, its message box ringed
+ * in colours drifting round it — the muted sage, slowly, while the chat
+ * listens, violet and magenta, fast, while it works (`.chat-dialog` and `workchat-chat` in styles/chat.css) —
+ * under a bar of its
+ * own: no logo, no title to see, only the questions left and a coral way
+ * out (ChatBar). The chat fills the rest with no card, as on
  * chat.mringdal.com. On a phone it is the whole screen, modal. On a wide
  * screen it is a window in the bottom right corner, and the page stays in
  * use around it: opened with show(), not showModal(), so nothing is made
@@ -85,10 +88,7 @@ export function ChatDialog({
       aria-label="Chat about my work"
       onClose={onClose}
     >
-      <ChatBar
-        usage={usage}
-        onClose={() => dialogRef.current?.close()}
-      />
+      <ChatBar usage={usage} onClose={() => dialogRef.current?.close()} />
       <div className="chat-band">
         <ChatMount
           about={about}
