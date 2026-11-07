@@ -6,6 +6,21 @@ _Versioning: one tag per release (`vX.Y.Z`), with the `version` in
 `package.json` bumped to match. A release is what reaches production: a merge
 to `main`, deployed once CI passes on it._
 
+## [0.4.1] - 2026-11-07
+
+### Fixed
+
+- The chat has no scrollbar in any browser. The DuckDuckGo browser still drew
+  one: it runs on web views that a `scrollbar-width: none` from this page did
+  not reach, so the chat is now told to hide its own.
+
+### Changed
+
+- While a reply arrives, the chat holds still under the question, and a round
+  button at the foot goes to the latest once the reply runs past it — flat,
+  the lifted navy with a sage arrow, like the way out. That is the chat's own,
+  from 0.15.0; this page styles the button.
+
 ## [0.4.0] - 2026-11-07
 
 ### Changed
