@@ -13,6 +13,8 @@ to `main`, deployed once CI passes on it._
 - The chat has no scrollbar in any browser. The DuckDuckGo browser still drew
   one: it runs on web views that a `scrollbar-width: none` from this page did
   not reach, so the chat is now told to hide its own.
+- `package.json` says this version. 0.4.0 left it at 0.3.7, though its
+  lockfile, this file and its tag said 0.4.0.
 
 ### Changed
 
