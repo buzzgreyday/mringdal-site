@@ -66,21 +66,28 @@
     outline-offset: 2px;
   }
 
-  /* The chat window's way out: the one button, at the size of the bar's mark. */
-  .button.close-face {
+  /* The chat window's way out: a flat circle in the raised surface, with a
+     sage ×, the window's quietest control — the 3D press is send's, the one
+     thing in the window to press. Drawn a little larger than the bar's
+     capitals it is sized from, where a flat circle read as a dot: scaled,
+     so the bar keeps its height, and still inside the 44px target round it
+     (components/SiteFrame). */
+  .close-face {
     display: grid;
     /* One track, exactly the face: the icon's percentages below are of the
        face in every engine. Left to an auto track, Chromium and Firefox took
        its width from a narrower box than WebKit, and Safari drew the × half as
        large again. */
     grid-template: 100% / 100%;
-    min-height: 0;
-    padding: 0;
-    border-radius: 0.25rem;
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    scale: 1.3;
   }
 
   @media (hover: hover) {
-    .bar-button:hover .button {
+    .bar-button:hover :is(.button, .close-face) {
       filter: var(--button-hover);
     }
   }
