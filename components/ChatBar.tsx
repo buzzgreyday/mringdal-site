@@ -4,8 +4,11 @@ import type { WorkchatUsage } from "@/types/workchat";
 
 /**
  * The chat window's bar (components/ChatDialog): the site's bar, with no
- * title to see — only the questions left and the way out, in coral, on the
- * navy the chat shares with the page. "Support" is still its heading, for a
+ * title to see — only the questions left, at its start, and the way out, in
+ * coral, at its end, on the window's navy, with none of its own. The
+ * count was beside the close button first, both crowded into one corner and
+ * the other empty; at either end, level with each other, they hold the
+ * window's top between them. "Support" is still its heading, for a
  * screen reader.
  *
  * The chat is told to leave its own header out; the allowance it would have
@@ -21,8 +24,8 @@ export function ChatBar({
   return (
     <Bar>
       <h2 className="visually-hidden">Support</h2>
+      <ChatUsage usage={usage} />
       <BarEnd>
-        <ChatUsage usage={usage} />
         <BarButton
           aria-label="Close chat"
           onClick={onClose}

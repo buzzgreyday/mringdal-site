@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { CHAT_ORIGIN } from "./support/origins";
+import { API_ORIGIN, CHAT_ORIGIN } from "./support/origins";
 import {
   breakElement,
   REPLY,
@@ -36,9 +36,7 @@ test.describe("the chat, as a visitor gets it", () => {
     await expect(page.locator(composer)).toHaveValue(SEED);
   });
 
-  test("hands the site's palette to the element", async ({
-    page,
-  }) => {
+  test("hands the site's palette to the element", async ({ page }) => {
     await serveChat(page);
     await page.goto(CHAT);
     await page.locator("workchat-chat").waitFor();
@@ -52,22 +50,24 @@ test.describe("the chat, as a visitor gets it", () => {
         style.getPropertyValue(name).trim();
 
       return {
+        text: read(getComputedStyle(inside), "--chat-text"),
         bg: read(getComputedStyle(inside), "--chat-bg"),
         panel: read(getComputedStyle(inside), "--chat-panel"),
-        siteBg: read(site, "--bg"),
+        siteText: read(site, "--text"),
       };
     });
 
     // Set on the element in styles/chat.css, not on :root. Inherited values lose
     // to the element's own `:host` declarations, so a palette handed over from
     // `:root` would arrive and change nothing.
-    expect(palette.bg).toBe(palette.siteBg);
-    expect(palette.panel).toBe(palette.siteBg);
+    expect(palette.text).toBe(palette.siteText);
+    // Its box and card let the window's glass and the glow under it through
+    // (styles/chat.css), rather than painting a navy of their own.
+    expect(palette.bg).toBe("transparent");
+    expect(palette.panel).toBe("transparent");
   });
 
-  test("is in the site's font, which it was never told", async ({
-    page,
-  }) => {
+  test("is in the site's font, which it was never told", async ({ page }) => {
     await serveChat(page);
     await page.goto(CHAT);
     await page.locator(composer).waitFor();
@@ -119,9 +119,7 @@ test.describe("the chat, as a visitor gets it", () => {
     ).toBeAttached();
   });
 
-  test("leaves this document's height alone", async ({
-    page,
-  }) => {
+  test("leaves this document's height alone", async ({ page }) => {
     await serveChat(page);
     await page.goto(CHAT);
     await page.locator(composer).waitFor();
@@ -131,9 +129,7 @@ test.describe("the chat, as a visitor gets it", () => {
     await expect
       .poll(() =>
         page.evaluate(() =>
-          document.documentElement.style.getPropertyValue(
-            "--app-height",
-          ),
+          document.documentElement.style.getPropertyValue("--app-height"),
         ),
       )
       .toBe("");
@@ -146,20 +142,126 @@ test.describe("the chat, as a visitor gets it", () => {
     await page.locator(composer).fill("What did he build?");
     await page.locator(composer).press("Enter");
 
-    await expect(
-      page.locator("workchat-chat").getByText(REPLY),
-    ).toBeVisible();
+    await expect(page.locator("workchat-chat").getByText(REPLY)).toBeVisible();
   });
 
-  test("falls back to a link when the script never lands", async ({
+  test("is working while it opens its session and writes a reply, and not otherwise", async ({
     page,
   }) => {
+    await serveChat(page);
+
+    // The reply held back until the test says, so there is a moment to look
+    // at the element while it waits. Registered after serveChat, so it is
+    // asked first, and hands the request on to the usual reply when let go.
+    let release = () => {};
+    const held = new Promise<void>((done) => (release = done));
+    await page.route(`${API_ORIGIN}/chat/stream`, async (route) => {
+      if (route.request().method() !== "OPTIONS") await held;
+      await route.fallback();
+    });
+
+    await page.goto(CHAT);
+    await page.locator(composer).waitFor();
+
+    // The page selects the state in CSS (workchat's EMBED.md); this asks the
+    // element the same question.
+    const working = () =>
+      page.evaluate(() =>
+        document.querySelector("workchat-chat")!.matches(":state(working)"),
+      );
+
+    // Busy for a moment as it opens its session — the greeting's typing
+    // dots — and then not, until something is asked. Waited for rather than
+    // read once: how long the session takes is the element's business.
+    await expect.poll(working).toBe(false);
+
+    await page.locator(composer).fill("What did he build?");
+    await page.locator(composer).press("Enter");
+    await expect.poll(working).toBe(true);
+
+    release();
+    await expect(page.locator("workchat-chat").getByText(REPLY)).toBeVisible();
+    await expect.poll(working).toBe(false);
+  });
+
+  test("lets the page draw round the box the question is typed in", async ({
+    page,
+  }) => {
+    await serveChat(page);
+    await page.goto(CHAT);
+    await page.locator(composer).waitFor();
+
+    // The element's one part (workchat's EMBED.md): the field's box, the
+    // field's size and positioned, so what the page draws on it with
+    // ::before lies on the field. And the page does draw on it: the ring
+    // round the box (styles/chat.css).
+    const box = await page.evaluate(() => {
+      const root = document.querySelector("workchat-chat")!.shadowRoot!;
+      const part = root.querySelector<HTMLElement>('[part~="composer"]');
+      const field = root.querySelector("textarea")!;
+      if (!part) return null;
+      const a = part.getBoundingClientRect();
+      const b = field.getBoundingClientRect();
+      return {
+        holdsField: part.contains(field),
+        sameSize:
+          Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1,
+        positioned: getComputedStyle(part).position !== "static",
+        ring: getComputedStyle(part, "::before").content,
+      };
+    });
+
+    expect(box).toEqual({
+      holdsField: true,
+      sameSize: true,
+      positioned: true,
+      ring: '""',
+    });
+  });
+
+  test("sets a reply as text and raises the question, with no scrollbar", async ({
+    page,
+  }) => {
+    await serveChat(page);
+    await page.goto(CHAT);
+
+    await page.locator(composer).fill("What did he build?");
+    await page.locator(composer).press("Enter");
+    await expect(page.locator("workchat-chat").getByText(REPLY)).toBeVisible();
+
+    // Drawn on the element's parts (workchat's EMBED.md, styles/chat.css).
+    const look = await page.evaluate(() => {
+      const root = document.querySelector("workchat-chat")!.shadowRoot!;
+      const style = (part: string) => {
+        const all = root.querySelectorAll<HTMLElement>(`[part~="${part}"]`);
+        return all.length ? getComputedStyle(all[all.length - 1]!) : null;
+      };
+      const reply = style("bot-bubble");
+      const question = style("user-bubble");
+      const transcript = style("transcript");
+      return {
+        replyPadding: reply?.paddingLeft,
+        replyBackground: reply?.backgroundColor,
+        questionEdge: question?.boxShadow,
+        margin: transcript?.paddingLeft,
+        scrollbar: transcript?.scrollbarWidth,
+      };
+    });
+
+    expect(look).toEqual({
+      replyPadding: "0px",
+      replyBackground: "rgba(0, 0, 0, 0)",
+      questionEdge: expect.stringContaining("inset"),
+      margin: "16px",
+      scrollbar: "none",
+    });
+  });
+
+  test("falls back to a link when the script never lands", async ({ page }) => {
     await breakElement(page);
     await page.goto(CHAT);
 
-    await expect(
-      page.getByText("The chat didn't load"),
-    ).toBeVisible();
+    await expect(page.getByText("The chat didn't load")).toBeVisible();
     await expect(
       page.getByRole("link", { name: "chat.mringdal.com" }),
     ).toHaveAttribute("href", CHAT_ORIGIN);
@@ -171,9 +273,7 @@ test.describe("the chat, as a visitor gets it", () => {
  * nothing in the address bar or the history.
  */
 test.describe("the chat window", () => {
-  test("opens over the page it was opened from", async ({
-    page,
-  }) => {
+  test("opens over the page it was opened from", async ({ page }) => {
     await serveChat(page);
     await page.goto("/");
     await openChat(page);
@@ -208,17 +308,15 @@ test.describe("the chat window", () => {
     // The one event, crossing the shadow boundary and reaching the page.
     await expect
       .poll(() =>
-        page.evaluate(
-          () => (window as unknown as { usage: unknown }).usage,
-        ),
+        page.evaluate(() => (window as unknown as { usage: unknown }).usage),
       )
       .toEqual(USAGE);
 
     // And the dialog shows it, since the chat's own badge is left out.
     await expect(
-      page.locator("dialog.chat-dialog").getByText(
-        `${USAGE.remaining} / ${USAGE.max} questions left`,
-      ),
+      page
+        .locator("dialog.chat-dialog")
+        .getByText(`${USAGE.remaining} / ${USAGE.max} questions left`),
     ).toBeVisible();
   });
 
@@ -277,7 +375,7 @@ test.describe("the chat window", () => {
     );
   });
 
-  test("has a bare bar: navy, no title to see", async ({
+  test("has a bare bar: the window's glass, no title to see", async ({
     page,
   }) => {
     await serveChat(page);
@@ -287,8 +385,13 @@ test.describe("the chat window", () => {
 
     const header = page.locator("dialog.chat-dialog header");
 
-    // On the navy the chat shares with the page (--bg: #1b2e42).
-    await expect(header).toHaveCSS("background-color", "rgb(27, 46, 66)");
+    // No navy of its own: it is on the window's, the page's navy
+    // (--bg: #1b2e42, styles/chat.css).
+    await expect(header).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(page.locator("dialog.chat-dialog")).toHaveCSS(
+      "background-color",
+      "rgb(27, 46, 66)",
+    );
     await expect(header.getByText("Support")).toHaveClass(/visually-hidden/);
 
     // What is left: the questions, and the way out.
@@ -345,7 +448,9 @@ test.describe("the chat window", () => {
     await expect(page.locator("dialog.chat-dialog")).toBeVisible();
 
     expect(
-      await page.evaluate(() => getComputedStyle(document.documentElement).overflow),
+      await page.evaluate(
+        () => getComputedStyle(document.documentElement).overflow,
+      ),
     ).not.toBe("hidden");
   });
 
@@ -512,9 +617,7 @@ test.describe("the chat window", () => {
   });
 });
 
-test("loads the element once, from the chat's own origin", async ({
-  page,
-}) => {
+test("loads the element once, from the chat's own origin", async ({ page }) => {
   const requested: string[] = [];
 
   page.on("request", (request) => {

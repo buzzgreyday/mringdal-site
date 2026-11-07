@@ -34,6 +34,27 @@ declare module "react" {
   }
 }
 
+/**
+ * The element's one state, which the site selects in CSS rather than
+ * listening for: `workchat-chat:state(working)` while the chat is busy —
+ * opening its session, or writing a reply — as its typing dots show
+ * (workchat, after 0.13.7). An older element sets none, and nothing
+ * that selects it matches.
+ */
+export type WorkchatState = "working";
+
+/**
+ * The element's parts, which the site styles with `::part()` (workchat,
+ * after 0.13.7): `composer`, the box the question is typed in — exactly the
+ * field's size, positioned, its corners the field's — for the page to draw
+ * on with ::before and ::after; `transcript`, the scrolling conversation;
+ * every message a `bubble`, and a `user-bubble` or a `bot-bubble`; and
+ * `send`, the send button, for its shape. An
+ * older element has none, and nothing that selects them matches.
+ */
+export type WorkchatPart =
+  "composer" | "transcript" | "bubble" | "user-bubble" | "bot-bubble" | "send";
+
 export interface WorkchatUsage {
   used: number;
   remaining: number;

@@ -80,9 +80,7 @@
      than around it. */
   --button-glow: 0 4px 10px -4px rgb(0 0 0 / 0.2);
   --button-shadow:
-    var(--button-light),
-    var(--button-dark),
-    var(--button-contact),
+    var(--button-light), var(--button-dark), var(--button-contact),
     var(--button-glow);
   /* Pressed, the light goes out and the shade moves inside. */
   --button-shadow-pressed: inset 0 1px 3px rgb(0 0 0 / 0.2);
@@ -94,18 +92,32 @@
    top, so its darkest edge is still its own colour. Only the lightness moves: mixing with
    black lowers the saturation too, and turned the coral brown. */
 @supports (color: oklch(from red l c h)) {
-  :root {
+  /* On every button as well as the root, so a button given a colour of its
+     own works its shading out from that colour, rather than inheriting the
+     coral's already worked out at the root. */
+  :root,
+  .button {
     --button-gradient: linear-gradient(
       var(--button-color),
       oklch(from var(--button-color) calc(l - 0.06) c h)
     );
-    --button-dark: inset 0 -2px 0 oklch(from var(--button-color) calc(l - 0.17) c h);
-    --button-contact: 0 1px 2px oklch(from var(--button-color) calc(l - 0.34) c h);
+    --button-dark: inset 0 -2px 0
+      oklch(from var(--button-color) calc(l - 0.17) c h);
+    --button-contact: 0 1px 2px
+      oklch(from var(--button-color) calc(l - 0.34) c h);
     --button-glow: 0 4px 10px -4px
       oklch(from var(--button-color) calc(l - 0.14) c h / 0.6);
     --button-shadow-pressed: inset 0 1px 3px
       oklch(from var(--button-color) calc(l - 0.24) c h);
   }
+}
+
+/* The shadow put together again on every button, from that button's own
+   parts — the same reason as above. */
+.button {
+  --button-shadow:
+    var(--button-light), var(--button-dark), var(--button-contact),
+    var(--button-glow);
 }
 
 @media (width >= 40rem) {
