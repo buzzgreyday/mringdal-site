@@ -229,6 +229,13 @@ test.describe("the chat, as a visitor gets it", () => {
     await page.locator(composer).press("Enter");
     await expect(page.locator("workchat-chat").getByText(REPLY)).toBeVisible();
 
+    // Told to have no scrollbar, which reaches browsers `scrollbar-width`
+    // does not (components/ChatDialog).
+    await expect(page.locator("workchat-chat")).toHaveAttribute(
+      "scrollbar",
+      "none",
+    );
+
     // Drawn on the element's parts (workchat's EMBED.md, styles/chat.css).
     const look = await page.evaluate(() => {
       const root = document.querySelector("workchat-chat")!.shadowRoot!;

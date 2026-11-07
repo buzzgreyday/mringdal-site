@@ -45,6 +45,7 @@ export function ChatMount({
   claim,
   header,
   frame,
+  scrollbar,
   onUsage,
 }: {
   about?: string;
@@ -53,6 +54,8 @@ export function ChatMount({
   header?: "none";
   // "page" when the chat is given a band of its own rather than a window.
   frame?: "page";
+  // "none" when the conversation is to scroll with no scrollbar to see.
+  scrollbar?: "none";
   onUsage?: (usage: WorkchatUsage) => void;
 }) {
   const elementRef = useRef<HTMLElement>(null);
@@ -123,6 +126,7 @@ export function ChatMount({
           claim={claim}
           header={header}
           frame={frame}
+          scrollbar={scrollbar}
           style={{ display: "block", height: "100%" }}
         />
       )}
