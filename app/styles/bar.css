@@ -178,7 +178,9 @@
   }
 
   /* The foot of the page: one line, padded no more than the text needs. Hidden
-     under a phone's full-screen chat (styles/chat.css). */
+     under a phone's full-screen chat (styles/chat.css). In the muted colour,
+     the links too, as design.md has it: small print, there to be found
+     rather than read — sage passes 4.5:1 on the navy, so it can be. */
   .site-footer {
     display: flex;
     flex-wrap: wrap;
@@ -187,8 +189,12 @@
     gap: 0.25rem 1.25rem;
     padding-block: 0.25rem;
     background: var(--bg);
-    color: var(--text);
+    color: var(--muted);
     font-size: 1rem;
     line-height: 1;
+  }
+
+  .site-footer .owner-link {
+    color: inherit;
   }
 }

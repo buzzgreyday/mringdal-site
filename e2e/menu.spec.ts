@@ -78,8 +78,11 @@ test.describe("the menu", () => {
     await menu.click();
     await expect(menu).toHaveAttribute("aria-expanded", "false");
 
+    // Elsewhere is the headline, below the open panel: plain text. At
+    // (195, 600) the press landed on the support button and opened the chat
+    // as well, which this test is not about.
     await menu.click();
-    await page.mouse.click(195, 600);
+    await page.mouse.click(195, 300);
     await expect(menu).toHaveAttribute("aria-expanded", "false");
   });
 

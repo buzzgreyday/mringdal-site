@@ -6,6 +6,33 @@ _Versioning: one tag per release (`vX.Y.Z`), with the `version` in
 `package.json` bumped to match. A release is what reaches production: a merge
 to `main`, deployed once CI passes on it._
 
+## [0.4.0] - 2026-11-07
+
+### Changed
+
+- **The chat window is quieter, and says what the chat is doing.** It is
+  solid navy. A question is raised on the page's lifted navy, with a hairline
+  round it; a reply is plain text, with no bubble, its paragraphs a gap
+  apart. The replies, the questions left and the box to type in start on one
+  line down the left, and there is no scrollbar.
+- **A ring round the box to type in** is a sage hairline drifting slowly
+  while the chat listens, and violet and magenta, fast, while it works —
+  opening its session or writing a reply — fading from one to the other.
+  A glow behind the window was tried first, and then a band of light along
+  its foot: mostly hidden behind the box, it did not read as a state at all.
+- **The buttons are round.** Send is the one coral thing in the window, with
+  its 3D press. Close is flat, the lifted navy with a sage ×: two coral
+  buttons were two "press me"s in one small window.
+- **The questions left are plain sage text** at the start of the window's
+  bar, opposite the way out, where they were a gold pill beside it.
+- **Muted text is sage**, a grey tinted green, in the footer and the chat.
+  The grey was 3.95:1 on the navy; sage is 4.7:1.
+- On a phone, the page under the full-screen chat is hidden, so nothing of it
+  catches a tap or shows at an overscroll.
+
+The ring and the plain replies need the chat at 0.14.0. Against an older
+chat, the ring is a single sage border and the replies keep their bubbles.
+
 ## [0.3.7] - 2026-11-06
 
 ### Changed
