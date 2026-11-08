@@ -4,25 +4,28 @@
    declaration. A rule the host page writes for the element outranks :host,
    so this is the one place the palette can be handed over from.
 
-   chat.mringdal.com's own setup, from design.md, with one change: --chat-bg
-   is the box the element paints behind its card, and here that is this
-   page's navy, not the steel blue chat.mringdal.com frames it with — the
-   chat window puts the chat on the same navy as the page and its bar.
-
-   No --chat-font: the element inherits this page's, which is already the
-   right one. */
+   The chat draws no box of its own: its box and card are transparent, on the
+   window (`.chat-dialog`, below), and its raised parts — the questions and
+   the box to type in — the raised surface. No --chat-font: the element
+   inherits this page's, which is already the right one. The chat's header is
+   hidden (components/ChatDialog), so nothing here colours its title or its
+   badge. */
 workchat-chat {
-  --chat-bg: var(--bg);
-  --chat-panel: var(--bg);
-  --chat-panel-alt: var(--surface);
+  --chat-bg: transparent;
+  --chat-panel: transparent;
+  --chat-panel-alt: color-mix(in oklab, var(--surface) 90%, transparent);
   --chat-border: var(--line);
   --chat-text: var(--text);
   --chat-text-muted: var(--muted);
   --chat-accent: var(--accent);
 
-  --chat-title-color: var(--identity);
-  --chat-badge-text: var(--identity);
-  --chat-user-bubble-bg: color-mix(in oklab, var(--accent) 45%, var(--bg));
+  --chat-user-bubble-bg: color-mix(in oklab, var(--surface) 80%, transparent);
+  /* The conversation runs on behind the box to type in and fades into the
+     window's navy under it. */
+  --chat-fade: var(--bg);
+  /* Solid: the conversation passes behind the box, and through a box that
+     was even slightly see-through it showed under the words being typed. */
+  --chat-input-bg: var(--surface);
   --chat-user-bubble-text: var(--text);
   --chat-send-bg: var(--action);
   --chat-send-icon: var(--on-action);
@@ -30,12 +33,8 @@ workchat-chat {
   --chat-font-message-size: 1.125rem;
 }
 
-/* The allowance, in the chat window's bar: plain text in the muted sage,
-   the colour of the chat's other quiet marks — its scrollbar among them
-   (workchat's --chat-scrollbar, which follows --chat-text-muted). It was a
-   pill in the pale gold first, and a pill was one more raised
-   thing in the bar, saying "look here" about a number that only needs to
-   be findable. */
+/* The allowance, in the chat window's bar: plain text in the muted sage, a
+   number that only needs to be findable. */
 .chat-usage {
   display: inline-block;
   color: var(--muted);
@@ -120,12 +119,10 @@ workchat-chat {
 
 /* The rest of the page — the bar and what is under it — is hidden there
    too, but held where it is: `visibility`, not `display`, so nothing reflows
-   and the page is exactly as it was when the chat closes. Hidden for the
-   glass the window once was, which showed the homepage's gold and coral
-   through it as blurred shapes; the window is solid now, and the page under
-   a full-screen chat stays out of the way all the same — nothing of it to
-   catch a tap or show at an overscroll. The corner window on a wide screen
-   keeps the page behind it, which is really there. */
+   and the page is exactly as it was when the chat closes. Under a
+   full-screen chat, nothing of it is left to catch a tap or show at an
+   overscroll. The corner window on a wide screen keeps the page behind it,
+   which is really there. */
 @media (width < 64rem) {
   body:has(.chat-dialog[open]) :is(.hiding-bar, main) {
     visibility: hidden;
@@ -190,99 +187,27 @@ workchat-chat {
   text-align: center;
 }
 
-/* The chat window is solid navy (`.chat-dialog`, above), and the chat in
-   it draws no box of its own: its box and card transparent, so the
-   window's navy is the one colour behind it, and its raised parts — the
-   questions and the input — the raised surface, at 90% and 80%.
+/* What a colour cannot do, drawn on the chat's parts (workchat's EMBED.md).
+   What was tried for each of these and taken out is in workchat's
+   docs/design.md, under the chat window.
 
-   It was matte glass for a while: the page under the window frosted,
-   behind a navy at 80%. Over the homepage that turned the coral and the
-   gold into muddy smears in the window, and on a phone, with the page
-   hidden, it was navy over navy; the ring round the box and the quiet
-   text read best on a surface that does not move. */
-
-workchat-chat {
-  --chat-bg: transparent;
-  --chat-panel: transparent;
-  --chat-panel-alt: color-mix(in oklab, var(--surface) 90%, transparent);
-  --chat-user-bubble-bg: color-mix(in oklab, var(--surface) 80%, transparent);
-}
-
-/* The conversation, drawn on workchat's parts (EMBED.md) where a colour
-   cannot say it. An older element has no parts, and keeps its bubbles,
-   its margins and its scrollbar.
-
-   One line down the window's left, 1rem in: the questions left in the bar,
-   the replies, the box to type in. The transcript's own margin was 1.5rem,
-   half again the bar's and the box's, and the text sat on a line of its
-   own. No scrollbar: the conversation still scrolls, by wheel, touch and
-   keys, and a bar of any kind was one more thing in the window. The element
-   is told `scrollbar="none"` (components/ChatDialog), which reaches the
-   WebKit builds and app web views that `scrollbar-width` does not — the
-   DuckDuckGo browser still drew one. This stays for an element older than
-   the attribute. */
+   The conversation 1rem from the window's sides, on one line with the bar
+   and the box to type in. No scrollbar: the element is told
+   `scrollbar="none"` (components/ChatDialog), and the conversation still
+   scrolls, by wheel, touch and keys. */
 workchat-chat::part(transcript) {
   padding-inline: 1rem;
-  scrollbar-width: none;
 }
 
-/* A question, raised, like a card on the page — the raised
-   surface, with a hairline round it and a light along its top — the
-   visitor's words set on something, as theirs. With room above and below,
-   half a line more than the gap between messages: the replies have no
-   bubble to pad them, so without it a question sat right on the reply
-   under it. */
+/* A question, raised: the raised surface with a faint light along its top,
+   and no outline. Half a line more room above and below than between
+   messages, because a reply has no bubble to pad it. */
 workchat-chat::part(user-bubble) {
   margin-block: 0.75rem;
-  box-shadow:
-    inset 0 0 0 1px var(--line),
-    inset 0 1px 0 rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
 }
 
-/* The window's two buttons, round, with the site's 3D press — the light
-   along the top, the shade along the bottom, the glow beneath — which
-   follows a circle as well as a corner — on send. Send is the one coral thing in the
-   window: the one thing to press (workchat's docs/design.md). Close is the
-   raised surface the questions are on, flat, with a sage ×: the calmest
-   way out the window has, a button by its shape alone. The 3D press is
-   left to send, so the one thing that looks pressable is the one thing to
-   press; on the small navy circle it was too heavy. A
-   sage button with a navy × was tried, and was one colour too many beside
-   the send. Both were coral first, two
-   "press me"s in one small window, and the way out pulled the eye as hard
-   as the thing it was there for. Send's shape is workchat's `send` part
-   (EMBED.md); its colours were already variables. */
-workchat-chat::part(send) {
-  border-radius: 50%;
-}
-
-.chat-dialog .button.close-face {
-  --button-color: var(--surface);
-  --button-gradient: none;
-  --button-shadow: none;
-  --button-shadow-pressed: none;
-  border-radius: 50%;
-  color: var(--muted);
-  /* A little larger than the bar's capitals it is sized from: a flat
-     circle that small read as a dot. Scaled, so the bar keeps its height,
-     and still inside the 44px target round it (components/SiteFrame). */
-  scale: 1.3;
-}
-
-/* The button to the end of the conversation, as the close button is: round,
-   flat, the raised surface with a sage arrow — a way to move, as quiet as
-   the way out. */
-workchat-chat::part(jump) {
-  border: 0;
-  background: var(--surface);
-  box-shadow: none;
-  color: var(--muted);
-}
-
-/* A reply, as text: no bubble, no padding, no shadow, the full width. A
-   reply is the page's reading, not a message in a box, and what is left
-   raised is the visitor's question — which is the distinction a bubble on
-   both was blurring. */
+/* A reply, as text: no bubble. What is raised is the visitor's question. */
 workchat-chat::part(bot-bubble) {
   max-width: none;
   padding: 0;
@@ -291,49 +216,58 @@ workchat-chat::part(bot-bubble) {
   box-shadow: none;
 }
 
+/* The window's round buttons — send, the way out (styles/bar.css) and the
+   button to the end — are flat: a plain circle in one colour, no gradient,
+   no shading, no shadow, as a chat app draws them. The site's 3D press is
+   for its large buttons; on a small circle, even a slight one read as a
+   bump. */
+/* Send, round: the one thing in the window to press, coral, inside the box
+   to type in. */
+workchat-chat::part(send) {
+  border-radius: 50%;
+  background-image: none;
+  box-shadow: none;
+  translate: none;
+}
+
+/* The button to the end of the conversation, as quiet as the way out: the
+   raised surface with a sage arrow. A little larger than the chat's
+   own 2.5rem, to find with a thumb. */
+workchat-chat::part(jump) {
+  width: 3rem;
+  height: 3rem;
+  /* A little lower than the chat puts it, into the fade over the box to type
+     in rather than above it, closer to the box it belongs with. */
+  bottom: calc(100% - 1rem);
+  border: 0;
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--muted);
+}
+
 /* The window's own bar (components/ChatBar) is the page's bar, which paints
-   the navy so the page can scroll under it. Nothing scrolls under this one:
-   it is on the window's navy, with none of its own. */
+   the navy so the page can scroll under it. Nothing scrolls under this one,
+   so it has none of its own. A little more room above than the page's bar
+   keeps (styles/layout.css), so the close button, drawn larger than the
+   bar's capitals, is as far from the window's top as from its side. */
 .chat-dialog .bar {
   background: transparent;
-  /* More room above than the page's bar keeps (0.75rem, styles/layout.css),
-     for the close button: drawn larger than the bar's capitals and scaled
-     from its centre, its top rose to 8px from the window's edge with 12px at
-     its side. This sets it as far from the top as from the side, and the
-     questions left, centred on the same row, come down with it. */
   padding-block-start: 1rem;
 }
 
-/* The ring round the message box, which says what the chat is doing: the
-   box is where the visitor looks, typing and waiting. Listening, the
-   muted sage drifting slowly round it, with a faint glint of light. Working —
-   the chat's `working` state (workchat's EMBED.md), opening its session or
-   writing a reply — a violet and a magenta, drifting fast. Quiet and
-   grey-green against bright and quick, in lightness as well as hue, and in
-   pace, so the two tell apart without telling colours apart.
+/* The ring round the box to type in, which says what the chat is doing.
+   Listening, the muted sage drifting slowly with a faint glint; working —
+   the chat's `working` state, opening its session or writing a reply — a
+   violet and a magenta, drifting fast. They differ in lightness and pace as
+   well as hue, so they tell apart without telling colours apart.
 
-   Each state's ring runs all the time, and the state fades one into the
-   other over a second: changing an animation's pace moves it to a
-   different point in its cycle, so one ring whose pace the state changed
-   jumped rather than eased back.
-
-   It was a band of light along the window's foot first, in several
-   versions — behind the glass, on it, blurred, two layers drifting — and
-   was taken out: mostly hidden behind the box, and saying its state by
-   pace rather than by colour, it did not read as a state at all.
-
-   The violet and the magenta are the chat's own, and nowhere else on the
-   site: they say the chat is at work, not what is Michael's or what to
-   press, so they are named here rather than in tokens.css. Listening needs
-   no colour of its own: it is the sage the window already uses. */
+   Each state's ring runs all the time, and the state only fades one into the
+   other, over a second: an animation whose pace changes jumps to another
+   point in its cycle, where a fade does not. */
 workchat-chat {
-  /* The state's mix, 0 listening and 1 working, moved between rather than
-     swapped. */
   transition: --ring-mix 1s var(--motion-ease-in-out);
-  /* One colour for the field's own border and focus, and the glow round
-     it: the state's first colour, pulsing. Before workchat had the part
-     (below), the border alone was the ring, and it still is wherever an
-     older element runs. */
+  /* The state's colour, pulsing: the field's own border and focus, and the
+     faint halo round the box. */
   --ring: color-mix(
     in oklab,
     var(--ring-listening),
@@ -347,41 +281,29 @@ workchat-chat:state(working) {
   --ring-mix: 1;
 }
 
-/* The ring itself, drawn on the box the field is in — the chat's
-   `composer` part (EMBED.md), exactly the field's size and corners — as
-   two layers, masked to a hairline over the field's border: the state's
-   two colours running into each other underneath, drifting one way, and a
-   glint over them, drifting the other way at another pace. The paces never line up, so the colour
-   never quite repeats, and the ring looks alive rather than looped.
-   Listening's is ::before, working's ::after; each is shown by the mix. */
 workchat-chat::part(composer) {
-  /* Barely there: a wide, faint halo, more a warmth round the box than a
-     light. */
   box-shadow: 0 0 22px -8px color-mix(in oklab, var(--ring) 45%, transparent);
 }
 
+/* The ring itself, on the box the field is in — the `composer` part,
+   exactly the field's size and corners — masked to a hairline over the
+   field's border. Two layers: the state's two colours running into each
+   other, drifting one way, and a glint over them drifting the other way at
+   another pace, so the two never fall back into step. Listening's is
+   ::before, working's ::after, each shown by the mix. */
 workchat-chat::part(composer)::before,
 workchat-chat::part(composer)::after {
-  /* Listening's: the muted sage, and the sage lifted a little toward the
-     cream — the colour of the window's other quiet marks, the questions
-     left and the scrollbar, so waiting is the window at rest rather than a
-     signal. An aqua and a sky blue were first, and were a light always on. */
   --ring-a: var(--muted);
   --ring-b: color-mix(in oklab, var(--muted), var(--text) 30%);
   --ring-alpha: 45%;
   --ring-glint: 35%;
-  --ring-drift: 14s;
+  --ring-drift: 10s;
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   padding: 1px;
   pointer-events: none;
-  /* A hairline: the state's two colours, half seen, running into each
-     other — and over them a glint, one narrow highlight near white, tinted
-     with the state, sliding the other way, like light catching a polished
-     edge. Restraint is what makes it look made: a two-pixel stripe in full
-     colour, the first version, read as a toy. */
   background:
     linear-gradient(
         90deg,
@@ -411,26 +333,26 @@ workchat-chat::part(composer)::after {
   opacity: calc(1 - var(--ring-mix));
 }
 
+/* The violet and the magenta are the window's own: they say only that the
+   chat is at work, so they are named here rather than in tokens.css. */
 workchat-chat::part(composer)::after {
   --ring-a: oklch(0.72 0.13 300);
   --ring-b: oklch(0.74 0.13 350);
   --ring-alpha: 55%;
   --ring-glint: 60%;
-  --ring-drift: 5s;
+  --ring-drift: 3.5s;
   opacity: var(--ring-mix);
 }
 
-/* Registered, so they can be animated and moved between rather than
-   swapped. The mix inherits, to reach the ring inside the chat; the rest
-   are worked out where they are declared. */
+/* Registered, so they can be animated rather than swapped. The mix
+   inherits, to reach the ring inside the chat. A registered property's
+   starting value cannot be a var(), so listening's is --muted written out. */
 @property --ring-mix {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
 }
 
-/* Listening's is --muted, written out: a registered property's starting
-   value cannot be a var(). */
 @property --ring-listening {
   syntax: "<color>";
   inherits: false;
@@ -455,10 +377,10 @@ workchat-chat::part(composer)::after {
   initial-value: 100%;
 }
 
-/* The glow's pulse, listening every 2.4s and working every 0.7s, each
-   dimming a little between swells — a breath, not a blink; and the ring's
-   drift, at its state's pace. Held still for anyone who asks for less
-   motion: the colours say the state. */
+/* The pulse, listening every 2.4s and working every 0.7s, a breath rather
+   than a blink; and the drift, the glint at about one and a half times the
+   colours' pace. Held still for anyone who asks for less motion: the colours
+   say the state. */
 @media (prefers-reduced-motion: no-preference) {
   workchat-chat {
     animation:
@@ -466,8 +388,6 @@ workchat-chat::part(composer)::after {
       ring-working 0.7s ease-in-out infinite alternate;
   }
 
-  /* The patches at about one and a half times the band's pace: never a
-     whole number of the other, so the two never fall back into step. */
   workchat-chat::part(composer)::before,
   workchat-chat::part(composer)::after {
     animation:
@@ -483,11 +403,7 @@ workchat-chat::part(composer)::after {
 
   @keyframes ring-working {
     from {
-      --ring-working: color-mix(
-        in oklab,
-        oklch(0.72 0.13 300) 55%,
-        var(--line)
-      );
+      --ring-working: color-mix(in oklab, oklch(0.72 0.13 300) 55%, var(--line));
     }
   }
 

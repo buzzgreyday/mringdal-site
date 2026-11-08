@@ -6,6 +6,26 @@ _Versioning: one tag per release (`vX.Y.Z`), with the `version` in
 `package.json` bumped to match. A release is what reaches production: a merge
 to `main`, deployed once CI passes on it._
 
+## [0.5.0] - 2026-11-08
+
+### Changed
+
+- **The conversation runs on behind the box to type in**, fading into the
+  navy under it, where it used to stop at a hard line above the box. The box
+  is solid.
+- **The chat's round buttons are flat and one set**, with no outline: send a
+  coral arrow up inside the box, the way out a sage ×, the button to the
+  latest a sage arrow down, a little larger and lower, nearer the box. The ×
+  and the arrows are one size and weight. A slight 3D was tried on them, and
+  even that read as a bump on a small circle.
+- The ring round the box drifts a little faster, and the questions have a
+  faint light along their top and no outline.
+- Nothing else a visitor sees: the chat's styles are simpler — one palette
+  block, the close button a plain face, and no fallbacks for an older chat.
+
+The fade, the arrow up inside the box and the button's place are the chat's
+own, from 0.16.0.
+
 ## [0.4.1] - 2026-11-07
 
 ### Fixed

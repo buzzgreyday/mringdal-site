@@ -251,7 +251,6 @@ test.describe("the chat, as a visitor gets it", () => {
         replyBackground: reply?.backgroundColor,
         questionEdge: question?.boxShadow,
         margin: transcript?.paddingLeft,
-        scrollbar: transcript?.scrollbarWidth,
       };
     });
 
@@ -260,7 +259,6 @@ test.describe("the chat, as a visitor gets it", () => {
       replyBackground: "rgba(0, 0, 0, 0)",
       questionEdge: expect.stringContaining("inset"),
       margin: "16px",
-      scrollbar: "none",
     });
   });
 
