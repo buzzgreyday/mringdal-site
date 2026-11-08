@@ -212,18 +212,42 @@ workchat-chat::part(bot-bubble) {
   box-shadow: none;
 }
 
-/* Send, round, with the site's 3D press: the one thing in the window to
-   press. The way out is a flat circle (styles/bar.css). */
+/* The window's round buttons — send, the way out (styles/bar.css), and the
+   button to the end — share one 3D, so slight it is almost not there: a
+   faint light high on the circle, a little shade low on it, and a soft
+   shadow under it, over each one's own colour. The site's full press —
+   gradient, dark rim, glow — is for its large buttons; on a small circle it
+   was heavy. Here, so it reaches the close button through the window and the
+   chat's buttons through inheritance. */
+.chat-dialog {
+  --round-sheen: radial-gradient(
+    circle at 50% 25%,
+    rgb(255 255 255 / 0.1),
+    transparent 60%
+  ),
+    linear-gradient(transparent 55%, rgb(0 0 0 / 0.08));
+  --round-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 1px 2px rgb(0 0 0 / 0.18);
+}
+
+/* Send, round: the one thing in the window to press, coral, inside the box
+   to type in. */
 workchat-chat::part(send) {
   border-radius: 50%;
+  background-image: var(--round-sheen);
+  box-shadow: var(--round-shadow);
 }
 
 /* The button to the end of the conversation, as quiet as the way out: the
-   raised surface with a sage arrow, flat. */
+   raised surface with a sage arrow. A little larger than the chat's
+   own 2.5rem, to find with a thumb. */
 workchat-chat::part(jump) {
+  width: 3rem;
+  height: 3rem;
   border: 0;
-  background: var(--surface);
-  box-shadow: none;
+  background: var(--round-sheen) var(--surface);
+  box-shadow: var(--round-shadow);
   color: var(--muted);
 }
 
@@ -279,7 +303,7 @@ workchat-chat::part(composer)::after {
   --ring-b: color-mix(in oklab, var(--muted), var(--text) 30%);
   --ring-alpha: 45%;
   --ring-glint: 35%;
-  --ring-drift: 14s;
+  --ring-drift: 10s;
   content: "";
   position: absolute;
   inset: 0;
@@ -322,7 +346,7 @@ workchat-chat::part(composer)::after {
   --ring-b: oklch(0.74 0.13 350);
   --ring-alpha: 55%;
   --ring-glint: 60%;
-  --ring-drift: 5s;
+  --ring-drift: 3.5s;
   opacity: var(--ring-mix);
 }
 
