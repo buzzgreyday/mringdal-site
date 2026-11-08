@@ -236,6 +236,9 @@ workchat-chat::part(send) {
 workchat-chat::part(jump) {
   width: 3rem;
   height: 3rem;
+  /* A little lower than the chat puts it, into the fade over the box to type
+     in rather than above it, closer to the box it belongs with. */
+  bottom: calc(100% - 1rem);
   border: 0;
   background: var(--surface);
   box-shadow: none;
