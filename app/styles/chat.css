@@ -64,14 +64,17 @@ workchat-chat {
   height: auto;
   max-width: none;
   max-height: none;
-  /* The navy, lifting a little toward the raised surface at the foot, round
-     the box to type in, where it was one solid band. Slight: a light from
-     under the box, not a stripe. */
+  /* The navy, lifting toward the foot, round the box to type in, where it
+     was one solid band: to a shade a little lighter than the raised surface,
+     so the box, in the raised surface, sits a touch darker than what is
+     round it — set into the light rather than lost in it. Gone by 40% of the
+     way up, where the conversation is read. A first version stopped at the
+     raised surface's 60%, and was too faint to see. */
   background:
     linear-gradient(
       to top,
-      color-mix(in oklab, var(--surface) 60%, var(--bg)),
-      var(--bg) 45%
+      color-mix(in oklab, var(--surface), var(--text) 6%),
+      var(--bg) 40%
     )
     var(--bg);
   color: var(--text);
@@ -241,7 +244,9 @@ workchat-chat::part(send) {
 workchat-chat::part(jump) {
   width: 3rem;
   height: 3rem;
-  border: 0;
+  /* A hairline, as the questions have: low in the window it sits on the
+     gradient at about its own colour, and without one it went missing. */
+  border: 1px solid var(--line);
   background: var(--surface);
   box-shadow: none;
   color: var(--muted);
