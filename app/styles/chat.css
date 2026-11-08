@@ -20,6 +20,12 @@ workchat-chat {
   --chat-accent: var(--accent);
 
   --chat-user-bubble-bg: color-mix(in oklab, var(--surface) 80%, transparent);
+  /* The conversation runs on behind the box to type in and fades into the
+     window's navy under it. */
+  --chat-fade: var(--bg);
+  /* Solid: the conversation passes behind the box, and through a box that
+     was even slightly see-through it showed under the words being typed. */
+  --chat-input-bg: var(--surface);
   --chat-user-bubble-text: var(--text);
   --chat-send-bg: var(--action);
   --chat-send-icon: var(--on-action);
@@ -64,19 +70,7 @@ workchat-chat {
   height: auto;
   max-width: none;
   max-height: none;
-  /* The navy, lifting toward the foot, round the box to type in, where it
-     was one solid band: to a shade a little lighter than the raised surface,
-     so the box, in the raised surface, sits a touch darker than what is
-     round it — set into the light rather than lost in it. Gone by 40% of the
-     way up, where the conversation is read. A first version stopped at the
-     raised surface's 60%, and was too faint to see. */
-  background:
-    linear-gradient(
-      to top,
-      color-mix(in oklab, var(--surface), var(--text) 6%),
-      var(--bg) 40%
-    )
-    var(--bg);
+  background: var(--bg);
   color: var(--text);
   /* A scroll that reaches the end of the conversation stops there, rather
      than carrying on into the page behind — which is what made the browser
@@ -244,8 +238,9 @@ workchat-chat::part(send) {
 workchat-chat::part(jump) {
   width: 3rem;
   height: 3rem;
-  /* A hairline, as the questions have: low in the window it sits on the
-     gradient at about its own colour, and without one it went missing. */
+  /* A hairline, as everything in the raised surface in the window has — the
+     questions, the way out. This one needs it most: it sits over the
+     conversation as it fades. */
   border: 1px solid var(--line);
   background: var(--surface);
   box-shadow: none;

@@ -81,6 +81,10 @@
     grid-template: 100% / 100%;
     border-radius: 50%;
     background: var(--surface);
+    /* A hairline, as everything in the raised surface in the window has —
+       the questions, the button to the latest. Inset, so it adds nothing
+       to the size. */
+    box-shadow: inset 0 0 0 1px var(--line);
     color: var(--muted);
     cursor: pointer;
     scale: var(--close-scale);
