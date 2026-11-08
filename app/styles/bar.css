@@ -72,6 +72,7 @@
      so the bar keeps its height, and still inside the 44px target round it
      (components/SiteFrame). */
   .close-face {
+    --close-scale: 1.3;
     display: grid;
     /* One track, exactly the face: the icon's percentages below are of the
        face in every engine. Left to an auto track, Chromium and Firefox took
@@ -82,7 +83,7 @@
     background: var(--surface);
     color: var(--muted);
     cursor: pointer;
-    scale: 1.3;
+    scale: var(--close-scale);
   }
 
   @media (hover: hover) {
@@ -91,10 +92,13 @@
     }
   }
 
-  /* Half the face, the size Chromium has always drawn it. */
+  /* 18px as drawn, at a stroke of 2.5: the size and weight of the chat's
+     arrows, so the window's three icons are one set. Divided by the face's
+     scale (above), which draws it larger. A length rather than a share of
+     the face, which Safari once measured differently from Chromium. */
   .close-icon {
-    width: 49%;
-    height: 49%;
+    width: calc(1.125rem / var(--close-scale));
+    height: calc(1.125rem / var(--close-scale));
   }
 
   /* The menu: a row of links from 40rem up, a button and a panel below it. */
