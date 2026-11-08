@@ -5,8 +5,8 @@
    so this is the one place the palette can be handed over from.
 
    The chat draws no box of its own: its box and card are transparent, on the
-   window's navy (`.chat-dialog`, below), and its questions the raised
-   surface. The box to type in has no fill: it is its ring on the window. No --chat-font: the element
+   window (`.chat-dialog`, below), and its raised parts — the questions and
+   the box to type in — the raised surface. No --chat-font: the element
    inherits this page's, which is already the right one. The chat's header is
    hidden (components/ChatDialog), so nothing here colours its title or its
    badge. */
@@ -14,7 +14,6 @@ workchat-chat {
   --chat-bg: transparent;
   --chat-panel: transparent;
   --chat-panel-alt: color-mix(in oklab, var(--surface) 90%, transparent);
-  --chat-input-bg: transparent;
   --chat-border: var(--line);
   --chat-text: var(--text);
   --chat-text-muted: var(--muted);
@@ -65,9 +64,9 @@ workchat-chat {
   height: auto;
   max-width: none;
   max-height: none;
-  /* The navy, lifting a little toward the raised surface at the foot, where
-     the box to type in sits on it with no fill of its own (below). Slight:
-     a light from under the box, not a band. */
+  /* The navy, lifting a little toward the raised surface at the foot, round
+     the box to type in, where it was one solid band. Slight: a light from
+     under the box, not a stripe. */
   background:
     linear-gradient(
       to top,
