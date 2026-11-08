@@ -66,9 +66,8 @@
     outline-offset: 2px;
   }
 
-  /* The chat window's way out: a circle in the raised surface, with a
-     sage ×, the window's quietest control, with the window's slight round
-     3D (styles/chat.css). Drawn a little larger than the bar's
+  /* The chat window's way out: a flat circle in the raised surface, with a
+     sage ×, the window's quietest control (styles/chat.css). Drawn a little larger than the bar's
      capitals it is sized from, where a flat circle read as a dot: scaled,
      so the bar keeps its height, and still inside the 44px target round it
      (components/SiteFrame). */
@@ -80,8 +79,7 @@
        large again. */
     grid-template: 100% / 100%;
     border-radius: 50%;
-    background: var(--round-sheen, none) var(--surface);
-    box-shadow: var(--round-shadow, none);
+    background: var(--surface);
     color: var(--muted);
     cursor: pointer;
     scale: 1.3;

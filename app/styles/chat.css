@@ -212,31 +212,18 @@ workchat-chat::part(bot-bubble) {
   box-shadow: none;
 }
 
-/* The window's round buttons — send, the way out (styles/bar.css), and the
-   button to the end — share one 3D, so slight it is almost not there: a
-   faint light high on the circle, a little shade low on it, and a soft
-   shadow under it, over each one's own colour. The site's full press —
-   gradient, dark rim, glow — is for its large buttons; on a small circle it
-   was heavy. Here, so it reaches the close button through the window and the
-   chat's buttons through inheritance. */
-.chat-dialog {
-  --round-sheen: radial-gradient(
-    circle at 50% 25%,
-    rgb(255 255 255 / 0.1),
-    transparent 60%
-  ),
-    linear-gradient(transparent 55%, rgb(0 0 0 / 0.08));
-  --round-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.06),
-    0 1px 2px rgb(0 0 0 / 0.18);
-}
-
+/* The window's round buttons — send, the way out (styles/bar.css) and the
+   button to the end — are flat: a plain circle in one colour, no gradient,
+   no shading, no shadow, as a chat app draws them. The site's 3D press is
+   for its large buttons; on a small circle, even a slight one read as a
+   bump. */
 /* Send, round: the one thing in the window to press, coral, inside the box
    to type in. */
 workchat-chat::part(send) {
   border-radius: 50%;
-  background-image: var(--round-sheen);
-  box-shadow: var(--round-shadow);
+  background-image: none;
+  box-shadow: none;
+  translate: none;
 }
 
 /* The button to the end of the conversation, as quiet as the way out: the
@@ -246,8 +233,8 @@ workchat-chat::part(jump) {
   width: 3rem;
   height: 3rem;
   border: 0;
-  background: var(--round-sheen) var(--surface);
-  box-shadow: var(--round-shadow);
+  background: var(--surface);
+  box-shadow: none;
   color: var(--muted);
 }
 
