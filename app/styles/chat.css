@@ -20,6 +20,10 @@ workchat-chat {
   --chat-accent: var(--accent);
 
   --chat-user-bubble-bg: color-mix(in oklab, var(--surface) 80%, transparent);
+  /* Code and tables in a reply sink to the window's navy, as they do on the
+     chat's own page. Left alone they would take --chat-bg, which is
+     transparent here, and show the reply's surface through. */
+  --chat-code-bg: var(--bg);
   /* The conversation runs on behind the box to type in and fades into the
      window's navy under it. */
   --chat-fade: var(--bg);

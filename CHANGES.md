@@ -6,6 +6,16 @@ _Versioning: one tag per release (`vX.Y.Z`), with the `version` in
 `package.json` bumped to match. A release is what reaches production: a merge
 to `main`, deployed once CI passes on it._
 
+## [0.5.1] - 2026-12-24
+
+### Changed
+
+- **Code and tables in a chat reply sit on the window's navy.** The chat now
+  draws them in a frame of their own, which takes its background from the
+  chat's, and this site's is transparent, so the frame would have shown the
+  reply's lighter surface through it. Sunk to the navy, it looks as it does
+  on the chat's own page.
+
 ## [0.5.0] - 2026-11-08
 
 ### Changed
