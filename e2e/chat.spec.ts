@@ -145,6 +145,20 @@ test.describe("the chat, as a visitor gets it", () => {
     await expect(page.locator("workchat-chat").getByText(REPLY)).toBeVisible();
   });
 
+  test("offers questions to start with, until the first is asked", async ({
+    page,
+  }) => {
+    await serveChat(page);
+    await page.goto(CHAT);
+
+    // One press asks it, and then none are offered.
+    const starters = page.locator('workchat-chat [part~="starter"]:visible');
+    await starters.first().click();
+
+    await expect(page.locator("workchat-chat").getByText(REPLY)).toBeVisible();
+    await expect(starters).toHaveCount(0);
+  });
+
   test("is working while it opens its session and writes a reply, and not otherwise", async ({
     page,
   }) => {

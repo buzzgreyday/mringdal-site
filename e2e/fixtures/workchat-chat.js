@@ -14,7 +14,11 @@
  */
 const OWNER = {
   name: "Michael",
+  pronouns: "he",
 };
+
+/** The one word of a starter that the pronouns change. */
+const POSSESSIVE = { he: "his", she: "her", they: "their" };
 
 /**
  * Declared, not fallen back to. `var(--chat-bg, #16181d)` would let an
@@ -32,6 +36,14 @@ const STYLE = `
     --chat-text-muted: #9a978f;
     --chat-accent: #6ea8fe;
     --chat-on-accent: #06101f;
+    --chat-starter-bg: color-mix(
+      in oklab,
+      var(--chat-accent) 28%,
+      var(--chat-panel-alt)
+    );
+    --chat-starter-text: var(--chat-text);
+    --chat-radius: 0.625rem;
+    --chat-corner-shape: round;
 
     display: block;
     height: 100%;
@@ -47,6 +59,19 @@ const STYLE = `
   }
 
   .log { flex: 1; min-height: 0; overflow: auto; padding: 12px; }
+
+  /* Offered until something is typed or asked, by CSS alone, as the real
+     element has it. */
+  .card:has(textarea:not(:placeholder-shown), [part~="user-bubble"]) .starters {
+    display: none;
+  }
+
+  .starters button {
+    border-radius: calc(var(--chat-radius) * 1.4);
+    corner-shape: var(--chat-corner-shape);
+    background: var(--chat-starter-bg);
+    color: var(--chat-starter-text);
+  }
 
   form {
     display: flex;
@@ -73,6 +98,7 @@ class WorkchatChatFixture extends HTMLElement {
     "about",
     "claim",
     "owner-name",
+    "owner-pronouns",
     "header",
     "frame",
   ];
@@ -93,11 +119,11 @@ class WorkchatChatFixture extends HTMLElement {
     this.#shadow.innerHTML = `
       <style>${STYLE}</style>
       <div class="card">
-        <header><h1></h1></header>
-        <div class="log" part="transcript"></div>
+        <header><h1>Workchat</h1></header>
+        <div class="log" part="transcript"><div class="starters"></div></div>
         <form>
           <div class="box" part="composer">
-            <textarea aria-label="Your question"></textarea>
+            <textarea aria-label="Your question" placeholder="Ask a question…"></textarea>
           </div>
           <button type="submit" aria-label="Send question" part="send">Send</button>
         </form>
@@ -107,10 +133,9 @@ class WorkchatChatFixture extends HTMLElement {
     // `header="none"` leaves it out, for a host with a header of its own.
     if (this.getAttribute("header") === "none") {
       this.#shadow.querySelector("header").remove();
-    } else {
-      this.#shadow.querySelector("h1").textContent =
-        this.getAttribute("owner-name") ?? OWNER.name;
     }
+
+    this.#offerStarters();
 
     // Seeded, not sent — and on the first render only, so nothing re-seeds
     // over what somebody is typing.
@@ -132,6 +157,33 @@ class WorkchatChatFixture extends HTMLElement {
       });
 
     this.#openSession();
+  }
+
+  /** Whose word it is: "they" for a name that came without pronouns. */
+  get #their() {
+    const fallback = this.hasAttribute("owner-name") ? "they" : OWNER.pronouns;
+
+    return (
+      POSSESSIVE[this.getAttribute("owner-pronouns")] ?? POSSESSIVE[fallback]
+    );
+  }
+
+  /* Each a `starter` part, and asked with one press. */
+  #offerStarters() {
+    const owner = this.getAttribute("owner-name") ?? OWNER.name;
+
+    for (const question of [
+      `What is ${owner} strongest at, and where is ${this.#their} experience still growing?`,
+      `What is ${owner} looking for next?`,
+    ]) {
+      const button = document.createElement("button");
+
+      button.type = "button";
+      button.part = "starter";
+      button.textContent = question;
+      button.addEventListener("click", () => this.#ask(question));
+      this.#shadow.querySelector(".starters").append(button);
+    }
   }
 
   get #api() {
@@ -167,6 +219,10 @@ class WorkchatChatFixture extends HTMLElement {
     }
 
     field.value = "";
+    await this.#ask(question);
+  }
+
+  async #ask(question) {
     this.#say(question, "user");
     this.#internals.states.add("working");
 
